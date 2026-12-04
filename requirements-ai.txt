@@ -1,0 +1,1 @@
+gigachat[aiohttp]==0.3.0a1

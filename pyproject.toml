@@ -1,0 +1,25 @@
+[project]
+name = "programmable-payments-backend"
+version = "0.2.0"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "pydantic>=2.10,<3", "sqlalchemy>=2.0,<2.1", "argon2-cffi>=23,<26", "psycopg[binary]>=3.2,<4", "jsonschema>=4.23,<5", "alembic>=1.14,<2"]
+
+[project.optional-dependencies]
+ai = ["gigachat[aiohttp]==0.3.0a1"]
+dev = ["pytest>=8,<10", "httpx>=0.27,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/backend", "tests/ai_integration"]
+pythonpath = ["."]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["backend*", "shared*", "ai_adapter*"]
+
+[tool.setuptools.package-data]
+shared = ["examples/v0.2/*.json", "schemas/v0.2/*.json", "openapi.json"]
+
+ai_adapter = ["prompts/*.md", "knowledge/*.json"]
