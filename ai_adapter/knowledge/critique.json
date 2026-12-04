@@ -1,0 +1,172 @@
+{
+  "role": "critique",
+  "version": "sa001-dsl-0.2.0-rag.2",
+  "chunks": [
+    {
+      "id": "critique-evidence",
+      "template": "*",
+      "title": "Источник замечания",
+      "source": "PayScrow · AI/Backend · ревизия 2",
+      "tags": [
+        "verification",
+        "critique",
+        "roles",
+        "payer",
+        "payee"
+      ],
+      "text": "Сверяй текущие deal_spec, contract и verification. Блокирующее замечание требует конкретного существенного расхождения или ошибки отчёта. Нормализация UTC того же момента и эквивалентная формулировка не ошибки. При совпадении условий и отсутствии ошибок верни результат без замечаний.",
+      "core": true
+    },
+    {
+      "id": "critique-sale",
+      "template": "sale",
+      "title": "Продажа",
+      "source": "PayScrow · AI/Backend · ревизия 2",
+      "tags": [
+        "sale",
+        "delivery_confirmed",
+        "confirmation_deadline_at"
+      ],
+      "text": "Покупатель подтверждает получение независимо от роли инициатора. Сравни предмет, сумму и дедлайн подтверждения получения. Конфликт роли в серверной сборке передай Backend.",
+      "core": true
+    },
+    {
+      "id": "critique-service",
+      "template": "service",
+      "title": "Услуги",
+      "source": "PayScrow · AI/Backend · ревизия 2",
+      "tags": [
+        "service",
+        "service_accepted",
+        "acceptance_criteria"
+      ],
+      "text": "Заказчик подтверждает приёмку независимо от роли инициатора. Сравни результат, критерии, деньги и дедлайн приёмки. Не подменяй срок приёмки сроком сдачи.",
+      "core": true
+    },
+    {
+      "id": "critique-rental",
+      "template": "rental",
+      "title": "Аренда",
+      "source": "PayScrow · AI/Backend · ревизия 2",
+      "tags": [
+        "rental",
+        "apartment_handover_confirmed",
+        "handover_deadline_at",
+        "late_policy_preset",
+        "payment_day"
+      ],
+      "text": "Арендатор подтверждает передачу, арендодатель получает плату. Сравни месячную сумму, залог, дедлайн передачи, местный календарь, день повторной оплаты и выбранную просрочку. Различай первый платёж и повторные. Не меняй сроки, чтобы скрыть проблему графика.",
+      "core": true
+    },
+    {
+      "id": "critique-counterexample",
+      "template": "*",
+      "title": "Контрпример верификатора",
+      "source": "PayScrow · AI/Backend · ревизия 2",
+      "tags": [
+        "counterexample",
+        "FUNDS_LOCKED",
+        "ANALYSIS_LIMIT",
+        "trace",
+        "schema_invalid"
+      ],
+      "text": "Назови код и путь из отчёта, только реально переданные шаги и остатки. ANALYSIS_LIMIT означает незавершённый анализ. При ошибке Pydantic и verification=null BFS не запускался. Не отправляй пользователя в чат из-за неполадки алгоритма.",
+      "core": false
+    },
+    {
+      "id": "critique-action",
+      "template": "*",
+      "title": "Правка, уточнение или серверная причина",
+      "source": "PayScrow · AI/Backend · ревизия 2",
+      "tags": [
+        "requires_user_clarification",
+        "suggested_fix",
+        "repair",
+        "проверка"
+      ],
+      "text": "Значение известно из deal_spec — укажи точную правку композеру. Условие открыто — задай конкретный вопрос человеку. Ошибка расписания, прав, версии или лимит — техническая причина. Избегай дублирования и общих замечаний без действия.",
+      "core": false
+    },
+    {
+      "id": "critique-analysis-limit",
+      "template": "*",
+      "title": "Исчерпан бюджет анализа",
+      "source": "SA-001 · docs/verifier-model.md",
+      "tags": [
+        "ANALYSIS_LIMIT",
+        "bounded-template-v1",
+        "analysis",
+        "states_explored",
+        "transitions_explored",
+        "limits"
+      ],
+      "text": "ANALYSIS_LIMIT означает незавершённый анализ. Запуск закрыт, причины зависания могут оставаться неизвестными. Не заявляй, что найдено нарушение средств, и не предлагай менять условия ради сокращения графа. model_scope обозначает ограниченную модель, а не гарантию для всех числовых сценариев.",
+      "core": false
+    },
+    {
+      "id": "critique-ledger-errors",
+      "template": "*",
+      "title": "Денежные нарушения",
+      "source": "SA-001 · backend/domain/engine.py · invariants",
+      "tags": [
+        "MONEY_NOT_CONSERVED",
+        "DOUBLE_SPEND",
+        "NEGATIVE_BALANCE",
+        "reserves",
+        "accrued_penalty_minor"
+      ],
+      "text": "MONEY_NOT_CONSERVED — изменение общей суммы вне явного пополнения; DOUBLE_SPEND — повторное расходование; NEGATIVE_BALANCE — отрицательный остаток. Передай точный код и контрпример. Начисленная пеня сама по себе не проводка. Если согласованные terms корректны, изменение серверной логики проверяет Backend.",
+      "core": false
+    },
+    {
+      "id": "critique-clarification",
+      "template": "*",
+      "title": "Уточнение и автоматическая правка",
+      "source": "SA-001 · shared/models/ai.py::CritiqueIssue; SA-001 · backend/anchors.py",
+      "tags": [
+        "TERMS_MISMATCH",
+        "AMBIGUOUS_TERMS",
+        "EXPLANATION_MISMATCH",
+        "conflicting_fields",
+        "requires_user_clarification"
+      ],
+      "text": "Восстанови подтверждённые значения при подмене суммы или даты. При споре между двумя значениями requires_user_clarification=true и вопрос пользователю. EXPLANATION_MISMATCH исправляется в объяснении при правильном DSL. Новый существенный срок, цена или политика требуют согласия.",
+      "core": false
+    },
+    {
+      "id": "critique-dispute",
+      "template": "*",
+      "title": "Спор, отмена и ранее сделанные выплаты",
+      "source": "SA-001 · backend/domain/engine.py · dispute and cancellation",
+      "tags": [
+        "dispute_opened",
+        "dispute_resolution_proposed",
+        "dispute_resolution_approved",
+        "cancel_requested",
+        "cancel_approved",
+        "спор",
+        "отмена"
+      ],
+      "text": "В споре удерживаются открытые резервы, прошедшие выплаты не отзываются. Одна сторона предлагает получателя, вторая подтверждает. При отсутствии согласия к семидневному таймеру оставшийся резерв возвращается плательщику. Запрос взаимной отмены сам по себе средств не возвращает.",
+      "core": false
+    },
+    {
+      "id": "critique-rental-penalty",
+      "template": "rental",
+      "title": "Пеня и прекращение",
+      "source": "SA-001 · backend/domain/engine.py · penalty/timers",
+      "tags": [
+        "late_policy_preset",
+        "standard",
+        "none",
+        "penalty",
+        "accrued_penalty_minor",
+        "defaulted",
+        "overdue",
+        "просрочка"
+      ],
+      "text": "При standard после 3 льготных суток начисляется 0,1% за полный платный день до 10% платежа. none даёт нулевую пеню. Залог не погашает долг автоматически. При окончании аренды с долгом либо наступлении 14-суточного срока — defaulted и возврат оставшихся резервов. Уже выплаченные суммы сохраняются.",
+      "core": false
+    }
+  ]
+}
