@@ -1,0 +1,18 @@
+{
+  "dsl_version": "0.2.0",
+  "currency": "RUB",
+  "template": "sale",
+  "terms": {
+    "subject": "Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами",
+    "amount_minor": 4500000,
+    "confirmation_deadline_at": "2026-12-15T13:00:00Z"
+  },
+  "rules": {
+    "reserve": "full_amount_on_start",
+    "release": "payer_confirms_delivery",
+    "timeout": "refund_remaining_to_payer",
+    "dispute_resolution_days": 7,
+    "dispute_fallback": "refund_remaining_to_payer",
+    "cancellation": "mutual_before_fulfillment"
+  }
+}

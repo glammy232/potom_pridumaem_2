@@ -1,0 +1,31 @@
+{
+  "request": {
+    "property_address": null,
+    "rental_duration_months": null,
+    "creator_role": "payee",
+    "execution_context": null,
+    "session_id": "demo-session",
+    "contract_id": "demo-sale",
+    "message_id": "demo-complete",
+    "template": "sale",
+    "user_message": "{\"terms\": {\"subject\": \"Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами\", \"amount_minor\": 4500000, \"confirmation_deadline_at\": \"2026-12-15T13:00:00Z\"}}",
+    "history": [],
+    "terms": {},
+    "conflicting_fields": []
+  },
+  "response": {
+    "property_address": null,
+    "rental_duration_months": null,
+    "template": "sale",
+    "terms": {
+      "subject": "Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами",
+      "amount_minor": 4500000,
+      "confirmation_deadline_at": "2026-12-15T13:00:00Z"
+    },
+    "missing_fields": [],
+    "conflicting_fields": [],
+    "ready_for_generation": true,
+    "assistant_message": "Демо: условия собраны. Проверьте карточку и фиксированные правила шаблона.",
+    "session_id": "demo-session"
+  }
+}

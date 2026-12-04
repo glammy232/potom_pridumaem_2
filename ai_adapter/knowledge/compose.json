@@ -1,0 +1,209 @@
+{
+  "role": "compose",
+  "version": "sa001-dsl-0.2.0-rag.2",
+  "chunks": [
+    {
+      "id": "compose-roles",
+      "template": "*",
+      "title": "Серверные стороны и согласованные значения",
+      "source": "PayScrow · AI/Backend · ревизия 2",
+      "tags": [
+        "deal_spec",
+        "payer",
+        "payee",
+        "creator_role",
+        "roles"
+      ],
+      "text": "Копируй нормализованные условия из deal_spec. Роль инициатора не определяет, кто подтверждает исполнение. Backend назначает ID, кошельки, стороны, график и допуск. Не меняй получателя, условия или сроки по аналогии с примером.",
+      "core": true
+    },
+    {
+      "id": "compose-sale",
+      "template": "sale",
+      "title": "Продажа",
+      "source": "PayScrow · AI/Backend · ревизия 2",
+      "tags": [
+        "confirmation_deadline_at",
+        "sale"
+      ],
+      "text": "Предмет, полная цена и точный дедлайн подтверждения получения покупателем. Не подменяй срок подтверждения сроком доставки. Не добавляй залог, рассрочку или операции, отсутствующие в схеме продажи.",
+      "core": true
+    },
+    {
+      "id": "compose-service",
+      "template": "service",
+      "title": "Услуги",
+      "source": "PayScrow · AI/Backend · ревизия 2",
+      "tags": [
+        "acceptance_criteria",
+        "acceptance_deadline_at"
+      ],
+      "text": "Копируй цену, критерии, результат и крайний срок приёмки заказчиком. Сохрани согласованные пороги критериев. Срок сдачи не заменяет дедлайн приёмки. Аванс или другие правила переноси только в поддерживаемую форму, если они уже согласованы.",
+      "core": true
+    },
+    {
+      "id": "compose-rental",
+      "template": "rental",
+      "title": "Аренда",
+      "source": "PayScrow · AI/Backend · ревизия 2",
+      "tags": [
+        "starts_at",
+        "ends_at_exclusive",
+        "payment_day",
+        "handover_deadline_at",
+        "deposit_minor",
+        "late_policy_preset"
+      ],
+      "text": "Не смешивай время старта, исключительный конец, дедлайн ключей и день повторной оплаты. Перенеси UTC и копейки буквально, включая нулевой залог. Первый резерв относится к началу; материализацию повторов считает Backend. Перенеси подтверждённую политику, не добавляй стандартную ставку по умолчанию.",
+      "core": true
+    },
+    {
+      "id": "compose-repair-form",
+      "template": "*",
+      "title": "Pydantic и повтор",
+      "source": "PayScrow · AI/Backend · ревизия 2",
+      "tags": [
+        "repair",
+        "validation_errors",
+        "previous_raw_output",
+        "schema_invalid"
+      ],
+      "text": "После ошибки формы исходный Pydantic-путь и обрезанный сырой ответ показывают место ошибки. Исправляй форму по schema и deal_spec. При null в verification и critique не описывай результаты их запуска.",
+      "core": false
+    },
+    {
+      "id": "compose-repair-scope",
+      "template": "*",
+      "title": "Что можно исправить",
+      "source": "PayScrow · AI/Backend · ревизия 2",
+      "tags": [
+        "needs_clarification",
+        "analysis_limit",
+        "repair",
+        "counterexample"
+      ],
+      "text": "Восстанови согласованное значение там, где оно потеряно. Для нового смысла верни вопрос, если это поддерживает DTO. Ошибка графа, лимит анализа или неверная серверная сторона требуют диагностики Backend. Не подбирай другие значения ради успеха проверки.",
+      "core": false
+    },
+    {
+      "id": "compose-calendar",
+      "template": "rental",
+      "title": "Календарь аренды",
+      "source": "PayScrow · AI/Backend · ревизия 2",
+      "tags": [
+        "timezone",
+        "ends_at_exclusive",
+        "starts_at",
+        "calendar"
+      ],
+      "text": "Используй серверную локальную зону для уже нормализованного календаря. Не прибавляй фиксированные 30 суток к месяцу и не делай UTC-сдвиг повторно. Договор с неуточнённым временем передачи нельзя заполнять придуманным дедлайном.",
+      "core": false
+    },
+    {
+      "id": "compose-repair-pydantic",
+      "template": "*",
+      "title": "Исправление формата",
+      "source": "SA-001 · shared/models/ai.py::RepairContext; SA-001 · shared/examples/v0.2/generation-validation-repair.json",
+      "tags": [
+        "SCHEMA_INVALID",
+        "validation_errors",
+        "previous_raw_output",
+        "previous_draft",
+        "amount_minor",
+        "STRICT_INT",
+        "int_type",
+        "тип",
+        "строка",
+        "копейки",
+        "pydantic"
+      ],
+      "text": "По пути /terms/amount_minor Pydantic может отклонить строку «4500000». Верни целое число 4500000 из DealSpec. Не меняй рублёвую сумму. До запуска BFS repair.verification и repair.critique равны null. previous_raw_output может отсутствовать; диагностики и DealSpec достаточно для исправления типа.",
+      "core": false
+    },
+    {
+      "id": "compose-repair-terms",
+      "template": "*",
+      "title": "Восстановление согласованного значения",
+      "source": "SA-001 · backend/anchors.py::generate_and_verify",
+      "tags": [
+        "TERMS_MISMATCH",
+        "EXPLANATION_MISMATCH",
+        "repair",
+        "issue",
+        "issues",
+        "agreed_terms",
+        "terms",
+        "amount_minor"
+      ],
+      "text": "При TERMS_MISMATCH восстанови точное значение из подтверждённого DealSpec по указанному пути. При EXPLANATION_MISMATCH исправь пояснение. Не удлиняй срок, не меняй цену или получателя ради прохождения проверки. Если проблема относится к серверным правилам либо требует нового соглашения, сообщи это в explanation.",
+      "core": false
+    },
+    {
+      "id": "compose-repair-limit",
+      "template": "*",
+      "title": "Границы автоматического исправления",
+      "source": "SA-001 · backend/anchors.py::generate_and_verify",
+      "tags": [
+        "ANALYSIS_LIMIT",
+        "FUNDS_LOCKED",
+        "repair",
+        "verification",
+        "attempt",
+        "critique",
+        "верификация"
+      ],
+      "text": "RepairContext создаёт Backend с attempt 1 или 2. Старые отчёты описывают предыдущую попытку. Сохрани согласованные terms, а результат проверки оставь Backend. Лимит анализа нельзя устранять изменением сделки. Если нарушение требует сменить условие, верни failed с конкретной причиной.",
+      "core": false
+    },
+    {
+      "id": "compose-sale-constraints",
+      "template": "sale",
+      "title": "Один платёж и срок подтверждения",
+      "source": "SA-001 · shared/models/contracts.py::materialize",
+      "tags": [
+        "рассрочка",
+        "доплата",
+        "комиссия",
+        "confirmation_deadline_at",
+        "INVALID_SCHEDULE"
+      ],
+      "text": "Продажа использует один платёж. Не дели цену на аванс и остаток. Начальное виртуальное время должно быть раньше дедлайна подтверждения, но это проверка Backend. При несовместимых условиях объясни, что нужно снова согласовать, без подстановки альтернативы.",
+      "core": false
+    },
+    {
+      "id": "compose-service-criteria",
+      "template": "service",
+      "title": "Сохранение критериев услуги",
+      "source": "SA-001 · shared/models/contracts.py::ServiceTerms",
+      "tags": [
+        "acceptance_criteria",
+        "acceptance_deadline_at",
+        "criteria",
+        "дубликат",
+        "критерии",
+        "доработка",
+        "этапы"
+      ],
+      "text": "Сохрани утверждённые критерии без потери порогов и списка функций. Не подменяй срок приёмки сроком сдачи. Лимит 1–5 уникальных условий; при конфликте не выкидывай условие для прохождения схемы.",
+      "core": false
+    },
+    {
+      "id": "compose-rental-policy",
+      "template": "rental",
+      "title": "График и залог на стороне сервера",
+      "source": "SA-001 · shared/models/contracts.py::materialize; SA-001 · backend/domain/engine.py",
+      "tags": [
+        "INVALID_SCHEDULE",
+        "deposit_minor",
+        "payment_day",
+        "late_policy_preset",
+        "starts_at",
+        "ends_at_exclusive",
+        "standard",
+        "none"
+      ],
+      "text": "График, даты due_at и payment_id строит Backend. ends_at_exclusive — исключительная граница. Нулевой залог допустим, если согласован. none отключает пеню, но сохраняет завершение при непогашенном долге. Не меняй режим просрочки и не добавляй пеню в terms отдельным полем.",
+      "core": false
+    }
+  ]
+}

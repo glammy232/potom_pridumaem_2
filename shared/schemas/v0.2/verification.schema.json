@@ -1,0 +1,445 @@
+{
+  "$defs": {
+    "AnalysisLimits": {
+      "additionalProperties": false,
+      "properties": {
+        "states": {
+          "default": 100000,
+          "minimum": 1,
+          "title": "States",
+          "type": "integer"
+        },
+        "transitions": {
+          "default": 500000,
+          "minimum": 1,
+          "title": "Transitions",
+          "type": "integer"
+        },
+        "elapsed_ms": {
+          "default": 10000,
+          "minimum": 1,
+          "title": "Elapsed Ms",
+          "type": "integer"
+        }
+      },
+      "title": "AnalysisLimits",
+      "type": "object"
+    },
+    "Counterexample": {
+      "additionalProperties": false,
+      "properties": {
+        "initial_state": {
+          "$ref": "#/$defs/StateSnapshot"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/CounterexampleStep"
+          },
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "initial_state",
+        "steps"
+      ],
+      "title": "Counterexample",
+      "type": "object"
+    },
+    "CounterexampleStep": {
+      "additionalProperties": false,
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/EngineEvent"
+        },
+        "state": {
+          "$ref": "#/$defs/StateSnapshot"
+        }
+      },
+      "required": [
+        "event",
+        "state"
+      ],
+      "title": "CounterexampleStep",
+      "type": "object"
+    },
+    "EngineEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "delivery_confirmed",
+            "service_accepted",
+            "apartment_handover_confirmed",
+            "funds_added",
+            "advance_time",
+            "advance_reserved",
+            "advance_withdrawn",
+            "dispute_opened",
+            "dispute_resolution_proposed",
+            "dispute_resolution_approved",
+            "cancel_requested",
+            "cancel_approved"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "actor_role": {
+          "enum": [
+            "payer",
+            "payee"
+          ],
+          "title": "Actor Role",
+          "type": "string"
+        },
+        "virtual_time": {
+          "title": "Virtual Time",
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": true,
+          "title": "Payload",
+          "type": "object"
+        }
+      },
+      "required": [
+        "type",
+        "actor_role",
+        "virtual_time"
+      ],
+      "title": "EngineEvent",
+      "type": "object"
+    },
+    "PaymentState": {
+      "additionalProperties": false,
+      "properties": {
+        "payment_id": {
+          "title": "Payment Id",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "outstanding_minor": {
+          "title": "Outstanding Minor",
+          "type": "integer"
+        },
+        "accrued_penalty_minor": {
+          "title": "Accrued Penalty Minor",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "payment_id",
+        "status",
+        "outstanding_minor",
+        "accrued_penalty_minor"
+      ],
+      "title": "PaymentState",
+      "type": "object"
+    },
+    "ReserveState": {
+      "additionalProperties": false,
+      "properties": {
+        "reserve_id": {
+          "title": "Reserve Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "payment",
+            "deposit",
+            "advance"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "payment_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Payment Id"
+        },
+        "owner_party_id": {
+          "title": "Owner Party Id",
+          "type": "string"
+        },
+        "beneficiary_party_id": {
+          "title": "Beneficiary Party Id",
+          "type": "string"
+        },
+        "amount_minor": {
+          "title": "Amount Minor",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "reserve_id",
+        "kind",
+        "payment_id",
+        "owner_party_id",
+        "beneficiary_party_id",
+        "amount_minor"
+      ],
+      "title": "ReserveState",
+      "type": "object"
+    },
+    "StateSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "state_id": {
+          "title": "State Id",
+          "type": "string"
+        },
+        "lifecycle": {
+          "title": "Lifecycle",
+          "type": "string"
+        },
+        "virtual_time": {
+          "title": "Virtual Time",
+          "type": "string"
+        },
+        "wallets": {
+          "items": {
+            "$ref": "#/$defs/WalletState"
+          },
+          "title": "Wallets",
+          "type": "array"
+        },
+        "reserves": {
+          "items": {
+            "$ref": "#/$defs/ReserveState"
+          },
+          "title": "Reserves",
+          "type": "array"
+        },
+        "payments": {
+          "items": {
+            "$ref": "#/$defs/PaymentState"
+          },
+          "title": "Payments",
+          "type": "array"
+        },
+        "fulfilled": {
+          "title": "Fulfilled",
+          "type": "boolean"
+        },
+        "dispute_deadline_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dispute Deadline At"
+        },
+        "dispute_used": {
+          "title": "Dispute Used",
+          "type": "boolean"
+        },
+        "dispute_opened_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dispute Opened At"
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Resolution"
+        },
+        "cancel_requested_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cancel Requested By"
+        },
+        "external_total_minor": {
+          "title": "External Total Minor",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "state_id",
+        "lifecycle",
+        "virtual_time",
+        "wallets",
+        "reserves",
+        "payments",
+        "fulfilled",
+        "dispute_deadline_at",
+        "dispute_used",
+        "resolution",
+        "cancel_requested_by",
+        "external_total_minor"
+      ],
+      "title": "StateSnapshot",
+      "type": "object"
+    },
+    "VerificationIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "counterexample": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Counterexample"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "message"
+      ],
+      "title": "VerificationIssue",
+      "type": "object"
+    },
+    "WalletState": {
+      "additionalProperties": false,
+      "properties": {
+        "party_id": {
+          "title": "Party Id",
+          "type": "string"
+        },
+        "available_minor": {
+          "title": "Available Minor",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "party_id",
+        "available_minor"
+      ],
+      "title": "WalletState",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "valid": {
+      "title": "Valid",
+      "type": "boolean"
+    },
+    "contract_id": {
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "integer"
+    },
+    "dsl_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Dsl Sha256"
+    },
+    "errors": {
+      "items": {
+        "$ref": "#/$defs/VerificationIssue"
+      },
+      "title": "Errors",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "$ref": "#/$defs/VerificationIssue"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "states_explored": {
+      "default": 0,
+      "title": "States Explored",
+      "type": "integer"
+    },
+    "transitions_explored": {
+      "default": 0,
+      "title": "Transitions Explored",
+      "type": "integer"
+    },
+    "elapsed_ms": {
+      "default": 0,
+      "title": "Elapsed Ms",
+      "type": "integer"
+    },
+    "limits": {
+      "$ref": "#/$defs/AnalysisLimits"
+    },
+    "verifier_version": {
+      "default": "0.2.2",
+      "title": "Verifier Version",
+      "type": "string"
+    },
+    "model_scope": {
+      "default": "bounded-template-v2-advance",
+      "title": "Model Scope",
+      "type": "string"
+    }
+  },
+  "required": [
+    "valid",
+    "contract_id",
+    "version",
+    "dsl_sha256"
+  ],
+  "title": "VerificationResult",
+  "type": "object"
+}

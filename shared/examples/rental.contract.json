@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "contract_id": "rental-demo-001",
+  "version": 1,
+  "template": "rental",
+  "title": "Аренда квартиры",
+  "subject": "Аренда на шесть месяцев. Платёж 25 000 ₽ ежемесячно, залог 25 000 ₽.",
+  "currency": "RUB",
+  "parties": [
+    {
+      "party_id": "payer-001",
+      "wallet_id": "wallet-payer-001",
+      "display_name": "Иван Петров",
+      "role": "payer"
+    },
+    {
+      "party_id": "payee-001",
+      "wallet_id": "wallet-payee-001",
+      "display_name": "Анна Смирнова",
+      "role": "payee"
+    }
+  ],
+  "term": {
+    "starts_at": "2026-12-01T00:00:00Z",
+    "ends_at": "2027-05-31T23:59:59Z"
+  },
+  "fulfillment": {
+    "event_type": "apartment_handover_confirmed",
+    "deadline_at": "2026-12-03T00:00:00Z"
+  },
+  "payments": [
+    {
+      "payment_id": "rent-001",
+      "amount_minor": 2500000,
+      "due_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "payment_id": "rent-002",
+      "amount_minor": 2500000,
+      "due_at": "2027-01-01T00:00:00Z"
+    },
+    {
+      "payment_id": "rent-003",
+      "amount_minor": 2500000,
+      "due_at": "2027-02-01T00:00:00Z"
+    },
+    {
+      "payment_id": "rent-004",
+      "amount_minor": 2500000,
+      "due_at": "2027-03-01T00:00:00Z"
+    },
+    {
+      "payment_id": "rent-005",
+      "amount_minor": 2500000,
+      "due_at": "2027-04-01T00:00:00Z"
+    },
+    {
+      "payment_id": "rent-006",
+      "amount_minor": 2500000,
+      "due_at": "2027-05-01T00:00:00Z"
+    }
+  ],
+  "deposit_minor": 2500000,
+  "late_policy": {
+    "grace_days": 3,
+    "daily_bps": 10,
+    "cap_minor": 250000,
+    "default_after_days": 14
+  },
+  "dispute_policy": {
+    "resolution_days": 7,
+    "fallback": "refund_payer"
+  },
+  "cancellation_policy": "mutual_before_fulfillment"
+}
