@@ -1,0 +1,214 @@
+{
+  "fixture": true,
+  "request": {
+    "property_address": null,
+    "session_id": "demo-session",
+    "contract_id": "demo-sale",
+    "version": 1,
+    "deal_spec": {
+      "template": "sale",
+      "terms": {
+        "subject": "Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами",
+        "amount_minor": 4500000,
+        "confirmation_deadline_at": "2026-12-15T13:00:00Z"
+      }
+    },
+    "parties": [
+      {
+        "party_id": "buyer",
+        "wallet_id": "wallet:buyer",
+        "login": "buyer",
+        "role": "payer"
+      },
+      {
+        "party_id": "seller",
+        "wallet_id": "wallet:seller",
+        "login": "seller",
+        "role": "payee"
+      }
+    ],
+    "execution_context": {
+      "initial_time": "2026-12-01T00:00:00Z",
+      "timezone": "UTC",
+      "engine_version": "0.2.0"
+    },
+    "mode": "multi_agent",
+    "max_repair_attempts": 2
+  },
+  "agent_calls": [
+    {
+      "role": "compose",
+      "request": {
+        "deal_spec": {
+          "template": "sale",
+          "terms": {
+            "subject": "Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами",
+            "amount_minor": 4500000,
+            "confirmation_deadline_at": "2026-12-15T13:00:00Z"
+          }
+        },
+        "repair": null
+      },
+      "response": {
+        "status": "composed",
+        "template": "sale",
+        "terms": {
+          "subject": "Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами",
+          "amount_minor": "4500000",
+          "confirmation_deadline_at": "2026-12-15T13:00:00Z"
+        },
+        "explanation": "Fixture: намеренная ошибка типа для проверки repair"
+      }
+    },
+    {
+      "role": "compose",
+      "request": {
+        "deal_spec": {
+          "template": "sale",
+          "terms": {
+            "subject": "Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами",
+            "amount_minor": 4500000,
+            "confirmation_deadline_at": "2026-12-15T13:00:00Z"
+          }
+        },
+        "repair": {
+          "attempt": 1,
+          "previous_draft": null,
+          "previous_raw_output": "{\"status\": \"composed\", \"template\": \"sale\", \"terms\": {\"subject\": \"Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами\", \"amount_minor\": \"4500000\", \"confirmation_deadline_at\": \"2026-12-15T13:00:00Z\"}, \"explanation\": \"Fixture: намеренная ошибка типа для проверки repair\"}",
+          "validation_errors": [
+            {
+              "code": "SCHEMA_INVALID",
+              "path": "/terms/amount_minor",
+              "message": "Input should be a valid integer"
+            }
+          ],
+          "verification": null,
+          "critique": null
+        }
+      },
+      "response": {
+        "status": "composed",
+        "template": "sale",
+        "terms": {
+          "subject": "Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами",
+          "amount_minor": "4500000",
+          "confirmation_deadline_at": "2026-12-15T13:00:00Z"
+        },
+        "explanation": "Fixture: намеренная ошибка типа для проверки repair"
+      }
+    },
+    {
+      "role": "compose",
+      "request": {
+        "deal_spec": {
+          "template": "sale",
+          "terms": {
+            "subject": "Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами",
+            "amount_minor": 4500000,
+            "confirmation_deadline_at": "2026-12-15T13:00:00Z"
+          }
+        },
+        "repair": {
+          "attempt": 2,
+          "previous_draft": null,
+          "previous_raw_output": "{\"status\": \"composed\", \"template\": \"sale\", \"terms\": {\"subject\": \"Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами\", \"amount_minor\": \"4500000\", \"confirmation_deadline_at\": \"2026-12-15T13:00:00Z\"}, \"explanation\": \"Fixture: намеренная ошибка типа для проверки repair\"}",
+          "validation_errors": [
+            {
+              "code": "SCHEMA_INVALID",
+              "path": "/terms/amount_minor",
+              "message": "Input should be a valid integer"
+            }
+          ],
+          "verification": null,
+          "critique": null
+        }
+      },
+      "response": {
+        "status": "composed",
+        "template": "sale",
+        "terms": {
+          "subject": "Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами",
+          "amount_minor": "4500000",
+          "confirmation_deadline_at": "2026-12-15T13:00:00Z"
+        },
+        "explanation": "Fixture: намеренная ошибка типа для проверки repair"
+      }
+    }
+  ],
+  "response": {
+    "status": "rejected",
+    "contract": null,
+    "verification": null,
+    "critique": {
+      "status": "not_run",
+      "issues": []
+    },
+    "explanation": "Draft failed after the allowed repair budget.",
+    "missing_fields": [],
+    "conflicting_fields": [],
+    "validation_errors": [
+      {
+        "code": "SCHEMA_INVALID",
+        "path": "/terms/amount_minor",
+        "message": "Input should be a valid integer"
+      }
+    ],
+    "attempts": 2,
+    "trace": {
+      "model": "fixture-repair-demo",
+      "mode": "multi_agent",
+      "prompt_version": "fixture-v1",
+      "llm_calls": 0,
+      "adapter_calls": 3,
+      "input_tokens": null,
+      "output_tokens": null,
+      "repair_history": [
+        {
+          "attempt": 0,
+          "stage": "compose",
+          "validation_errors": [
+            {
+              "code": "SCHEMA_INVALID",
+              "path": "/terms/amount_minor",
+              "message": "Input should be a valid integer"
+            }
+          ],
+          "verification_valid": null,
+          "verification_codes": [],
+          "critique_status": "not_run",
+          "critique_issues": []
+        },
+        {
+          "attempt": 1,
+          "stage": "compose",
+          "validation_errors": [
+            {
+              "code": "SCHEMA_INVALID",
+              "path": "/terms/amount_minor",
+              "message": "Input should be a valid integer"
+            }
+          ],
+          "verification_valid": null,
+          "verification_codes": [],
+          "critique_status": "not_run",
+          "critique_issues": []
+        },
+        {
+          "attempt": 2,
+          "stage": "compose",
+          "validation_errors": [
+            {
+              "code": "SCHEMA_INVALID",
+              "path": "/terms/amount_minor",
+              "message": "Input should be a valid integer"
+            }
+          ],
+          "verification_valid": null,
+          "verification_codes": [],
+          "critique_status": "not_run",
+          "critique_issues": []
+        }
+      ]
+    }
+  }
+}

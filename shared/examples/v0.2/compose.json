@@ -1,0 +1,24 @@
+{
+  "fixture": true,
+  "request": {
+    "deal_spec": {
+      "template": "sale",
+      "terms": {
+        "subject": "Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами",
+        "amount_minor": 4500000,
+        "confirmation_deadline_at": "2026-12-15T13:00:00Z"
+      }
+    },
+    "repair": null
+  },
+  "response": {
+    "status": "composed",
+    "template": "sale",
+    "terms": {
+      "subject": "Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами",
+      "amount_minor": 4500000,
+      "confirmation_deadline_at": "2026-12-15T13:00:00Z"
+    },
+    "explanation": "Fixture: подтверждённые terms переданы без изменения. Не результат live LLM."
+  }
+}

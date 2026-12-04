@@ -1,0 +1,182 @@
+{
+  "$defs": {
+    "ChatMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "user",
+            "assistant"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "content": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "content"
+      ],
+      "title": "ChatMessage",
+      "type": "object"
+    },
+    "ConflictingField": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "pattern": "^/terms/[a-z_]+$",
+          "title": "Path",
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "message"
+      ],
+      "title": "ConflictingField",
+      "type": "object"
+    },
+    "ExecutionContext": {
+      "additionalProperties": false,
+      "properties": {
+        "initial_time": {
+          "title": "Initial Time",
+          "type": "string"
+        },
+        "timezone": {
+          "default": "UTC",
+          "title": "Timezone",
+          "type": "string"
+        },
+        "engine_version": {
+          "const": "0.2.0",
+          "default": "0.2.0",
+          "title": "Engine Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "initial_time"
+      ],
+      "title": "ExecutionContext",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "property_address": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 5,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Property Address"
+    },
+    "rental_duration_months": {
+      "anyOf": [
+        {
+          "maximum": 12,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rental Duration Months"
+    },
+    "creator_role": {
+      "default": "payee",
+      "enum": [
+        "payer",
+        "payee"
+      ],
+      "title": "Creator Role",
+      "type": "string"
+    },
+    "execution_context": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExecutionContext"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "contract_id": {
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "message_id": {
+      "title": "Message Id",
+      "type": "string"
+    },
+    "template": {
+      "enum": [
+        "sale",
+        "service",
+        "rental"
+      ],
+      "title": "Template",
+      "type": "string"
+    },
+    "user_message": {
+      "maxLength": 8000,
+      "minLength": 1,
+      "title": "User Message",
+      "type": "string"
+    },
+    "history": {
+      "items": {
+        "$ref": "#/$defs/ChatMessage"
+      },
+      "title": "History",
+      "type": "array"
+    },
+    "terms": {
+      "additionalProperties": true,
+      "title": "Terms",
+      "type": "object"
+    },
+    "conflicting_fields": {
+      "items": {
+        "$ref": "#/$defs/ConflictingField"
+      },
+      "title": "Conflicting Fields",
+      "type": "array"
+    }
+  },
+  "required": [
+    "session_id",
+    "contract_id",
+    "message_id",
+    "template",
+    "user_message"
+  ],
+  "title": "InterviewRequest",
+  "type": "object"
+}

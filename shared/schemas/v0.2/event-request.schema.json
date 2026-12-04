@@ -1,0 +1,50 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "expected_revision": {
+      "minimum": 0,
+      "title": "Expected Revision",
+      "type": "integer"
+    },
+    "type": {
+      "enum": [
+        "delivery_confirmed",
+        "service_accepted",
+        "apartment_handover_confirmed",
+        "advance_time",
+        "advance_reserved",
+        "advance_withdrawn",
+        "dispute_opened",
+        "dispute_resolution_proposed",
+        "dispute_resolution_approved",
+        "cancel_requested",
+        "cancel_approved"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "virtual_time": {
+      "title": "Virtual Time",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    }
+  },
+  "required": [
+    "event_id",
+    "expected_revision",
+    "type",
+    "virtual_time"
+  ],
+  "title": "EventRequest",
+  "type": "object"
+}
