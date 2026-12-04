@@ -1,0 +1,36 @@
+{
+  "request": {
+    "property_address": null,
+    "rental_duration_months": null,
+    "creator_role": "payee",
+    "execution_context": null,
+    "session_id": "demo-session",
+    "contract_id": "demo-sale",
+    "message_id": "demo-conflict",
+    "template": "sale",
+    "user_message": "{\"terms\": {\"subject\": \"Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами\", \"amount_minor\": 4500000, \"confirmation_deadline_at\": \"2026-12-15T13:00:00Z\"}, \"conflicting_fields\": [{\"path\": \"/terms/amount_minor\", \"message\": \"Указаны 45 000 и 40 000 ₽ без однозначного исправления. Какая итоговая цена?\"}]}",
+    "history": [],
+    "terms": {},
+    "conflicting_fields": []
+  },
+  "response": {
+    "property_address": null,
+    "rental_duration_months": null,
+    "template": "sale",
+    "terms": {
+      "subject": "Ноутбук Lenovo IdeaPad, 16 ГБ памяти, состояние согласовано сторонами",
+      "amount_minor": 4500000,
+      "confirmation_deadline_at": "2026-12-15T13:00:00Z"
+    },
+    "missing_fields": [],
+    "conflicting_fields": [
+      {
+        "path": "/terms/amount_minor",
+        "message": "Указаны 45 000 и 40 000 ₽ без однозначного исправления. Какая итоговая цена?"
+      }
+    ],
+    "ready_for_generation": false,
+    "assistant_message": "Fixture-режим: пришлите JSON {\"terms\": {...}} с недостающими полями либо явно выберите «пример». Нужны: ",
+    "session_id": "demo-session"
+  }
+}

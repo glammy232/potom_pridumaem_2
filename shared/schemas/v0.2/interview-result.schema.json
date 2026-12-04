@@ -1,0 +1,109 @@
+{
+  "$defs": {
+    "ConflictingField": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "pattern": "^/terms/[a-z_]+$",
+          "title": "Path",
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "message"
+      ],
+      "title": "ConflictingField",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "property_address": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 5,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Property Address"
+    },
+    "rental_duration_months": {
+      "anyOf": [
+        {
+          "maximum": 12,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rental Duration Months"
+    },
+    "template": {
+      "enum": [
+        "sale",
+        "service",
+        "rental"
+      ],
+      "title": "Template",
+      "type": "string"
+    },
+    "terms": {
+      "additionalProperties": true,
+      "title": "Terms",
+      "type": "object"
+    },
+    "missing_fields": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing Fields",
+      "type": "array"
+    },
+    "conflicting_fields": {
+      "items": {
+        "$ref": "#/$defs/ConflictingField"
+      },
+      "title": "Conflicting Fields",
+      "type": "array"
+    },
+    "ready_for_generation": {
+      "title": "Ready For Generation",
+      "type": "boolean"
+    },
+    "assistant_message": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Assistant Message",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "template",
+    "terms",
+    "missing_fields",
+    "ready_for_generation",
+    "assistant_message",
+    "session_id"
+  ],
+  "title": "InterviewResult",
+  "type": "object"
+}

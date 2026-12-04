@@ -1,0 +1,50 @@
+{
+  "schema_version": "0.1.0",
+  "contract_id": "sale-demo-001",
+  "version": 1,
+  "template": "sale",
+  "title": "Продажа ноутбука",
+  "subject": "Ноутбук. Выплата после подтверждения получения покупателем.",
+  "currency": "RUB",
+  "parties": [
+    {
+      "party_id": "payer-001",
+      "wallet_id": "wallet-payer-001",
+      "display_name": "Иван Петров",
+      "role": "payer"
+    },
+    {
+      "party_id": "payee-001",
+      "wallet_id": "wallet-payee-001",
+      "display_name": "Анна Смирнова",
+      "role": "payee"
+    }
+  ],
+  "term": {
+    "starts_at": "2026-12-01T00:00:00Z",
+    "ends_at": "2026-12-08T00:00:00Z"
+  },
+  "fulfillment": {
+    "event_type": "delivery_confirmed",
+    "deadline_at": "2026-12-04T00:00:00Z"
+  },
+  "payments": [
+    {
+      "payment_id": "payment-001",
+      "amount_minor": 2500000,
+      "due_at": "2026-12-01T00:00:00Z"
+    }
+  ],
+  "deposit_minor": 0,
+  "late_policy": {
+    "grace_days": 0,
+    "daily_bps": 0,
+    "cap_minor": 0,
+    "default_after_days": 7
+  },
+  "dispute_policy": {
+    "resolution_days": 7,
+    "fallback": "refund_payer"
+  },
+  "cancellation_policy": "mutual_before_fulfillment"
+}

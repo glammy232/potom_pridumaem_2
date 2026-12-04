@@ -1,0 +1,23 @@
+{
+  "dsl_version": "0.2.0",
+  "currency": "RUB",
+  "template": "service",
+  "terms": {
+    "subject": "Разработка одностраничного сайта",
+    "acceptance_criteria": [
+      "На странице есть описание услуги, цены и контакты",
+      "Форма заявки отправляет тестовую заявку на согласованный адрес",
+      "Страница читается на телефоне и компьютере"
+    ],
+    "amount_minor": 3000000,
+    "acceptance_deadline_at": "2026-12-20T13:00:00Z"
+  },
+  "rules": {
+    "reserve": "full_amount_on_start",
+    "release": "payer_accepts_service",
+    "timeout": "refund_remaining_to_payer",
+    "dispute_resolution_days": 7,
+    "dispute_fallback": "refund_remaining_to_payer",
+    "cancellation": "mutual_before_fulfillment"
+  }
+}

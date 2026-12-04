@@ -1,0 +1,545 @@
+{
+  "$defs": {
+    "ExecutionContext": {
+      "additionalProperties": false,
+      "properties": {
+        "initial_time": {
+          "title": "Initial Time",
+          "type": "string"
+        },
+        "timezone": {
+          "default": "UTC",
+          "title": "Timezone",
+          "type": "string"
+        },
+        "engine_version": {
+          "const": "0.2.0",
+          "default": "0.2.0",
+          "title": "Engine Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "initial_time"
+      ],
+      "title": "ExecutionContext",
+      "type": "object"
+    },
+    "Party": {
+      "additionalProperties": false,
+      "properties": {
+        "party_id": {
+          "title": "Party Id",
+          "type": "string"
+        },
+        "wallet_id": {
+          "title": "Wallet Id",
+          "type": "string"
+        },
+        "login": {
+          "title": "Login",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "payer",
+            "payee"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "party_id",
+        "wallet_id",
+        "login",
+        "role"
+      ],
+      "title": "Party",
+      "type": "object"
+    },
+    "Payment": {
+      "additionalProperties": false,
+      "properties": {
+        "payment_id": {
+          "title": "Payment Id",
+          "type": "string"
+        },
+        "amount_minor": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Amount Minor",
+          "type": "integer"
+        },
+        "due_at": {
+          "title": "Due At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "payment_id",
+        "amount_minor",
+        "due_at"
+      ],
+      "title": "Payment",
+      "type": "object"
+    },
+    "RentalContract": {
+      "additionalProperties": false,
+      "properties": {
+        "dsl_version": {
+          "const": "0.2.0",
+          "title": "Dsl Version",
+          "type": "string"
+        },
+        "currency": {
+          "const": "RUB",
+          "title": "Currency",
+          "type": "string"
+        },
+        "template": {
+          "const": "rental",
+          "title": "Template",
+          "type": "string"
+        },
+        "terms": {
+          "$ref": "#/$defs/RentalTerms"
+        },
+        "rules": {
+          "$ref": "#/$defs/RentalRules"
+        }
+      },
+      "required": [
+        "dsl_version",
+        "currency",
+        "template",
+        "terms",
+        "rules"
+      ],
+      "title": "RentalContract",
+      "type": "object"
+    },
+    "RentalRules": {
+      "additionalProperties": false,
+      "properties": {
+        "dispute_resolution_days": {
+          "const": 7,
+          "title": "Dispute Resolution Days",
+          "type": "integer"
+        },
+        "dispute_fallback": {
+          "const": "refund_remaining_to_payer",
+          "title": "Dispute Fallback",
+          "type": "string"
+        },
+        "cancellation": {
+          "const": "mutual_before_fulfillment",
+          "title": "Cancellation",
+          "type": "string"
+        },
+        "reserve": {
+          "const": "deposit_and_first_payment_on_start",
+          "title": "Reserve",
+          "type": "string"
+        },
+        "first_release": {
+          "const": "payer_confirms_handover",
+          "title": "First Release",
+          "type": "string"
+        },
+        "recurring_release": {
+          "const": "on_due_if_funded_and_not_disputed",
+          "title": "Recurring Release",
+          "type": "string"
+        },
+        "deposit_release": {
+          "const": "refund_at_end_if_no_dispute",
+          "title": "Deposit Release",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dispute_resolution_days",
+        "dispute_fallback",
+        "cancellation",
+        "reserve",
+        "first_release",
+        "recurring_release",
+        "deposit_release"
+      ],
+      "title": "RentalRules",
+      "type": "object"
+    },
+    "RentalTerms": {
+      "additionalProperties": false,
+      "properties": {
+        "subject": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        },
+        "monthly_amount_minor": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Monthly Amount Minor",
+          "type": "integer"
+        },
+        "starts_at": {
+          "title": "Starts At",
+          "type": "string"
+        },
+        "ends_at_exclusive": {
+          "title": "Ends At Exclusive",
+          "type": "string"
+        },
+        "payment_day": {
+          "maximum": 31,
+          "minimum": 1,
+          "title": "Payment Day",
+          "type": "integer"
+        },
+        "deposit_minor": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Deposit Minor",
+          "type": "integer"
+        },
+        "handover_deadline_at": {
+          "title": "Handover Deadline At",
+          "type": "string"
+        },
+        "late_policy_preset": {
+          "enum": [
+            "none",
+            "standard"
+          ],
+          "title": "Late Policy Preset",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "monthly_amount_minor",
+        "starts_at",
+        "ends_at_exclusive",
+        "payment_day",
+        "deposit_minor",
+        "handover_deadline_at",
+        "late_policy_preset"
+      ],
+      "title": "RentalTerms",
+      "type": "object"
+    },
+    "SaleContract": {
+      "additionalProperties": false,
+      "properties": {
+        "dsl_version": {
+          "const": "0.2.0",
+          "title": "Dsl Version",
+          "type": "string"
+        },
+        "currency": {
+          "const": "RUB",
+          "title": "Currency",
+          "type": "string"
+        },
+        "template": {
+          "const": "sale",
+          "title": "Template",
+          "type": "string"
+        },
+        "terms": {
+          "$ref": "#/$defs/SaleTerms"
+        },
+        "rules": {
+          "$ref": "#/$defs/SaleRules"
+        }
+      },
+      "required": [
+        "dsl_version",
+        "currency",
+        "template",
+        "terms",
+        "rules"
+      ],
+      "title": "SaleContract",
+      "type": "object"
+    },
+    "SaleRules": {
+      "additionalProperties": false,
+      "properties": {
+        "dispute_resolution_days": {
+          "const": 7,
+          "title": "Dispute Resolution Days",
+          "type": "integer"
+        },
+        "dispute_fallback": {
+          "const": "refund_remaining_to_payer",
+          "title": "Dispute Fallback",
+          "type": "string"
+        },
+        "cancellation": {
+          "const": "mutual_before_fulfillment",
+          "title": "Cancellation",
+          "type": "string"
+        },
+        "reserve": {
+          "const": "full_amount_on_start",
+          "title": "Reserve",
+          "type": "string"
+        },
+        "release": {
+          "const": "payer_confirms_delivery",
+          "title": "Release",
+          "type": "string"
+        },
+        "timeout": {
+          "const": "refund_remaining_to_payer",
+          "title": "Timeout",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dispute_resolution_days",
+        "dispute_fallback",
+        "cancellation",
+        "reserve",
+        "release",
+        "timeout"
+      ],
+      "title": "SaleRules",
+      "type": "object"
+    },
+    "SaleTerms": {
+      "additionalProperties": false,
+      "properties": {
+        "subject": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        },
+        "amount_minor": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Amount Minor",
+          "type": "integer"
+        },
+        "confirmation_deadline_at": {
+          "title": "Confirmation Deadline At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "amount_minor",
+        "confirmation_deadline_at"
+      ],
+      "title": "SaleTerms",
+      "type": "object"
+    },
+    "ServiceContract": {
+      "additionalProperties": false,
+      "properties": {
+        "dsl_version": {
+          "const": "0.2.0",
+          "title": "Dsl Version",
+          "type": "string"
+        },
+        "currency": {
+          "const": "RUB",
+          "title": "Currency",
+          "type": "string"
+        },
+        "template": {
+          "const": "service",
+          "title": "Template",
+          "type": "string"
+        },
+        "terms": {
+          "$ref": "#/$defs/ServiceTerms"
+        },
+        "rules": {
+          "$ref": "#/$defs/ServiceRules"
+        }
+      },
+      "required": [
+        "dsl_version",
+        "currency",
+        "template",
+        "terms",
+        "rules"
+      ],
+      "title": "ServiceContract",
+      "type": "object"
+    },
+    "ServiceRules": {
+      "additionalProperties": false,
+      "properties": {
+        "dispute_resolution_days": {
+          "const": 7,
+          "title": "Dispute Resolution Days",
+          "type": "integer"
+        },
+        "dispute_fallback": {
+          "const": "refund_remaining_to_payer",
+          "title": "Dispute Fallback",
+          "type": "string"
+        },
+        "cancellation": {
+          "const": "mutual_before_fulfillment",
+          "title": "Cancellation",
+          "type": "string"
+        },
+        "reserve": {
+          "const": "full_amount_on_start",
+          "title": "Reserve",
+          "type": "string"
+        },
+        "release": {
+          "const": "payer_accepts_service",
+          "title": "Release",
+          "type": "string"
+        },
+        "timeout": {
+          "const": "refund_remaining_to_payer",
+          "title": "Timeout",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dispute_resolution_days",
+        "dispute_fallback",
+        "cancellation",
+        "reserve",
+        "release",
+        "timeout"
+      ],
+      "title": "ServiceRules",
+      "type": "object"
+    },
+    "ServiceTerms": {
+      "additionalProperties": false,
+      "properties": {
+        "subject": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Subject",
+          "type": "string"
+        },
+        "acceptance_criteria": {
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Acceptance Criteria",
+          "type": "array"
+        },
+        "amount_minor": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Amount Minor",
+          "type": "integer"
+        },
+        "acceptance_deadline_at": {
+          "title": "Acceptance Deadline At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "acceptance_criteria",
+        "amount_minor",
+        "acceptance_deadline_at"
+      ],
+      "title": "ServiceTerms",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "property_address": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 5,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Property Address"
+    },
+    "contract_id": {
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "dsl": {
+      "discriminator": {
+        "mapping": {
+          "rental": "#/$defs/RentalContract",
+          "sale": "#/$defs/SaleContract",
+          "service": "#/$defs/ServiceContract"
+        },
+        "propertyName": "template"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SaleContract"
+        },
+        {
+          "$ref": "#/$defs/ServiceContract"
+        },
+        {
+          "$ref": "#/$defs/RentalContract"
+        }
+      ],
+      "title": "Dsl"
+    },
+    "parties": {
+      "items": {
+        "$ref": "#/$defs/Party"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Parties",
+      "type": "array"
+    },
+    "execution_context": {
+      "$ref": "#/$defs/ExecutionContext"
+    },
+    "payments": {
+      "items": {
+        "$ref": "#/$defs/Payment"
+      },
+      "title": "Payments",
+      "type": "array"
+    }
+  },
+  "required": [
+    "contract_id",
+    "session_id",
+    "version",
+    "dsl",
+    "parties",
+    "execution_context",
+    "payments"
+  ],
+  "title": "ContractSnapshot",
+  "type": "object"
+}

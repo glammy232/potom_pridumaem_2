@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sber-demo:ai-output:0.1.0",
+  "$defs": {
+    "AiTermsDraft": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "enum": [
+            "rental",
+            "sale",
+            "service"
+          ]
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "term": {
+          "type": "object",
+          "properties": {
+            "starts_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "ends_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "required": [
+            "starts_at",
+            "ends_at"
+          ],
+          "additionalProperties": false
+        },
+        "fulfillment": {
+          "type": "object",
+          "properties": {
+            "event_type": {
+              "enum": [
+                "delivery_confirmed",
+                "service_accepted",
+                "apartment_handover_confirmed"
+              ]
+            },
+            "deadline_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "required": [
+            "event_type",
+            "deadline_at"
+          ],
+          "additionalProperties": false
+        },
+        "payments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "amount_minor": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000000
+              },
+              "due_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            },
+            "required": [
+              "amount_minor",
+              "due_at"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "deposit_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "late_policy": {
+          "type": "object",
+          "properties": {
+            "grace_days": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30
+            },
+            "daily_bps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "cap_minor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "default_after_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            }
+          },
+          "required": [
+            "grace_days",
+            "daily_bps",
+            "cap_minor",
+            "default_after_days"
+          ],
+          "additionalProperties": false
+        },
+        "dispute_policy": {
+          "type": "object",
+          "properties": {
+            "resolution_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            "fallback": {
+              "const": "refund_payer"
+            }
+          },
+          "required": [
+            "resolution_days",
+            "fallback"
+          ],
+          "additionalProperties": false
+        },
+        "cancellation_policy": {
+          "const": "mutual_before_fulfillment"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AiInterviewResult": {
+      "type": "object",
+      "properties": {
+        "assistant_message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terms": {
+          "$ref": "#/$defs/AiTermsDraft"
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^/"
+          }
+        },
+        "ready_for_generation": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "assistant_message",
+        "terms",
+        "missing_fields",
+        "ready_for_generation"
+      ],
+      "additionalProperties": false
+    },
+    "AiComposeResult": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "composed",
+            "failed"
+          ]
+        },
+        "contract_terms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AiContractTerms"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "status",
+        "contract_terms",
+        "explanation"
+      ],
+      "additionalProperties": false
+    },
+    "AiContractTerms": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "enum": [
+            "rental",
+            "sale",
+            "service"
+          ]
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "term": {
+          "type": "object",
+          "properties": {
+            "starts_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "ends_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "required": [
+            "starts_at",
+            "ends_at"
+          ],
+          "additionalProperties": false
+        },
+        "fulfillment": {
+          "type": "object",
+          "properties": {
+            "event_type": {
+              "enum": [
+                "delivery_confirmed",
+                "service_accepted",
+                "apartment_handover_confirmed"
+              ]
+            },
+            "deadline_at": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "required": [
+            "event_type",
+            "deadline_at"
+          ],
+          "additionalProperties": false
+        },
+        "payments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "amount_minor": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000000
+              },
+              "due_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "Z$"
+              }
+            },
+            "required": [
+              "amount_minor",
+              "due_at"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "deposit_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "late_policy": {
+          "type": "object",
+          "properties": {
+            "grace_days": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30
+            },
+            "daily_bps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "cap_minor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "default_after_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            }
+          },
+          "required": [
+            "grace_days",
+            "daily_bps",
+            "cap_minor",
+            "default_after_days"
+          ],
+          "additionalProperties": false
+        },
+        "dispute_policy": {
+          "type": "object",
+          "properties": {
+            "resolution_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            "fallback": {
+              "const": "refund_payer"
+            }
+          },
+          "required": [
+            "resolution_days",
+            "fallback"
+          ],
+          "additionalProperties": false
+        },
+        "cancellation_policy": {
+          "const": "mutual_before_fulfillment"
+        }
+      },
+      "required": [
+        "template",
+        "subject",
+        "term",
+        "fulfillment",
+        "payments",
+        "deposit_minor",
+        "late_policy",
+        "dispute_policy",
+        "cancellation_policy"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/AiInterviewResult"
+    },
+    {
+      "$ref": "#/$defs/AiComposeResult"
+    }
+  ]
+}

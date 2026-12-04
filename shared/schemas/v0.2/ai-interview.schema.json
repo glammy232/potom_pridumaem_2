@@ -1,0 +1,599 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "ConflictingField": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "pattern": "^/terms/[a-z_]+$",
+          "title": "Path",
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "message"
+      ],
+      "title": "ConflictingField",
+      "type": "object"
+    }
+  },
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "property_address": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 5,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Property Address"
+        },
+        "rental_duration_months": {
+          "anyOf": [
+            {
+              "maximum": 12,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rental Duration Months"
+        },
+        "template": {
+          "const": "sale"
+        },
+        "terms": {
+          "additionalProperties": false,
+          "properties": {
+            "subject": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "title": "Subject",
+              "type": "string"
+            },
+            "amount_minor": {
+              "maximum": 1000000000,
+              "minimum": 1,
+              "title": "Amount Minor",
+              "type": "integer"
+            },
+            "confirmation_deadline_at": {
+              "title": "Confirmation Deadline At",
+              "type": "string"
+            }
+          },
+          "title": "SaleTerms",
+          "type": "object"
+        },
+        "missing_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Fields",
+          "type": "array"
+        },
+        "conflicting_fields": {
+          "items": {
+            "$ref": "#/$defs/ConflictingField"
+          },
+          "title": "Conflicting Fields",
+          "type": "array"
+        },
+        "ready_for_generation": {
+          "title": "Ready For Generation",
+          "type": "boolean"
+        },
+        "assistant_message": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Assistant Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "template",
+        "terms",
+        "missing_fields",
+        "ready_for_generation",
+        "assistant_message"
+      ],
+      "title": "AiInterviewResult",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "ready_for_generation": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "additionalProperties": false,
+                "properties": {
+                  "subject": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Subject",
+                    "type": "string"
+                  },
+                  "amount_minor": {
+                    "maximum": 1000000000,
+                    "minimum": 1,
+                    "title": "Amount Minor",
+                    "type": "integer"
+                  },
+                  "confirmation_deadline_at": {
+                    "title": "Confirmation Deadline At",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "subject",
+                  "amount_minor",
+                  "confirmation_deadline_at"
+                ],
+                "title": "SaleTerms",
+                "type": "object"
+              },
+              "missing_fields": {
+                "maxItems": 0
+              },
+              "conflicting_fields": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "anyOf": [
+              {
+                "properties": {
+                  "missing_fields": {
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "required": [
+                  "conflicting_fields"
+                ],
+                "properties": {
+                  "conflicting_fields": {
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "property_address": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 5,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Property Address"
+        },
+        "rental_duration_months": {
+          "anyOf": [
+            {
+              "maximum": 12,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rental Duration Months"
+        },
+        "template": {
+          "const": "service"
+        },
+        "terms": {
+          "additionalProperties": false,
+          "properties": {
+            "subject": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "title": "Subject",
+              "type": "string"
+            },
+            "acceptance_criteria": {
+              "items": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 5,
+              "minItems": 1,
+              "title": "Acceptance Criteria",
+              "type": "array"
+            },
+            "amount_minor": {
+              "maximum": 1000000000,
+              "minimum": 1,
+              "title": "Amount Minor",
+              "type": "integer"
+            },
+            "acceptance_deadline_at": {
+              "title": "Acceptance Deadline At",
+              "type": "string"
+            }
+          },
+          "title": "ServiceTerms",
+          "type": "object"
+        },
+        "missing_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Fields",
+          "type": "array"
+        },
+        "conflicting_fields": {
+          "items": {
+            "$ref": "#/$defs/ConflictingField"
+          },
+          "title": "Conflicting Fields",
+          "type": "array"
+        },
+        "ready_for_generation": {
+          "title": "Ready For Generation",
+          "type": "boolean"
+        },
+        "assistant_message": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Assistant Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "template",
+        "terms",
+        "missing_fields",
+        "ready_for_generation",
+        "assistant_message"
+      ],
+      "title": "AiInterviewResult",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "ready_for_generation": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "additionalProperties": false,
+                "properties": {
+                  "subject": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Subject",
+                    "type": "string"
+                  },
+                  "acceptance_criteria": {
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 5,
+                    "minItems": 1,
+                    "title": "Acceptance Criteria",
+                    "type": "array"
+                  },
+                  "amount_minor": {
+                    "maximum": 1000000000,
+                    "minimum": 1,
+                    "title": "Amount Minor",
+                    "type": "integer"
+                  },
+                  "acceptance_deadline_at": {
+                    "title": "Acceptance Deadline At",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "subject",
+                  "acceptance_criteria",
+                  "amount_minor",
+                  "acceptance_deadline_at"
+                ],
+                "title": "ServiceTerms",
+                "type": "object"
+              },
+              "missing_fields": {
+                "maxItems": 0
+              },
+              "conflicting_fields": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "anyOf": [
+              {
+                "properties": {
+                  "missing_fields": {
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "required": [
+                  "conflicting_fields"
+                ],
+                "properties": {
+                  "conflicting_fields": {
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "property_address": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 5,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Property Address"
+        },
+        "rental_duration_months": {
+          "anyOf": [
+            {
+              "maximum": 12,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rental Duration Months"
+        },
+        "template": {
+          "const": "rental"
+        },
+        "terms": {
+          "additionalProperties": false,
+          "properties": {
+            "subject": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "title": "Subject",
+              "type": "string"
+            },
+            "monthly_amount_minor": {
+              "maximum": 1000000000,
+              "minimum": 1,
+              "title": "Monthly Amount Minor",
+              "type": "integer"
+            },
+            "starts_at": {
+              "title": "Starts At",
+              "type": "string"
+            },
+            "ends_at_exclusive": {
+              "title": "Ends At Exclusive",
+              "type": "string"
+            },
+            "payment_day": {
+              "maximum": 31,
+              "minimum": 1,
+              "title": "Payment Day",
+              "type": "integer"
+            },
+            "deposit_minor": {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "title": "Deposit Minor",
+              "type": "integer"
+            },
+            "handover_deadline_at": {
+              "title": "Handover Deadline At",
+              "type": "string"
+            },
+            "late_policy_preset": {
+              "enum": [
+                "none",
+                "standard"
+              ],
+              "title": "Late Policy Preset",
+              "type": "string"
+            }
+          },
+          "title": "RentalTerms",
+          "type": "object"
+        },
+        "missing_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Fields",
+          "type": "array"
+        },
+        "conflicting_fields": {
+          "items": {
+            "$ref": "#/$defs/ConflictingField"
+          },
+          "title": "Conflicting Fields",
+          "type": "array"
+        },
+        "ready_for_generation": {
+          "title": "Ready For Generation",
+          "type": "boolean"
+        },
+        "assistant_message": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Assistant Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "template",
+        "terms",
+        "missing_fields",
+        "ready_for_generation",
+        "assistant_message"
+      ],
+      "title": "AiInterviewResult",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "ready_for_generation": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "additionalProperties": false,
+                "properties": {
+                  "subject": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Subject",
+                    "type": "string"
+                  },
+                  "monthly_amount_minor": {
+                    "maximum": 1000000000,
+                    "minimum": 1,
+                    "title": "Monthly Amount Minor",
+                    "type": "integer"
+                  },
+                  "starts_at": {
+                    "title": "Starts At",
+                    "type": "string"
+                  },
+                  "ends_at_exclusive": {
+                    "title": "Ends At Exclusive",
+                    "type": "string"
+                  },
+                  "payment_day": {
+                    "maximum": 31,
+                    "minimum": 1,
+                    "title": "Payment Day",
+                    "type": "integer"
+                  },
+                  "deposit_minor": {
+                    "maximum": 1000000000,
+                    "minimum": 0,
+                    "title": "Deposit Minor",
+                    "type": "integer"
+                  },
+                  "handover_deadline_at": {
+                    "title": "Handover Deadline At",
+                    "type": "string"
+                  },
+                  "late_policy_preset": {
+                    "enum": [
+                      "none",
+                      "standard"
+                    ],
+                    "title": "Late Policy Preset",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "subject",
+                  "monthly_amount_minor",
+                  "starts_at",
+                  "ends_at_exclusive",
+                  "payment_day",
+                  "deposit_minor",
+                  "handover_deadline_at",
+                  "late_policy_preset"
+                ],
+                "title": "RentalTerms",
+                "type": "object"
+              },
+              "missing_fields": {
+                "maxItems": 0
+              },
+              "conflicting_fields": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "anyOf": [
+              {
+                "properties": {
+                  "missing_fields": {
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "required": [
+                  "conflicting_fields"
+                ],
+                "properties": {
+                  "conflicting_fields": {
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
