@@ -1,0 +1,156 @@
+{
+  "$defs": {
+    "DealSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "template": {
+          "enum": [
+            "sale",
+            "service",
+            "rental"
+          ],
+          "title": "Template",
+          "type": "string"
+        },
+        "terms": {
+          "additionalProperties": true,
+          "title": "Terms",
+          "type": "object"
+        }
+      },
+      "required": [
+        "template",
+        "terms"
+      ],
+      "title": "DealSpec",
+      "type": "object"
+    },
+    "ExecutionContext": {
+      "additionalProperties": false,
+      "properties": {
+        "initial_time": {
+          "title": "Initial Time",
+          "type": "string"
+        },
+        "timezone": {
+          "default": "UTC",
+          "title": "Timezone",
+          "type": "string"
+        },
+        "engine_version": {
+          "const": "0.2.0",
+          "default": "0.2.0",
+          "title": "Engine Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "initial_time"
+      ],
+      "title": "ExecutionContext",
+      "type": "object"
+    },
+    "Party": {
+      "additionalProperties": false,
+      "properties": {
+        "party_id": {
+          "title": "Party Id",
+          "type": "string"
+        },
+        "wallet_id": {
+          "title": "Wallet Id",
+          "type": "string"
+        },
+        "login": {
+          "title": "Login",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "payer",
+            "payee"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "party_id",
+        "wallet_id",
+        "login",
+        "role"
+      ],
+      "title": "Party",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "property_address": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "minLength": 5,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Property Address"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "contract_id": {
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "deal_spec": {
+      "$ref": "#/$defs/DealSpec"
+    },
+    "parties": {
+      "items": {
+        "$ref": "#/$defs/Party"
+      },
+      "title": "Parties",
+      "type": "array"
+    },
+    "execution_context": {
+      "$ref": "#/$defs/ExecutionContext"
+    },
+    "mode": {
+      "default": "multi_agent",
+      "enum": [
+        "baseline",
+        "multi_agent"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "max_repair_attempts": {
+      "default": 2,
+      "maximum": 2,
+      "minimum": 0,
+      "title": "Max Repair Attempts",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "session_id",
+    "contract_id",
+    "version",
+    "deal_spec",
+    "parties",
+    "execution_context"
+  ],
+  "title": "GenerationRequest",
+  "type": "object"
+}

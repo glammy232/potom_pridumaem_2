@@ -1,0 +1,301 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sber-demo:contract:0.1.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "contract_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "template": {
+      "enum": [
+        "rental",
+        "sale",
+        "service"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "currency": {
+      "const": "RUB"
+    },
+    "parties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "wallet_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "role": {
+            "enum": [
+              "payer",
+              "payee"
+            ]
+          }
+        },
+        "required": [
+          "party_id",
+          "wallet_id",
+          "display_name",
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "term": {
+      "type": "object",
+      "properties": {
+        "starts_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "ends_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "starts_at",
+        "ends_at"
+      ],
+      "additionalProperties": false
+    },
+    "fulfillment": {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "enum": [
+            "delivery_confirmed",
+            "service_accepted",
+            "apartment_handover_confirmed"
+          ]
+        },
+        "deadline_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "event_type",
+        "deadline_at"
+      ],
+      "additionalProperties": false
+    },
+    "payments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "payment_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "amount_minor": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        },
+        "required": [
+          "payment_id",
+          "amount_minor",
+          "due_at"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 12
+    },
+    "deposit_minor": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "late_policy": {
+      "type": "object",
+      "properties": {
+        "grace_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "daily_bps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "cap_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "default_after_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        }
+      },
+      "required": [
+        "grace_days",
+        "daily_bps",
+        "cap_minor",
+        "default_after_days"
+      ],
+      "additionalProperties": false
+    },
+    "dispute_policy": {
+      "type": "object",
+      "properties": {
+        "resolution_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "fallback": {
+          "const": "refund_payer"
+        }
+      },
+      "required": [
+        "resolution_days",
+        "fallback"
+      ],
+      "additionalProperties": false
+    },
+    "cancellation_policy": {
+      "const": "mutual_before_fulfillment"
+    }
+  },
+  "required": [
+    "schema_version",
+    "contract_id",
+    "version",
+    "template",
+    "title",
+    "subject",
+    "currency",
+    "parties",
+    "term",
+    "fulfillment",
+    "payments",
+    "deposit_minor",
+    "late_policy",
+    "dispute_policy",
+    "cancellation_policy"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "template": {
+            "const": "sale"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "fulfillment": {
+            "properties": {
+              "event_type": {
+                "const": "delivery_confirmed"
+              }
+            }
+          },
+          "payments": {
+            "maxItems": 1
+          },
+          "deposit_minor": {
+            "const": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "template": {
+            "const": "service"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "fulfillment": {
+            "properties": {
+              "event_type": {
+                "const": "service_accepted"
+              }
+            }
+          },
+          "payments": {
+            "maxItems": 1
+          },
+          "deposit_minor": {
+            "const": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "template": {
+            "const": "rental"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "fulfillment": {
+            "properties": {
+              "event_type": {
+                "const": "apartment_handover_confirmed"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

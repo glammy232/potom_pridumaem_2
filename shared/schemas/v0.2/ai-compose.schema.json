@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "composed",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "template": {
+          "const": "sale"
+        },
+        "terms": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Terms"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "template",
+        "terms",
+        "explanation"
+      ],
+      "title": "AiComposeResult",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "composed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "additionalProperties": false,
+                "properties": {
+                  "subject": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Subject",
+                    "type": "string"
+                  },
+                  "amount_minor": {
+                    "maximum": 1000000000,
+                    "minimum": 1,
+                    "title": "Amount Minor",
+                    "type": "integer"
+                  },
+                  "confirmation_deadline_at": {
+                    "title": "Confirmation Deadline At",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "subject",
+                  "amount_minor",
+                  "confirmation_deadline_at"
+                ],
+                "title": "SaleTerms",
+                "type": "object"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "terms": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "composed",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "template": {
+          "const": "service"
+        },
+        "terms": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Terms"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "template",
+        "terms",
+        "explanation"
+      ],
+      "title": "AiComposeResult",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "composed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "additionalProperties": false,
+                "properties": {
+                  "subject": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Subject",
+                    "type": "string"
+                  },
+                  "acceptance_criteria": {
+                    "items": {
+                      "maxLength": 2000,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 5,
+                    "minItems": 1,
+                    "title": "Acceptance Criteria",
+                    "type": "array"
+                  },
+                  "amount_minor": {
+                    "maximum": 1000000000,
+                    "minimum": 1,
+                    "title": "Amount Minor",
+                    "type": "integer"
+                  },
+                  "acceptance_deadline_at": {
+                    "title": "Acceptance Deadline At",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "subject",
+                  "acceptance_criteria",
+                  "amount_minor",
+                  "acceptance_deadline_at"
+                ],
+                "title": "ServiceTerms",
+                "type": "object"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "terms": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "composed",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "template": {
+          "const": "rental"
+        },
+        "terms": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Terms"
+        },
+        "explanation": {
+          "title": "Explanation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "template",
+        "terms",
+        "explanation"
+      ],
+      "title": "AiComposeResult",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "composed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "additionalProperties": false,
+                "properties": {
+                  "subject": {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "title": "Subject",
+                    "type": "string"
+                  },
+                  "monthly_amount_minor": {
+                    "maximum": 1000000000,
+                    "minimum": 1,
+                    "title": "Monthly Amount Minor",
+                    "type": "integer"
+                  },
+                  "starts_at": {
+                    "title": "Starts At",
+                    "type": "string"
+                  },
+                  "ends_at_exclusive": {
+                    "title": "Ends At Exclusive",
+                    "type": "string"
+                  },
+                  "payment_day": {
+                    "maximum": 31,
+                    "minimum": 1,
+                    "title": "Payment Day",
+                    "type": "integer"
+                  },
+                  "deposit_minor": {
+                    "maximum": 1000000000,
+                    "minimum": 0,
+                    "title": "Deposit Minor",
+                    "type": "integer"
+                  },
+                  "handover_deadline_at": {
+                    "title": "Handover Deadline At",
+                    "type": "string"
+                  },
+                  "late_policy_preset": {
+                    "enum": [
+                      "none",
+                      "standard"
+                    ],
+                    "title": "Late Policy Preset",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "subject",
+                  "monthly_amount_minor",
+                  "starts_at",
+                  "ends_at_exclusive",
+                  "payment_day",
+                  "deposit_minor",
+                  "handover_deadline_at",
+                  "late_policy_preset"
+                ],
+                "title": "RentalTerms",
+                "type": "object"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "terms": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

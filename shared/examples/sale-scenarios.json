@@ -1,0 +1,101 @@
+{
+  "notice": "Эталоны для будущего теста движка, не результаты запущенного приложения. Каждая последовательность начинается в новом run после проверки и двух одобрений.",
+  "contract_file": "sale.contract.json",
+  "initial_before_start": {
+    "payer_available_minor": 10000000,
+    "payee_available_minor": 0,
+    "escrow_minor": 0
+  },
+  "after_start": {
+    "payer_available_minor": 7500000,
+    "payee_available_minor": 0,
+    "escrow_minor": 2500000
+  },
+  "cases": [
+    {
+      "id": "success",
+      "events": [
+        {
+          "type": "delivery_confirmed",
+          "actor_role": "payer",
+          "payload": {}
+        }
+      ],
+      "expected": {
+        "payer_available_minor": 7500000,
+        "payee_available_minor": 2500000,
+        "escrow_minor": 0,
+        "status": "completed"
+      },
+      "note": "После подтверждения нет будущих обязательств и залога, поэтому sale завершается сразу."
+    },
+    {
+      "id": "fulfillment_timeout",
+      "events": [
+        {
+          "type": "advance_time",
+          "actor_role": "demo_controller",
+          "payload": {
+            "days": 3
+          }
+        }
+      ],
+      "expected": {
+        "payer_available_minor": 10000000,
+        "payee_available_minor": 0,
+        "escrow_minor": 0,
+        "status": "cancelled"
+      }
+    },
+    {
+      "id": "dispute_timeout",
+      "events": [
+        {
+          "type": "dispute_opened",
+          "actor_role": "payer",
+          "payload": {
+            "reason": "Товар не соответствует описанию"
+          }
+        },
+        {
+          "type": "advance_time",
+          "actor_role": "demo_controller",
+          "payload": {
+            "days": 7
+          }
+        }
+      ],
+      "expected": {
+        "payer_available_minor": 10000000,
+        "payee_available_minor": 0,
+        "escrow_minor": 0,
+        "status": "cancelled"
+      },
+      "note": "Открытый спор подавляет обычный fulfillment_timeout, деньги возвращаются по dispute_timeout."
+    },
+    {
+      "id": "idempotency",
+      "events": [
+        {
+          "event_id": "event-001",
+          "type": "delivery_confirmed",
+          "actor_role": "payer",
+          "payload": {}
+        },
+        {
+          "event_id": "event-001",
+          "type": "delivery_confirmed",
+          "actor_role": "payer",
+          "payload": {}
+        }
+      ],
+      "expected": {
+        "payer_available_minor": 7500000,
+        "payee_available_minor": 2500000,
+        "escrow_minor": 0,
+        "status": "completed",
+        "release_operations_count": 1
+      }
+    }
+  ]
+}

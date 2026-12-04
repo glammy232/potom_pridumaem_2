@@ -1,0 +1,20 @@
+{
+  "schema_version": "0.1.0",
+  "session_id": "session-demo-001",
+  "assistant_message": "Какой залог вы хотите установить и что делать при споре?",
+  "deal_spec": {
+    "template": "rental",
+    "subject": "Аренда квартиры"
+  },
+  "missing_fields": [
+    "/parties",
+    "/term",
+    "/fulfillment",
+    "/payments",
+    "/deposit_minor",
+    "/late_policy",
+    "/dispute_policy",
+    "/cancellation_policy"
+  ],
+  "ready_for_generation": false
+}

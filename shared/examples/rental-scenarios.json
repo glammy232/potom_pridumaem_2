@@ -1,0 +1,104 @@
+{
+  "contract_file": "rental.contract.json",
+  "notice": "Эталоны для будущих тестов. Каждый case — отдельный run с initial payer=10000000, payee=0; старт 2026-12-01T00:00:00Z.",
+  "initial_total_minor": 10000000,
+  "cases": [
+    {
+      "id": "success",
+      "events": [
+        {
+          "type": "apartment_handover_confirmed",
+          "actor_role": "payer",
+          "payload": {}
+        },
+        {
+          "type": "funds_added",
+          "actor_role": "demo_controller",
+          "payload": {
+            "amount_minor": 7500000
+          }
+        },
+        {
+          "type": "advance_time",
+          "actor_role": "demo_controller",
+          "payload": {
+            "days": 182
+          }
+        }
+      ],
+      "expected": {
+        "payer_available_minor": 2500000,
+        "payee_available_minor": 15000000,
+        "escrow_minor": 0,
+        "external_topups_minor": 7500000,
+        "status": "completed"
+      },
+      "note": "Начальные 100 000 ₽ + пополнение 75 000 ₽ = 6 платежей по 25 000 ₽ + возвращаемый залог 25 000 ₽. Скачок времени пересекает все месячные сроки и конец аренды."
+    },
+    {
+      "id": "late",
+      "events": [
+        {
+          "type": "apartment_handover_confirmed",
+          "actor_role": "payer",
+          "payload": {}
+        },
+        {
+          "type": "advance_time",
+          "actor_role": "demo_controller",
+          "payload": {
+            "days": 95
+          }
+        },
+        {
+          "type": "funds_added",
+          "actor_role": "demo_controller",
+          "payload": {
+            "amount_minor": 2505000
+          }
+        }
+      ],
+      "expected": {
+        "payer_available_minor": 0,
+        "payee_available_minor": 10005000,
+        "escrow_minor": 2500000,
+        "external_topups_minor": 2505000,
+        "status": "active",
+        "fourth_payment_penalty_minor": 5000
+      },
+      "note": "На 6 марта 2027 истекло 5 полных дней после срока 1 марта. 3 льготных, 2 оплачиваемых; пеня 50 ₽. До марта три платежа уже перечислены. Будущие апрель/май ещё не оплачены."
+    },
+    {
+      "id": "dispute",
+      "events": [
+        {
+          "type": "apartment_handover_confirmed",
+          "actor_role": "payer",
+          "payload": {}
+        },
+        {
+          "type": "dispute_opened",
+          "actor_role": "payee",
+          "payload": {
+            "reason": "Стороны спорят о состоянии квартиры"
+          }
+        },
+        {
+          "type": "advance_time",
+          "actor_role": "demo_controller",
+          "payload": {
+            "days": 7
+          }
+        }
+      ],
+      "expected": {
+        "payer_available_minor": 7500000,
+        "payee_available_minor": 2500000,
+        "escrow_minor": 0,
+        "external_topups_minor": 0,
+        "status": "cancelled"
+      },
+      "note": "После передачи удержан только залог. Согласованного решения нет: на 8 декабря залог возвращён, будущие обязательства отменены, выплаченная аренда не отзывается."
+    }
+  ]
+}

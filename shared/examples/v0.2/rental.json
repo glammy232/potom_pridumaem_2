@@ -1,0 +1,24 @@
+{
+  "dsl_version": "0.2.0",
+  "currency": "RUB",
+  "template": "rental",
+  "terms": {
+    "subject": "Квартира: Екатеринбург, учебный адрес, дом 1, квартира 10",
+    "monthly_amount_minor": 2500000,
+    "starts_at": "2026-12-01T00:00:00Z",
+    "ends_at_exclusive": "2027-06-01T00:00:00Z",
+    "payment_day": 1,
+    "deposit_minor": 2500000,
+    "handover_deadline_at": "2026-12-03T00:00:00Z",
+    "late_policy_preset": "standard"
+  },
+  "rules": {
+    "reserve": "deposit_and_first_payment_on_start",
+    "first_release": "payer_confirms_handover",
+    "recurring_release": "on_due_if_funded_and_not_disputed",
+    "deposit_release": "refund_at_end_if_no_dispute",
+    "dispute_resolution_days": 7,
+    "dispute_fallback": "refund_remaining_to_payer",
+    "cancellation": "mutual_before_fulfillment"
+  }
+}
