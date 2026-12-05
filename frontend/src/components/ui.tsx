@@ -6,7 +6,7 @@ export const money = (minor: number) => new Intl.NumberFormat('ru-RU', { style: 
 export const fullDate = (value: string, timeZone = 'UTC') => new Date(value).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone });
 export const templateIcons: Record<Template, LucideIcon> = { rental: House, sale: Laptop, service: Wrench };
 export function Button({ children, variant = 'primary', className = '', busy = false, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost'; busy?: boolean }) {
-  return <button type="button" className={`button ${variant} ${className}`} {...props} disabled={busy || props.disabled} aria-busy={busy || undefined}>{busy && <span className="spinner" aria-hidden="true" />}{children}</button>;
+  return <button type="button" className={`button ${variant} ${className}`} {...props} disabled={busy || props.disabled} aria-busy={busy || undefined}><span className="button-content">{children}</span><span className="button-progress" aria-hidden="true">{busy && <span className="spinner" />}</span></button>;
 }
 const statusLabels: Record<Status, [string, string]> = {
   draft: ['Черновик', 'neutral'], interviewing: ['Уточнение условий', 'neutral'], generating: ['Проверяем договор', 'blue'], rejected: ['Нужны исправления', 'danger'], verified: ['Договор готов', 'green'], awaiting_approval: ['Ожидает одобрения', 'amber'], ready: ['Обе стороны подтвердили', 'green'], active: ['Активна', 'green'], disputed: ['Спор', 'danger'], completed: ['Завершена', 'blue'], cancelled: ['Отменена', 'neutral'], defaulted: ['Прекращена', 'amber'],
