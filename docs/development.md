@@ -2,7 +2,7 @@
 
 Регламент Git: [CONTRIBUTING.md](../CONTRIBUTING.md) в корне. DO-001 — [issue #25](https://github.com/glammy232/potom_pridumaem_2/issues/25).
 
-Этот PR содержит bootstrap и проверки. Python runtime, shared-модели, AI, БД и frontend приходят из PR #30–42. Сам по себе bootstrap не содержит приложения; для чистого сквозного запуска сначала интегрируются согласованные задачи. Frontend lockfile уже в FE-101 PR #35, повторно не копируется.
+Интегрированная сборка v0.2.0 включает bootstrap, Python runtime, общие модели, AI, БД и frontend. Зависимости устанавливаются из корневого uv.lock и frontend/package-lock.json. Краткий маршрут знакомства с продуктом — в [README](../README.md).
 
 ## Python
 
@@ -33,6 +33,6 @@ Build включает TypeScript. Внешние AI-ключи frontend не п
 
 ## CI и защита
 
-checks.yml запускает SQLite, PostgreSQL и frontend на PR в develop/main, а также на push в эти ветки. Конфигурация Actions — не подтверждение зелёного CI и не защита веток. При непринятых runtime-зависимостях bootstrap PR остаётся draft; проверки не пропускают отсутствующий код искусственно.
+checks.yml запускает SQLite, PostgreSQL и frontend на PR в develop/main, а также на push в эти ветки. Состояние конкретной ветки проверяйте в GitHub Actions; workflow-файл сам по себе не подтверждает успешный прогон. Для v0.2.0 SQLite, PostgreSQL и frontend прошли CI. Настройки защиты веток существуют отдельно от workflow.
 
-Настройка branch protection/required checks и approving review требует мейнтейнера с admin-доступом. У текущей учётной записи push-доступ без admin; защита в этой задаче не настроена. Ожидаемые checks после интеграции: backend-sqlite, backend-postgres, frontend. Статус DO-001 остаётся частичным до фактического CI/review и настройки защиты.
+Настройку branch protection/required checks выполняет мейнтейнер с admin-доступом. Перед merge нужны установленные репозиторием проверки и approving review. Имена jobs: backend-sqlite, backend-postgres, frontend. Изменение README или CI-файла не меняет права доступа и правила защиты.

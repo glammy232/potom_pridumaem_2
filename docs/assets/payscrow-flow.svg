@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="title desc">
+  <title id="title">Путь сделки в PayScrow</title>
+  <desc id="desc">Описание сделки, проверка условий, подписи и исполнение на виртуальных средствах. Первая подпись не перемещает деньги, вторая запускает договор и резерв.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102b29"/><stop offset="1" stop-color="#071a1c"/></linearGradient>
+    <linearGradient id="accent"><stop stop-color="#85eea0"/><stop offset="1" stop-color="#6be2ce"/></linearGradient>
+  </defs>
+  <rect width="1200" height="380" rx="26" fill="url(#bg)"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="38" y="32" width="36" height="36" rx="11" fill="url(#accent)"/>
+    <path d="m47 50 6 6 12-13" stroke="#102b29" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="86" y="58" font-size="25" font-weight="700" fill="#f4fbf7">PayScrow</text>
+    <rect x="929" y="33" width="233" height="32" rx="16" fill="#1e3a35"/>
+    <text x="1045" y="54" text-anchor="middle" font-size="13" fill="#a6e7be">Учебные виртуальные средства</text>
+    <text x="38" y="117" font-size="30" font-weight="700" fill="#f4fbf7">От слов — к понятным правилам выплат</text>
+    <text x="38" y="146" font-size="16" fill="#b5cfc5">Аренда · Продажа · Услуги</text>
+    <g transform="translate(38 177)">
+      <rect width="346" height="118" rx="17" fill="#173530" stroke="#31554a"/>
+      <circle cx="31" cy="31" r="15" fill="#a6edbb"/><text x="31" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#123326">1</text>
+      <text x="58" y="37" font-size="19" font-weight="700" fill="#f4fbf7">Опишите сделку</text>
+      <text x="23" y="71" font-size="15" fill="#b5cfc5">Помощник уточнит недостающие</text>
+      <text x="23" y="94" font-size="15" fill="#b5cfc5">условия с учётом вашей роли.</text>
+    </g>
+    <path d="m394 232 h16 m-6-6 6 6-6 6" fill="none" stroke="#7fbc98" stroke-width="2"/>
+    <g transform="translate(427 177)">
+      <rect width="346" height="118" rx="17" fill="#173530" stroke="#31554a"/>
+      <circle cx="31" cy="31" r="15" fill="#a6edbb"/><text x="31" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#123326">2</text>
+      <text x="58" y="37" font-size="19" font-weight="700" fill="#f4fbf7">Проверьте условия</text>
+      <text x="23" y="71" font-size="15" fill="#b5cfc5">Суммы, сроки и правила проходят</text>
+      <text x="23" y="94" font-size="15" fill="#b5cfc5">программную проверку до запуска.</text>
+    </g>
+    <path d="m783 232 h16 m-6-6 6 6-6 6" fill="none" stroke="#7fbc98" stroke-width="2"/>
+    <g transform="translate(816 177)">
+      <rect width="346" height="118" rx="17" fill="#173530" stroke="#31554a"/>
+      <circle cx="31" cy="31" r="15" fill="#a6edbb"/><text x="31" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#123326">3</text>
+      <text x="58" y="37" font-size="19" font-weight="700" fill="#f4fbf7">Подпишите и исполните</text>
+      <text x="23" y="71" font-size="15" fill="#b5cfc5">Две подписи запускают договор.</text>
+      <text x="23" y="94" font-size="15" fill="#b5cfc5">Выплаты и возвраты видны в журнале.</text>
+    </g>
+    <text x="38" y="339" font-size="14" fill="#b5cfc5">Первая подпись: без движения денег.</text>
+    <text x="427" y="339" font-size="14" fill="#a6edbb">Вторая подпись: запуск и резервирование.</text>
+  </g>
+</svg>
