@@ -59,7 +59,10 @@ html { scrollbar-gutter:stable; }
 .inline-template-tabs { margin-bottom:var(--space-5); }
 .notice { padding:var(--space-4); gap:var(--space-3); }
 .notice>div { min-width:0; overflow-wrap:anywhere; }
-.dialog { padding:var(--card-padding); }
+.dialog { padding:var(--card-padding); white-space:normal; overflow-wrap:anywhere; text-align:left; }
+.dialog-head h2 { min-width:0; }
+.dialog-head>.icon-button { flex-shrink:0; }
+.dialog .button { white-space:normal; }
 .dialog-head { margin-bottom:var(--space-5); gap:var(--space-4); align-items:flex-start; }
 .dialog-actions { margin-top:var(--space-5); }
 .interview-chat-head,.interview-thread,.interview-composer { padding:var(--card-padding); }
