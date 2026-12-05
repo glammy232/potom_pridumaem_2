@@ -5,12 +5,13 @@ import type { FinanceOverview } from './api/finance';
 import type { Deal, Role, Scenario, Snapshot, Template } from './api/types';
 import { Button, Dialog, ErrorState, IconTile, Loading, Notice, Stepper } from './components/ui';
 import Home from './pages/Home';
+import { pageFor, executionRedirect } from './api/navigation';
 import { AuthScreen, Profile, Interview, Prompt, ContractPage, PartyPage, WaitingPage, Emulator } from './pages/Live';
 import { normalizeLogin, readSession, writeSession, readTheme, validLogin, type Theme } from './session';
 
 function readRoute() { const p = window.location.hash.replace(/^#\/?/, '').split('/'); return { kind: p[0] || 'home', id: p[0] === 'deal' ? p[1] : undefined, page: p[0] === 'deal' ? p[2] || 'contract' : p[0], template: (['rental', 'sale', 'service'].includes(p[1]) ? p[1] : 'rental') as Template, example: p[2] === 'example' }; }
 const navigate = (path: string) => { window.location.hash = path; window.scrollTo({ top: 0, behavior: 'instant' }); };
-function pageFor(deal: Deal) { if (['active', 'disputed', 'completed', 'cancelled', 'defaulted'].includes(deal.status)) return 'emulator'; if (['awaiting_approval', 'ready'].includes(deal.status)) return 'waiting'; if (['interviewing', 'draft'].includes(deal.status)) return 'interview'; return 'contract'; }
+
 
 export default function App() {
   const [route, setRoute] = useState(readRoute); const [deals, setDeals] = useState<Deal[]>([]); const [deal, setDeal] = useState<Deal | null>(null); const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -47,6 +48,7 @@ export default function App() {
     return () => { cancelled = true; };
   }, [route.kind, route.id, route.page, retry, login]);
   useEffect(() => { if (!login) return; const timer = setInterval(async () => { try { const list = await api.listDeals(); setDeals(list); if (route.kind === 'home') setFinance(await api.finance(login)); if (route.id && ['waiting', 'party', 'emulator'].includes(route.page)) { const d = await api.getDeal(route.id); setDeal(d); if (d.server?.simulation_id) setSnapshot(await api.snapshot(d)); } } catch { /* Keep current input and expose errors on the next action. */ } }, 5000); return () => clearInterval(timer); }, [login, route.kind, route.id, route.page]);
+  useEffect(() => { if (deal && executionRedirect(deal, route.page)) navigate(`/deal/${deal.deal_id}/emulator`); }, [deal, route.page]);
   const perform = useCallback(async (action: () => Promise<Deal>, next?: (d: Deal) => void) => {
     if (busyRef.current) return false; busyRef.current = true; setBusy(true); setActionError('');
     try { const d = await action(); setDeal(d); if (d.server?.simulation_id) setSnapshot(await api.snapshot(d)); try { setDeals(await api.listDeals()); } catch { setToast('Изменения сохранены. Список обновится автоматически.'); } next?.(d); return true; }
@@ -76,7 +78,7 @@ export default function App() {
   else if (route.page === 'interview') content = <Interview error={actionError} aiLive={aiLive} key={`${deal.deal_id}-${deal.version}`} onAnswers={answers => perform(() => api.answerFields(deal.deal_id, answers, deal.version))} deal={deal} busy={busy} onSend={text => perform(() => api.message(deal.deal_id, text))} onGenerate={(recipient,confirmation) => perform(() => api.generate(deal.deal_id, deal.version, recipient,confirmation), d => navigate(`/deal/${d.deal_id}/contract`))} onBack={home} />;
   else if (!deal.contract) content = <section className="panel empty-state"><IconTile icon={Info} /><h2>Сначала уточним условия</h2><p>Для просмотра договора нужно завершить интервью и сформировать правила сделки.</p><Button onClick={() => navigate(`/deal/${deal.deal_id}/interview`)}>Продолжить интервью</Button></section>;
   else if (route.page === 'contract') content = <ContractPage aiLive={aiLive} key={`${deal.deal_id}-${deal.version}`} deal={deal} login={login} onLogin={requireLogin} busy={busy} onConfirm={recipient => { setRole('payee'); perform(() => api.sendDeal(deal.deal_id, login, recipient, deal.version), d => navigate(`/deal/${d.deal_id}/waiting`)); }} onRevise={() => perform(() => api.revise(deal.deal_id), d => navigate(`/deal/${d.deal_id}/interview`))} />;
-  else if (route.page === 'waiting') content = <WaitingPage deal={deal} busy={busy} onCopy={() => copy()} onParty={() => { setRole('payer'); navigate(`/deal/${deal.deal_id}/party`); }} onEmulate={() => start()} />;
+  else if (route.page === 'waiting') content = <WaitingPage deal={deal} busy={busy} onCopy={() => copy()} onParty={() => { setRole('payer'); navigate(`/deal/${deal.deal_id}/party`); }} onOpen={() => navigate(`/deal/${deal.deal_id}/emulator`)} />;
   else if (route.page === 'party') content = <PartyPage login={login} onLogin={requireLogin} key={`${deal.deal_id}-${deal.version}`} deal={deal} busy={busy} onConfirm={() => { setRole('payer'); perform(() => api.approve(deal.deal_id, 'payer', deal.version, login), d => navigate(`/deal/${d.deal_id}/${d.server?.simulation_id?'emulator':'waiting'}`)); }} />;
   else if (route.page === 'emulator') content = snapshot ? <Emulator deal={deal} snapshot={snapshot} busy={busy} onScenario={s => { perform(() => api.start(deal.deal_id, s), () => setToast('Открыт новый демонстрационный прогон')); }} onNext={() => perform(() => api.step(deal.deal_id))} onReset={() => setReset(true)} onHome={home} /> : <section className="panel empty-state"><IconTile icon={UsersRound} /><h2>Нужно согласие обеих сторон</h2><p>Эмуляция доступна только для проверенной и подтверждённой версии контракта.</p><Button onClick={() => navigate(`/deal/${deal.deal_id}/waiting`)}>К подтверждению</Button></section>;
   else content = <ErrorState message="Такой страницы нет." onRetry={home} onHome={home} />;
