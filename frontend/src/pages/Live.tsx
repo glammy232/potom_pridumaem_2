@@ -72,31 +72,24 @@ export function ContractPage({deal,busy,onConfirm,onRevise}:{aiLive?:boolean;dea
   </aside></div></>;
 }
 
-export function WaitingPage({deal,busy,onEmulate,onCopy,onParty}:{deal:Deal;busy:boolean;onEmulate:()=>void;onCopy:()=>void;onParty:()=>void}) {
- const current=deal.server?.execution_context?.virtual_time;
- const start=deal.server?.contract?.execution_context?.initial_time;
- const past=deal.template==='rental'&&start&&current&&new Date(start)<new Date(current);
- const ready=deal.approvals.filter(a=>a.version===deal.version).length===2;
+export function WaitingPage({deal,busy,onOpen,onCopy,onParty}:{deal:Deal;busy:boolean;onOpen:()=>void;onCopy:()=>void;onParty:()=>void}) {
+ const started=!!deal.server?.simulation_id;
+ const ready=new Set(deal.approvals.filter(a=>a.version===deal.version).map(a=>a.party_id)).size===2;
  const recipient=deal.recipient_login;
- const canStart=deal.server?.viewer_role==='payer';
- const [launch,setLaunch]=useState(false);
  const viewerIsRecipient=deal.server?.viewer_party_id===deal.server?.recipient_id;
  const sentAt=deal.server?.sent_at;
- const reserve=(deal.contract?.payments[0].amount_minor||0)+(deal.contract?.deposit_minor||0);
- return <><PageHeading title={ready?'Договор подписан':'Договор отправлен'} subtitle={sentAt?`Получатель @${recipient} · ${signatureDate(sentAt)}`:`Получатель @${recipient}`}/>
+ return <><PageHeading title={started?'Договор запущен':ready?'Договор подписан':'Договор отправлен'} subtitle={sentAt?`Получатель @${recipient} · ${signatureDate(sentAt)}`:`Получатель @${recipient}`}/>
   <div className="approval-grid signing-layout"><Rules deal={deal}/><aside className="panel signing-panel sent-status">
-   <div className="confirmation-status-heading"><span className={`badge ${ready?'green':'amber'}`}>{ready?'Две подписи':'Ожидает подписи'}</span><h2>{ready?'Готов к запуску':viewerIsRecipient?'Подпишите договор':`Подпись @${recipient}`}</h2></div>
-   {past&&<Notice tone="amber">Дата начала прошла. Нужна новая версия с актуальной датой.</Notice>}
-   {ready&&!past&&<div className="signing-reserve"><span>Резерв при запуске</span><strong>{money(reserve)}</strong></div>}
-   <div className="confirmation-status-actions">{!past&&(ready?(canStart?<Button busy={busy} onClick={()=>setLaunch(true)}>Зарезервировать {money(reserve)} и запустить</Button>:<p className="waiting-hint">Деньги пока не зарезервированы. Запуск подтвердит {partyRole(deal.template,'payer').toLowerCase()}.</p>):viewerIsRecipient?<Button busy={busy} onClick={onParty}>Проверить и подписать</Button>:null)}{!ready&&!viewerIsRecipient&&<p className="waiting-hint">Ждём подпись получателя. Деньги пока не зарезервированы.</p>}{!ready&&<Button variant="secondary" disabled={busy} onClick={onCopy}>Скопировать ссылку</Button>}</div>
-  </aside></div><Dialog open={launch} onClose={()=>{if(!busy)setLaunch(false);}} title="Зарезервировать деньги и запустить договор?"><div className="signing-reserve"><span>Из вашего кошелька → на виртуальный счёт сделки</span><strong>{money(reserve)}</strong></div><p>{deal.template==='rental'?`${money(deal.contract?.payments[0].amount_minor||0)} — первый месяц, ${money(deal.contract?.deposit_minor||0)} — залог.`:'Полная стоимость сделки.'} Деньги станут недоступны для других трат. Получатель получит оплату после вашего подтверждения {deal.template==='rental'?'ключей и заселения':deal.template==='sale'?'получения товара':'приёмки работы'}.</p><div className="dialog-actions"><Button variant="secondary" disabled={busy} onClick={()=>setLaunch(false)}>Отмена</Button><Button busy={busy} onClick={onEmulate}>Зарезервировать {money(reserve)}</Button></div></Dialog></>;
+   <div className="confirmation-status-heading"><span className={`badge ${ready?'green':'amber'}`}>{ready?'Две подписи':'Ожидает подписи'}</span><h2>{started?'Договор уже запущен':ready?'Нужно завершить подписание':viewerIsRecipient?'Подпишите договор':`Подпись @${recipient}`}</h2></div>
+   <div className="confirmation-status-actions">{started?<Button onClick={onOpen}>К сделке</Button>:<>{viewerIsRecipient?<Button busy={busy} onClick={onParty}>{ready?'Завершить подписание':'Проверить и подписать'}</Button>:<p className="waiting-hint">{ready?'Получателю нужно повторно подтвердить подписание для запуска договора.':'Ждём подпись получателя. Вторая подпись запустит договор и переведёт сумму на виртуальный счёт сделки.'}</p>}{!ready&&<Button variant="secondary" disabled={busy} onClick={onCopy}>Скопировать ссылку</Button>}</>}</div>
+  </aside></div></>;
 }
 
 export function PartyPage({deal,login,busy,onLogin,onConfirm}:{deal:Deal;login:string;busy:boolean;onLogin:()=>void;onConfirm:()=>void}) {
  const fullName=useSigningName();
  const [agreed,setAgreed]=useState(false);
  const mine=login===deal.recipient_login;
- const approved=deal.approvals.some(a=>a.party_id===deal.server?.recipient_id&&a.version===deal.version);
+ const approved=!!deal.server?.simulation_id&&deal.approvals.some(a=>a.party_id===deal.server?.recipient_id&&a.version===deal.version);
  const valid=!!deal.verification?.valid;
  const reserve=(deal.contract?.payments[0].amount_minor||0)+(deal.contract?.deposit_minor||0);
  const payer=deal.server?.contract?.parties?.find((p:any)=>p.role==='payer');
