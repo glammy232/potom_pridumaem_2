@@ -195,7 +195,21 @@ html { scrollbar-gutter:stable; }
   .finance-history-body .filter-tabs button { width:100%; }
 }
 
-.deal-cell>div { display:grid; justify-items:start; gap:8px; min-width:0; }
+.deal-cell>div { display:grid; justify-items:start; gap:4px; min-width:0; }
 .deal-cell .table-link { text-align:left; white-space:normal; overflow-wrap:anywhere; }
 .mobile-deal-status { justify-self:start; text-align:left; }
 .mobile-deal-status .badge { justify-content:flex-start; }
+
+/* Notifications in normal block flow need their own separation.
+   Signing panels and execution grids already provide this through gap. */
+.profile-panel>.notice { margin:0 0 var(--space-5); }
+.dialog>.notice { margin:var(--space-4) 0; }
+.dialog>.notice+.account-form { margin-top:var(--space-4); }
+.dialog>p+.notice { margin-top:var(--space-4); }
+.prompt-layout+.notice { margin-top:var(--space-5); }
+.action-error { margin-bottom:var(--space-5); }
+.notice p+p { margin-top:var(--space-2); }
+
+.mobile-deal-name { gap:4px; align-content:start; }
+.mobile-deal-name>.mobile-deal-status { grid-column:auto; }
+.deal-cell .table-link { min-height:0; padding:0; line-height:1.4; }
