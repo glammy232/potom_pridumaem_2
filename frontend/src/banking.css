@@ -390,3 +390,8 @@ input[aria-invalid="true"],textarea[aria-invalid="true"] { border-color:var(--th
 .contract-object { display:grid; gap:6px; margin:12px 0 24px; }
 .contract-object .contract-subject { margin:0; }
 .contract-address { color:var(--muted); font-size:16px; line-height:1.55; overflow-wrap:anywhere; }
+
+/* Supplied PayScrow mark: fixed geometry in both themes. */
+.brand-logo { display:block; width:40px; height:40px; flex:0 0 40px; object-fit:contain; }
+.auth-logo { display:block; width:64px; height:64px; margin:0 auto 24px; object-fit:contain; }
+@media(max-width:700px) { .brand-logo { width:36px; height:36px; flex-basis:36px; } }

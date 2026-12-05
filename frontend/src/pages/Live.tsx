@@ -7,7 +7,7 @@ import { PasswordInput } from '../components/PasswordInput';
 import { signatureDate, partyRole } from '../components/ContractDocument';
 import { SigningIdentity, useSigningName } from '../components/SigningIdentity';
 import { Rules } from './Contract';
-import { LogOut, Moon, Sun, Monitor } from 'lucide-react';
+import { LogOut, Moon, Sun, Monitor, UserRound, KeyRound, AtSign, Wallet } from 'lucide-react';
 import type { Theme } from '../session';
 export function AuthScreen({onLogin}:{onLogin:(login:string,registered:boolean)=>void}) {
  const [login,setLogin]=useState(''),[password,setPassword]=useState(''),[register,setRegister]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -15,7 +15,7 @@ export function AuthScreen({onLogin}:{onLogin:(login:string,registered:boolean)=
  const loginError = !login.trim() ? 'Введите логин.' : !/^[A-Za-z][A-Za-z0-9_]{2,31}$/.test(login.trim()) ? '3–32 символа: латиница, цифры и _. Первый символ — буква.' : '';
  const passwordError = !password ? 'Введите пароль.' : password.length < 8 || password.length > 128 ? 'Пароль должен содержать от 8 до 128 символов.' : '';
  const switchMode=(value:boolean)=>{setRegister(value);setError('');setChecked({login:false,password:false});};
- return <div className="auth-shell"><main className="auth-content"><PageHeading title="Программируемые платежи" subtitle="Учебная платформа · виртуальные средства"/><section className="panel profile-panel"><h2 className="auth-form-title">{register?'Регистрация':'Вход'}</h2>{error&&<Notice tone="danger">{error}</Notice>}<form noValidate className="account-form" onSubmit={async e=>{e.preventDefault();setChecked({login:true,password:true});if(loginError||passwordError)return;setBusy(true);setError('');try{const user=await auth.login(login.trim(),password,register);setPassword('');onLogin(user.login,register);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}><label className="answer-field">Логин<input required autoComplete="username" value={login} onBlur={()=>setChecked(v=>({...v,login:true}))} aria-invalid={checked.login&&!!loginError} aria-describedby={checked.login&&loginError?'auth-login-error':undefined} onChange={e=>setLogin(e.target.value)}/>{checked.login&&loginError&&<small className="field-error" id="auth-login-error" role="alert">{loginError}</small>}</label><label className="answer-field">Пароль<PasswordInput required autoComplete={register?'new-password':'current-password'} value={password} onBlur={()=>setChecked(v=>({...v,password:true}))} aria-invalid={checked.password&&!!passwordError} aria-describedby={checked.password&&passwordError?'auth-password-error':undefined} onChange={e=>setPassword(e.target.value)}/>{checked.password&&passwordError&&<small className="field-error" id="auth-password-error" role="alert">{passwordError}</small>}</label><Button type="submit" busy={busy}>{register?'Создать аккаунт':'Войти'}</Button><button type="button" className="text-button auth-mode-switch" onClick={()=>switchMode(!register)}>{register?'Уже есть аккаунт? Войти':'Зарегистрироваться?'}</button></form></section></main></div>;
+ return <div className="auth-shell"><main className="auth-content"><img className="auth-logo" src="/payscrow-logo.svg" width="64" height="64" alt="PayScrow" /><PageHeading title="Программируемые платежи" subtitle="Учебная платформа · виртуальные средства"/><section className="panel profile-panel"><h2 className="auth-form-title">{register?'Регистрация':'Вход'}</h2>{error&&<Notice tone="danger">{error}</Notice>}<form noValidate className="account-form" onSubmit={async e=>{e.preventDefault();setChecked({login:true,password:true});if(loginError||passwordError)return;setBusy(true);setError('');try{const user=await auth.login(login.trim(),password,register);setPassword('');onLogin(user.login,register);}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}><label className="answer-field">Логин<input required autoComplete="username" value={login} onBlur={()=>setChecked(v=>({...v,login:true}))} aria-invalid={checked.login&&!!loginError} aria-describedby={checked.login&&loginError?'auth-login-error':undefined} onChange={e=>setLogin(e.target.value)}/>{checked.login&&loginError&&<small className="field-error" id="auth-login-error" role="alert">{loginError}</small>}</label><label className="answer-field">Пароль<PasswordInput required autoComplete={register?'new-password':'current-password'} value={password} onBlur={()=>setChecked(v=>({...v,password:true}))} aria-invalid={checked.password&&!!passwordError} aria-describedby={checked.password&&passwordError?'auth-password-error':undefined} onChange={e=>setPassword(e.target.value)}/>{checked.password&&passwordError&&<small className="field-error" id="auth-password-error" role="alert">{passwordError}</small>}</label><Button type="submit" busy={busy}>{register?'Создать аккаунт':'Войти'}</Button><button type="button" className="text-button auth-mode-switch" onClick={()=>switchMode(!register)}>{register?'Уже есть аккаунт? Войти':'Зарегистрироваться?'}</button></form></section></main></div>;
 }
 export function Profile({login,onLogin,onLogout,theme,onTheme,onContinue}:{onContinue:()=>void;login:string;onLogin:(login:string)=>void;onLogout:()=>void;theme:Theme;onTheme:(t:Theme)=>void}) {
  const [fullName,setFullName]=useState(''),[nameDraft,setNameDraft]=useState('');
@@ -39,10 +39,12 @@ export function Profile({login,onLogin,onLogout,theme,onTheme,onContinue}:{onCon
  useEffect(()=>{if(sessionStorage.getItem('profile-action')==='topup'){sessionStorage.removeItem('profile-action');open('topup');}},[]);
  return <><PageHeading title="Настройки"><Button onClick={onContinue}>{sessionStorage.getItem('profile-return')?'Вернуться к договору':'К обзору сделок'}</Button></PageHeading>
  <div className="profile-layout"><nav className="panel profile-nav" aria-label="Разделы профиля">{[['account','Аккаунт'],['appearance','Оформление']].map(([key,label])=><button key={key} className={tab===key?'selected':''} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}>{label}</button>)}</nav>
- <section className="panel profile-panel">{tab==='account'?<><h2>Аккаунт</h2>{message&&<Notice>{message}</Notice>}
- <div className="account-summary-row"><div><small className="muted">Фамилия и имя</small><strong>{fullName||'Не заполнены'}</strong></div><Button variant="secondary" onClick={()=>open('name')}>{fullName?'Изменить':'Заполнить'}</Button></div>{sessionStorage.getItem('profile-return')&&<a className="text-button" href={sessionStorage.getItem('profile-return')!} onClick={()=>sessionStorage.removeItem('profile-return')}>Вернуться к договору</a>}<div className="account-summary-row"><div><small className="muted">Логин</small><strong>{login}</strong></div><button className="text-button" onClick={()=>open('login')}>Изменить</button></div>
- <div className="account-summary-row"><div><small className="muted">Пароль</small><strong aria-label="Пароль скрыт">••••••••</strong></div><Button variant="secondary" onClick={()=>open('password')}>Сменить пароль</Button></div>
- <div className="account-footer-actions"><Button variant="secondary" disabled={busy} onClick={async()=>{setBusy(true);try{await auth.logout();onLogout();}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}}><LogOut size={17}/>Выйти из аккаунта</Button><button className="text-button" onClick={()=>open('topup')}>Пополнить учебный счёт</button></div>
+ <section className={`panel profile-panel ${tab==='account'?'account-panel':''}`}>{tab==='account'?<><div className="account-hero"><span className="account-avatar"><UserRound size={36}/></span><h2>{fullName||login}</h2><p>@{login}</p><button className="text-button" onClick={()=>open('name')}>{fullName?'Изменить имя':'Добавить фамилию и имя'}</button></div>{message&&<Notice>{message}</Notice>}<div className="account-settings-grid">
+ <button className="account-setting" onClick={()=>open('name')}><UserRound size={24}/><span><strong>Фамилия и имя</strong><small>{fullName||'Заполнить для подписи'}</small></span></button>
+ <button className="account-setting" onClick={()=>open('login')}><AtSign size={24}/><span><strong>Логин</strong><small>@{login}</small></span></button>
+ <button className="account-setting" onClick={()=>open('password')}><KeyRound size={24}/><span><strong>Пароль</strong><small>Изменить пароль</small></span></button>
+ <button className="account-setting" onClick={()=>open('topup')}><Wallet size={24}/><span><strong>Учебный счёт</strong><small>Пополнить кошелёк</small></span></button></div>
+ <div className="account-footer-actions"><Button variant="ghost" disabled={busy} onClick={async()=>{setBusy(true);try{await auth.logout();onLogout();}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}}><LogOut size={17}/>Выйти из аккаунта</Button></div>
  </>:<><h2>Оформление</h2><div className="theme-options" role="group" aria-label="Тема оформления">{([{value:'light',label:'Светлая',Icon:Sun},{value:'dark',label:'Тёмная',Icon:Moon},{value:'system',label:'Как в системе',Icon:Monitor}] as const).map(({value,label,Icon})=><button key={value} className={theme===value?'selected':''} aria-pressed={theme===value} onClick={()=>onTheme(value)}><Icon size={22}/>{label}</button>)}</div></>}</section></div>
  <Dialog open={dialog!==null} onClose={close} title={dialog==='name'?'Фамилия и имя':dialog==='password'?'Сменить пароль':dialog==='login'?'Изменить логин':'Пополнить учебный счёт'}>{error&&<Notice tone="danger">{error}</Notice>}<form className="account-form" onSubmit={e=>{e.preventDefault();submit();}}>
  {dialog==='name'&&<label className="answer-field"><span>Фамилия и имя</span><input autoFocus required autoComplete="name" maxLength={160} value={nameDraft} onChange={e=>setNameDraft(e.target.value)} placeholder="Иванов Иван"/></label>}
@@ -59,7 +61,7 @@ export function ContractPage({deal,busy,onConfirm,onRevise}:{aiLive?:boolean;dea
  const valid=deal.verification?.valid;
  useEffect(()=>setAgreed(false),[deal.version,deal.recipient_login]);
  return <><PageHeading title="Проверьте и подпишите договор" subtitle={`Получатель: @${deal.recipient_login}`}/>
-  <div className="approval-grid signing-layout"><Rules deal={deal}/><aside className="panel signing-panel">
+  <div className="approval-grid signing-layout"><Rules deal={deal}/><aside className="panel signing-panel signature-action-panel">
    <span className={`badge ${valid?'green':'amber'}`}>{valid?'Проверен · готов к подписи':'Нужны исправления'}</span>
    <h2>Ваша подпись</h2><SigningIdentity name={fullName}/>
    {!valid&&<Notice tone="danger">Исправьте условия перед отправкой.</Notice>}
@@ -72,37 +74,30 @@ export function ContractPage({deal,busy,onConfirm,onRevise}:{aiLive?:boolean;dea
   </aside></div></>;
 }
 
-export function WaitingPage({deal,busy,onEmulate,onCopy,onParty}:{deal:Deal;busy:boolean;onEmulate:()=>void;onCopy:()=>void;onParty:()=>void}) {
- const current=deal.server?.execution_context?.virtual_time;
- const start=deal.server?.contract?.execution_context?.initial_time;
- const past=deal.template==='rental'&&start&&current&&new Date(start)<new Date(current);
- const ready=deal.approvals.filter(a=>a.version===deal.version).length===2;
+export function WaitingPage({deal,busy,onOpen,onCopy,onParty}:{deal:Deal;busy:boolean;onOpen:()=>void;onCopy:()=>void;onParty:()=>void}) {
+ const started=!!deal.server?.simulation_id;
+ const ready=new Set(deal.approvals.filter(a=>a.version===deal.version).map(a=>a.party_id)).size===2;
  const recipient=deal.recipient_login;
- const canStart=deal.server?.viewer_role==='payer';
- const [launch,setLaunch]=useState(false);
  const viewerIsRecipient=deal.server?.viewer_party_id===deal.server?.recipient_id;
  const sentAt=deal.server?.sent_at;
- const reserve=(deal.contract?.payments[0].amount_minor||0)+(deal.contract?.deposit_minor||0);
- return <><PageHeading title={ready?'Договор подписан':'Договор отправлен'} subtitle={sentAt?`Получатель @${recipient} · ${signatureDate(sentAt)}`:`Получатель @${recipient}`}/>
+ return <><PageHeading title={started?'Договор запущен':ready?'Договор подписан':'Договор отправлен'} subtitle={sentAt?`Получатель @${recipient} · ${signatureDate(sentAt)}`:`Получатель @${recipient}`}/>
   <div className="approval-grid signing-layout"><Rules deal={deal}/><aside className="panel signing-panel sent-status">
-   <div className="confirmation-status-heading"><span className={`badge ${ready?'green':'amber'}`}>{ready?'Две подписи':'Ожидает подписи'}</span><h2>{ready?'Готов к запуску':viewerIsRecipient?'Подпишите договор':`Подпись @${recipient}`}</h2></div>
-   {past&&<Notice tone="amber">Дата начала прошла. Нужна новая версия с актуальной датой.</Notice>}
-   {ready&&!past&&<div className="signing-reserve"><span>Резерв при запуске</span><strong>{money(reserve)}</strong></div>}
-   <div className="confirmation-status-actions">{!past&&(ready?(canStart?<Button busy={busy} onClick={()=>setLaunch(true)}>Зарезервировать {money(reserve)} и запустить</Button>:<p className="waiting-hint">Деньги пока не зарезервированы. Запуск подтвердит {partyRole(deal.template,'payer').toLowerCase()}.</p>):viewerIsRecipient?<Button busy={busy} onClick={onParty}>Проверить и подписать</Button>:null)}{!ready&&!viewerIsRecipient&&<p className="waiting-hint">Ждём подпись получателя. Деньги пока не зарезервированы.</p>}{!ready&&<Button variant="secondary" disabled={busy} onClick={onCopy}>Скопировать ссылку</Button>}</div>
-  </aside></div><Dialog open={launch} onClose={()=>{if(!busy)setLaunch(false);}} title="Зарезервировать деньги и запустить договор?"><div className="signing-reserve"><span>Из вашего кошелька → на виртуальный счёт сделки</span><strong>{money(reserve)}</strong></div><p>{deal.template==='rental'?`${money(deal.contract?.payments[0].amount_minor||0)} — первый месяц, ${money(deal.contract?.deposit_minor||0)} — залог.`:'Полная стоимость сделки.'} Деньги станут недоступны для других трат. Получатель получит оплату после вашего подтверждения {deal.template==='rental'?'ключей и заселения':deal.template==='sale'?'получения товара':'приёмки работы'}.</p><div className="dialog-actions"><Button variant="secondary" disabled={busy} onClick={()=>setLaunch(false)}>Отмена</Button><Button busy={busy} onClick={onEmulate}>Зарезервировать {money(reserve)}</Button></div></Dialog></>;
+   <div className="confirmation-status-heading"><span className={`badge ${ready?'green':'amber'}`}>{ready?'Две подписи':'Ожидает подписи'}</span><h2>{started?'Договор уже запущен':ready?'Нужно завершить подписание':viewerIsRecipient?'Подпишите договор':`Подпись @${recipient}`}</h2></div>
+   <div className="confirmation-status-actions">{started?<Button onClick={onOpen}>К сделке</Button>:<>{viewerIsRecipient?<Button busy={busy} onClick={onParty}>{ready?'Завершить подписание':'Проверить и подписать'}</Button>:<p className="waiting-hint">{ready?'Получателю нужно повторно подтвердить подписание для запуска договора.':'Ждём подпись получателя. Вторая подпись запустит договор и переведёт сумму на виртуальный счёт сделки.'}</p>}{!ready&&<Button variant="secondary" disabled={busy} onClick={onCopy}>Скопировать ссылку</Button>}</>}</div>
+  </aside></div></>;
 }
 
 export function PartyPage({deal,login,busy,onLogin,onConfirm}:{deal:Deal;login:string;busy:boolean;onLogin:()=>void;onConfirm:()=>void}) {
  const fullName=useSigningName();
  const [agreed,setAgreed]=useState(false);
  const mine=login===deal.recipient_login;
- const approved=deal.approvals.some(a=>a.party_id===deal.server?.recipient_id&&a.version===deal.version);
+ const approved=!!deal.server?.simulation_id&&deal.approvals.some(a=>a.party_id===deal.server?.recipient_id&&a.version===deal.version);
  const valid=!!deal.verification?.valid;
  const reserve=(deal.contract?.payments[0].amount_minor||0)+(deal.contract?.deposit_minor||0);
  const payer=deal.server?.contract?.parties?.find((p:any)=>p.role==='payer');
  const source=deal.server?.viewer_role==='payer'?'из вашего кошелька':`из кошелька ${partyRole(deal.template,'payer').toLowerCase()}${payer?.login?` @${payer.login}`:''}`;
  return <><PageHeading title="Вам отправили договор" subtitle={`От @${deal.creator_login}`}/>
-  <div className="approval-grid signing-layout"><Rules deal={deal}/><aside className="panel signing-panel">
+  <div className="approval-grid signing-layout"><Rules deal={deal}/><aside className="panel signing-panel signature-action-panel">
    <span className={`badge ${approved?'green':'amber'}`}>{approved?'Вы подписали':'Нужна ваша подпись'}</span>
    <h2>{approved?'Подпись сохранена':'Подписать и начать'}</h2>
    {!approved&&<div className="signing-reserve"><span>Сразу на виртуальный счёт сделки {source}</span><strong>{money(reserve)}</strong></div>}
