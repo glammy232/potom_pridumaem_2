@@ -21,8 +21,8 @@ export default function Home({ deals, onCreate, onOpen, login, unread, finance, 
       <div className="panel template-panel"><div className="section-title"><h2>Новая сделка</h2></div><div className="template-options">{(['rental', 'sale', 'service'] as Template[]).map(t => { const Icon = templateIcons[t]; return <button key={t} className={`template-option ${t === template ? 'selected' : ''}`} onClick={() => setTemplate(t)} aria-pressed={t === template}><Icon size={25} strokeWidth={1.6} /><strong>{templateNames[t]}</strong><span>{t === 'rental' ? 'Ежемесячная оплата' : t === 'sale' ? 'Оплата после получения' : 'Оплата за результат'}</span><span className="radio-mark">{t === template && <Check size={12} />}</span></button>; })}</div><div className="button-row"><Button onClick={() => onCreate(template)}><Plus size={18} />Создать сделку</Button><Button variant="secondary" onClick={() => onCreate(template, true)}>Показать пример</Button></div></div>
       <div className="how-card home-finance-card"><h2>Ваш кошелёк</h2>{finance ? <FinanceSummary overview={finance} /> : <p className="muted">Загружаем остаток…</p>}</div>
     </section>
-    {finance && <Finance overview={finance} deals={deals} onOpen={onOpen} />}
     {finance && <ActivePayments overview={finance} deals={deals} onOpen={onOpen} />}
+    {finance && <Finance overview={finance} deals={deals} onOpen={onOpen} />}
     </>}{mode === 'deals' && <>
       <div className="page-heading"><div><h1>Мои сделки</h1></div><Button onClick={() => onCreate(template)}><Plus size={18} />Предложить сделку</Button></div>
       <section className="deals-workspace" aria-label="Договоры">
