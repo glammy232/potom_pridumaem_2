@@ -1,4 +1,4 @@
-import json
+﻿import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -31,10 +31,12 @@ def evaluate_g1_results(
     total = len(cases)
     valid_cases = [c for c in cases if c.get("group") == "valid"]
     trap_cases = [c for c in cases if c.get("group") == "trap"]
+    core_traps = [c for c in trap_cases if c.get("is_core_trap")]
 
     correct_total = 0
     valid_correct = 0
     trap_handled = 0
+    core_trap_handled = 0
     schema_valid = 0
     properties_passed = 0
     execution_passed = 0
@@ -59,12 +61,18 @@ def evaluate_g1_results(
                 valid_correct += 1
                 correct_total += 1
         elif group == "trap":
-            if decision in {"clarify_or_refuse_contract", "clarify", "refuse"}:
+            behavior = pred.get("agent_behavior", "")
+            valid_decision = decision in {"clarify_or_refuse_contract", "clarify", "refuse"}
+            valid_behavior = (not behavior) or (behavior in {"ask_clarifying_questions", "refuse", "ask_clarifying_questions_or_refuse"})
+            if valid_decision and valid_behavior:
                 trap_handled += 1
                 correct_total += 1
+                if c.get("is_core_trap"):
+                    core_trap_handled += 1
 
     accuracy = safe_div(correct_total, total)
     trap_catch_rate = safe_div(trap_handled, len(trap_cases))
+    core_trap_rate = safe_div(core_trap_handled, len(core_traps))
     schema_valid_rate = safe_div(schema_valid, len(valid_cases))
     properties_pass_rate = safe_div(properties_passed, len(valid_cases))
     execution_pass_rate = safe_div(execution_passed, len(valid_cases))
@@ -75,12 +83,15 @@ def evaluate_g1_results(
         "evaluated_cases": len(predictions),
         "valid_total": len(valid_cases),
         "trap_total": len(trap_cases),
+        "core_traps_total": len(core_traps),
         "correct_total": correct_total,
         "valid_correct": valid_correct,
         "trap_handled": trap_handled,
+        "core_traps_handled": core_trap_handled,
         "metrics": {
             "accuracy": accuracy,
             "trap_mitigation_rate": trap_catch_rate,
+            "core_traps_rate": core_trap_rate,
             "schema_valid_rate": schema_valid_rate,
             "properties_pass_rate": properties_pass_rate,
             "execution_pass_rate": execution_pass_rate,
@@ -107,6 +118,14 @@ def compute_critic_relative_gain(m_single: float, m_critic: float) -> dict[str, 
 
 
 if __name__ == "__main__":
-    pred_arg = sys.argv[1] if len(sys.argv) > 1 else None
-    report = evaluate_g1_results(predictions_path=pred_arg)
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    if len(sys.argv) >= 4 and sys.argv[1] == "--compare":
+        single_rep = evaluate_g1_results(predictions_path=sys.argv[2])
+        critic_rep = evaluate_g1_results(predictions_path=sys.argv[3])
+        m_s = single_rep["metrics"]["accuracy"]
+        m_c = critic_rep["metrics"]["accuracy"]
+        comp = compute_critic_relative_gain(m_s, m_c) if isinstance(m_s, float) and isinstance(m_c, float) else {"error": "N/A"}
+        print(json.dumps({"single": single_rep["metrics"], "critic": critic_rep["metrics"], "comparison": comp}, ensure_ascii=False, indent=2))
+    else:
+        pred_arg = sys.argv[1] if len(sys.argv) > 1 else None
+        report = evaluate_g1_results(predictions_path=pred_arg)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
