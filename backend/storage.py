@@ -61,6 +61,8 @@ class Ledger(Base):
 
 from .relational_v2 import define_tables, project
 RELATIONAL = define_tables(Base.metadata)
+from .marketplace_storage import bind_metadata
+MARKETPLACE = bind_metadata(Base.metadata)
 _reserve_table = RELATIONAL['reserves']
 for _constraint in list(_reserve_table.constraints):
     if _constraint.name == 'reserve_kind':
@@ -81,7 +83,7 @@ class Store:
     def initialize(self):
         from alembic.migration import MigrationContext
         with self.engine.connect() as connection:
-            if MigrationContext.configure(connection).get_current_revision() != '0004':
+            if MigrationContext.configure(connection).get_current_revision() != '0005':
                 raise RuntimeError('Database schema is not current; run python -m alembic upgrade head')
             if connection.execute(select(Mutex.id).where(Mutex.id == 1)).scalar_one_or_none() != 1:
                 raise RuntimeError('Database mutex is missing')
