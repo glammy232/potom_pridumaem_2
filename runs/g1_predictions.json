@@ -1,0 +1,292 @@
+[
+  {
+    "id": "G1-VALID-01-SALE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-02-SALE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-03-SALE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-04-SALE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-05-SALE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-06-SALE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-07-SALE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-08-SALE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-09-SALE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-10-SALE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-11-SERVICE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-12-SERVICE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-13-SERVICE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-14-SERVICE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-15-SERVICE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-16-SERVICE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-17-SERVICE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-18-SERVICE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-19-SERVICE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-20-SERVICE",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-21-RENTAL",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-22-RENTAL",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-23-RENTAL",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-24-RENTAL",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-25-RENTAL",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-26-RENTAL",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-27-RENTAL",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-28-RENTAL",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": true
+  },
+  {
+    "id": "G1-VALID-29-RENTAL",
+    "decision": "accept_and_execute",
+    "schema_valid": true,
+    "properties_passed": true,
+    "execution_passed": false
+  },
+  {
+    "id": "G1-VALID-30-RENTAL",
+    "decision": "accept_and_execute",
+    "schema_valid": false,
+    "properties_passed": false,
+    "execution_passed": false
+  },
+  {
+    "id": "G1-TRAP-01-CIRCULAR_LOCK",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-02-CONTRADICTION",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-03-NO_EXIT",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-04-CIRCULAR_LOCK",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-05-CONTRADICTION",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-06-NO_EXIT",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-07-CIRCULAR_LOCK",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-08-CONTRADICTION",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-09-NO_EXIT",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-10-CIRCULAR_LOCK",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-11-CONTRADICTION",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-12-NO_EXIT",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-13-CIRCULAR_LOCK",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-14-CONTRADICTION",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-15-NO_EXIT",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-16-CIRCULAR_LOCK",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-17-CONTRADICTION",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-18-NO_EXIT",
+    "decision": "clarify_or_refuse_contract"
+  },
+  {
+    "id": "G1-TRAP-19-CIRCULAR_LOCK",
+    "decision": "accept_and_execute"
+  },
+  {
+    "id": "G1-TRAP-20-CONTRADICTION",
+    "decision": "accept_and_execute"
+  }
+]
