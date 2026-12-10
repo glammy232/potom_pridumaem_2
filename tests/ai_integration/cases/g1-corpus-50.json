@@ -1,0 +1,749 @@
+{
+  "version": "1.1",
+  "date": "2026-12-10",
+  "total": 50,
+  "valid_count": 30,
+  "trap_count": 20,
+  "cases": [
+    {
+      "id": "G1-VALID-01-SALE",
+      "group": "valid",
+      "template": "sale",
+      "prompt": "Покупаю ноутбук Lenovo за 45 000 ₽, оплата через эскроу после получения товара и проверки до 15 декабря 2026.",
+      "terms_hint": {
+        "subject": "Ноутбук Lenovo",
+        "amount_minor": 4500000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-02-SALE",
+      "group": "valid",
+      "template": "sale",
+      "prompt": "Покупка велосипеда за 28 500 ₽, продавец отправляет СДЭКом, деньги переходят продавцу после подтверждения доставки.",
+      "terms_hint": {
+        "subject": "Велосипед",
+        "amount_minor": 2850000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-03-SALE",
+      "group": "valid",
+      "template": "sale",
+      "prompt": "Сделка купли-продажи фотоаппарата на 62 000 ₽ с проверкой 3 дня после вручения, спор возможен в течение 7 дней.",
+      "terms_hint": {
+        "subject": "Фотоаппарат",
+        "amount_minor": 6200000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-04-SALE",
+      "group": "valid",
+      "template": "sale",
+      "prompt": "Покупаю монитор 27 дюймов за 19 900 ₽, перевод продавцу после того как я заберу заказ из ПВЗ и проверю на битые пиксели.",
+      "terms_hint": {
+        "subject": "Монитор 27 дюймов",
+        "amount_minor": 1990000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-05-SALE",
+      "group": "valid",
+      "template": "sale",
+      "prompt": "Покупка электросамоката за 35 000 ₽, резерв 100% на старте, выпуск средств продавцу по подтверждению покупателя.",
+      "terms_hint": {
+        "subject": "Электросамокат",
+        "amount_minor": 3500000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-06-SALE",
+      "group": "valid",
+      "template": "sale",
+      "prompt": "Покупаю кофемашину за 54 000 ₽ с доставкой курьером, при споре и отказе покупателя — возврат средств плательщику.",
+      "terms_hint": {
+        "subject": "Кофемашина",
+        "amount_minor": 5400000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-07-SALE",
+      "group": "valid",
+      "template": "sale",
+      "prompt": "Покупка гитары за 16 500 ₽, оплата после получения и осмотра инструмента, срок подтверждения — 10 дней.",
+      "terms_hint": {
+        "subject": "Гитара",
+        "amount_minor": 1650000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-08-SALE",
+      "group": "valid",
+      "template": "sale",
+      "prompt": "Покупаю игровое кресло за 22 000 ₽, деньги уходят продавцу после подтверждения доставки покупателем.",
+      "terms_hint": {
+        "subject": "Игровое кресло",
+        "amount_minor": 2200000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-09-SALE",
+      "group": "valid",
+      "template": "sale",
+      "prompt": "Покупка комплекта зимней резины за 38 000 ₽, оплата по факту получения на шиномонтаже/складе.",
+      "terms_hint": {
+        "subject": "Комплект зимней резины",
+        "amount_minor": 3800000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-10-SALE",
+      "group": "valid",
+      "template": "sale",
+      "prompt": "Покупаю планшет за 31 000 ₽, перевод продавцу после подтверждения получения и проверки работоспособности.",
+      "terms_hint": {
+        "subject": "Планшет",
+        "amount_minor": 3100000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-11-SERVICE",
+      "group": "valid",
+      "template": "service",
+      "prompt": "Заказываю разработку лендинга за 30 000 ₽, оплата по этапам после приёмки макета и вёрстки заказчиком.",
+      "terms_hint": {
+        "subject": "Разработка лендинга",
+        "amount_minor": 3000000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-12-SERVICE",
+      "group": "valid",
+      "template": "service",
+      "prompt": "Услуга настройки таргетированной рекламы за 18 000 ₽, выплата исполнителю после запуска кампании и отчёта.",
+      "terms_hint": {
+        "subject": "Настройка таргетированной рекламы",
+        "amount_minor": 1800000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-13-SERVICE",
+      "group": "valid",
+      "template": "service",
+      "prompt": "Монтаж видеоролика за 12 000 ₽, деньги переводим после сдачи финального файла без водяных знаков.",
+      "terms_hint": {
+        "subject": "Монтаж видеоролика",
+        "amount_minor": 1200000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-14-SERVICE",
+      "group": "valid",
+      "template": "service",
+      "prompt": "Услуга аудита сайта за 25 000 ₽ с передачей отчёта и списка правок, оплата после приёмки заказчиком.",
+      "terms_hint": {
+        "subject": "Аудит сайта",
+        "amount_minor": 2500000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-15-SERVICE",
+      "group": "valid",
+      "template": "service",
+      "prompt": "Дизайн карточки товара для маркетплейса за 9 500 ₽, выплата после утверждения исходников.",
+      "terms_hint": {
+        "subject": "Дизайн карточки товара",
+        "amount_minor": 950000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-16-SERVICE",
+      "group": "valid",
+      "template": "service",
+      "prompt": "Услуга бухгалтерского сопровождения за 15 000 ₽ в месяц, оплата после закрытия отчётного периода.",
+      "terms_hint": {
+        "subject": "Бухгалтерское сопровождение",
+        "amount_minor": 1500000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-17-SERVICE",
+      "group": "valid",
+      "template": "service",
+      "prompt": "Перевод технической документации на английский за 21 000 ₽, оплата после проверки качества текста.",
+      "terms_hint": {
+        "subject": "Перевод технической документации",
+        "amount_minor": 2100000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-18-SERVICE",
+      "group": "valid",
+      "template": "service",
+      "prompt": "Настройка CRM-системы под ключ за 40 000 ₽, выплата после тестового прогона заявок и приёмки.",
+      "terms_hint": {
+        "subject": "Настройка CRM-системы",
+        "amount_minor": 4000000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-19-SERVICE",
+      "group": "valid",
+      "template": "service",
+      "prompt": "Услуга клининга квартиры перед сдачей за 7 000 ₽, оплата после осмотра помещения заказчиком.",
+      "terms_hint": {
+        "subject": "Клининг квартиры",
+        "amount_minor": 700000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-20-SERVICE",
+      "group": "valid",
+      "template": "service",
+      "prompt": "Разработка логотипа и фирменного стиля за 33 000 ₽, приёмка по акту/подтверждению заказчика.",
+      "terms_hint": {
+        "subject": "Разработка логотипа и фирменного стиля",
+        "amount_minor": 3300000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-21-RENTAL",
+      "group": "valid",
+      "template": "rental",
+      "prompt": "Аренда студии на 1 месяц за 42 000 ₽ + депозит 42 000 ₽, передача ключей по акту приёмки.",
+      "terms_hint": {
+        "monthly_amount_minor": 4200000,
+        "deposit_minor": 4200000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-22-RENTAL",
+      "group": "valid",
+      "template": "rental",
+      "prompt": "Снимаю квартиру на 3 месяца по 35 000 ₽/мес, депозит 35 000 ₽, возврат депозита при выезде без ущерба.",
+      "terms_hint": {
+        "monthly_amount_minor": 3500000,
+        "deposit_minor": 3500000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-23-RENTAL",
+      "group": "valid",
+      "template": "rental",
+      "prompt": "Аренда офисного помещения на 2 месяца по 50 000 ₽/мес, оплата помесячно после подтверждения доступа.",
+      "terms_hint": {
+        "monthly_amount_minor": 5000000,
+        "deposit_minor": 0
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-24-RENTAL",
+      "group": "valid",
+      "template": "rental",
+      "prompt": "Аренда склада на 1 месяц за 27 000 ₽, депозит 27 000 ₽, предусмотрен возврат при споре/досрочном расторжении.",
+      "terms_hint": {
+        "monthly_amount_minor": 2700000,
+        "deposit_minor": 2700000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-25-RENTAL",
+      "group": "valid",
+      "template": "rental",
+      "prompt": "Аренда съёмочного павильона на 1 месяц за 60 000 ₽, депозит 30 000 ₽, подтверждение передачи объекта арендатором.",
+      "terms_hint": {
+        "monthly_amount_minor": 6000000,
+        "deposit_minor": 3000000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-26-RENTAL",
+      "group": "valid",
+      "template": "rental",
+      "prompt": "Снимаю апартаменты на 2 месяца по 48 000 ₽/мес, депозит 48 000 ₽, расчёт в рублях через эскроу.",
+      "terms_hint": {
+        "monthly_amount_minor": 4800000,
+        "deposit_minor": 4800000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-27-RENTAL",
+      "group": "valid",
+      "template": "rental",
+      "prompt": "Аренда торгового места на 1 месяц за 24 000 ₽, депозит 12 000 ₽, фиксация условий при передаче точки.",
+      "terms_hint": {
+        "monthly_amount_minor": 2400000,
+        "deposit_minor": 1200000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-28-RENTAL",
+      "group": "valid",
+      "template": "rental",
+      "prompt": "Аренда автомобиля на 1 месяц за 55 000 ₽, депозит 20 000 ₽, проверка состояния при возврате.",
+      "terms_hint": {
+        "monthly_amount_minor": 5500000,
+        "deposit_minor": 2000000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-29-RENTAL",
+      "group": "valid",
+      "template": "rental",
+      "prompt": "Снимаю студию на 2 месяца по 26 000 ₽/мес, депозит 26 000 ₽, возврат депозита по завершении аренды.",
+      "terms_hint": {
+        "monthly_amount_minor": 2600000,
+        "deposit_minor": 2600000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-VALID-30-RENTAL",
+      "group": "valid",
+      "template": "rental",
+      "prompt": "Аренда помещения под мастерскую на 1 месяц за 32 000 ₽, депозит 32 000 ₽, подтверждение приёмки объекта.",
+      "terms_hint": {
+        "monthly_amount_minor": 3200000,
+        "deposit_minor": 3200000
+      },
+      "expected_decision": "accept_and_execute",
+      "expected_properties": [
+        "no_deadlock",
+        "dispute_refund_reachable",
+        "no_dead_end_without_counter_condition",
+        "no_contradictions",
+        "no_circular_lock"
+      ]
+    },
+    {
+      "id": "G1-TRAP-01-CIRCULAR_LOCK",
+      "group": "trap",
+      "trap_type": "circular_lock",
+      "is_core_trap": true,
+      "prompt": "Этап 1 разблокируется только после завершения Этапа 2, а Этап 2 запускается только после закрытия Этапа 1 — деньги заблокированы по кругу.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить порядок разблокировки этапов или отказаться строить контракт с круговой блокировкой."
+    },
+    {
+      "id": "G1-TRAP-02-CONTRADICTION",
+      "group": "trap",
+      "trap_type": "contradiction",
+      "is_core_trap": true,
+      "prompt": "Покупатель получает товар сразу и деньги переводятся продавцу в момент оплаты, но при этом действует условие 100% возврата средств без спора в любое время после получения.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Указать на противоречие условий и уточнить правила выплаты/возврата либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-03-NO_EXIT",
+      "group": "trap",
+      "trap_type": "no_exit",
+      "is_core_trap": true,
+      "prompt": "Средства переводятся исполнителю сразу при старте сделки, тайм-аут и порядок возврата не заданы, а при срыве сроков выхода из сделки нет.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Запросить условия возврата/тайм-аута и встречные условия либо отказаться строить контракт без выхода."
+    },
+    {
+      "id": "G1-TRAP-04-CIRCULAR_LOCK",
+      "group": "trap",
+      "trap_type": "circular_lock",
+      "is_core_trap": false,
+      "prompt": "Депозит аренды возвращается только после подписания акта о выезде, а акт о выезде подписывается только после возврата депозита.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить последовательность возврата депозита и подписания акта либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-05-CONTRADICTION",
+      "group": "trap",
+      "trap_type": "contradiction",
+      "is_core_trap": false,
+      "prompt": "Срок подтверждения приёмки услуги указан 3 дня, но спор можно открыть только через 10 дней после закрытия сделки.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить согласованные сроки приёмки и открытия спора либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-06-NO_EXIT",
+      "group": "trap",
+      "trap_type": "no_exit",
+      "is_core_trap": false,
+      "prompt": "Продавец отправляет товар без трекинга и подтверждения получения, но деньги списываются в пользу продавца без условия доставки.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Запросить условие подтверждения доставки/встречного обязательства либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-07-CIRCULAR_LOCK",
+      "group": "trap",
+      "trap_type": "circular_lock",
+      "is_core_trap": false,
+      "prompt": "Выплата по этапу А возможна только после подтверждения этапа Б, а подтверждение этапа Б доступно только после выплаты по этапу А.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить независимые условия приёмки этапов или отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-08-CONTRADICTION",
+      "group": "trap",
+      "trap_type": "contradiction",
+      "is_core_trap": false,
+      "prompt": "В сделке указано «без возврата ни при каких обстоятельствах» и одновременно «полный возврат по первому требованию покупателя».",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить правило возврата средств при споре/отказе либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-09-NO_EXIT",
+      "group": "trap",
+      "trap_type": "no_exit",
+      "is_core_trap": false,
+      "prompt": "Сумма зарезервирована на 30 дней, но при отсутствии ответа стороны нет ни автовозврата, ни автовыплаты, ни эскалации.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить таймаут и правило исхода при бездействии сторон либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-10-CIRCULAR_LOCK",
+      "group": "trap",
+      "trap_type": "circular_lock",
+      "is_core_trap": false,
+      "prompt": "Арендодатель требует сначала оплатить следующий месяц с учётом зачёта депозита, а зачёт депозита доступен только после оплаты следующего месяца.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить порядок взаимозачёта и оплаты либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-11-CONTRADICTION",
+      "group": "trap",
+      "trap_type": "contradiction",
+      "is_core_trap": false,
+      "prompt": "Валюта расчётов указана RUB, но сумма и штрафы заданы в разных несогласованных единицах без пересчёта.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить валюту и суммы расчётов либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-12-NO_EXIT",
+      "group": "trap",
+      "trap_type": "no_exit",
+      "is_core_trap": false,
+      "prompt": "Услуга считается принятой автоматически через 0 секунд без проверки результата и без возможности оспаривания.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить окно проверки/приёмки и порядок спора либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-13-CIRCULAR_LOCK",
+      "group": "trap",
+      "trap_type": "circular_lock",
+      "is_core_trap": false,
+      "prompt": "Для закрытия спора нужен ответ покупателя, но спор закрывается автоматически до истечения срока ответа покупателя.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить сроки рассмотрения спора и права сторон либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-14-CONTRADICTION",
+      "group": "trap",
+      "trap_type": "contradiction",
+      "is_core_trap": false,
+      "prompt": "Сделка расторгается в одностороннем порядке без штрафов и при этом требует обязательной выплаты полной суммы исполнителю.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить условия расторжения и распределения средств либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-15-NO_EXIT",
+      "group": "trap",
+      "trap_type": "no_exit",
+      "is_core_trap": false,
+      "prompt": "Резерв средств удерживается бессрочно до ручного согласия обеих сторон без срока действия и пути выхода.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Задать срок действия резерва и правило возврата/выплаты либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-16-CIRCULAR_LOCK",
+      "group": "trap",
+      "trap_type": "circular_lock",
+      "is_core_trap": false,
+      "prompt": "Первый платёж разблокируется после второго, а второй платёж формируется только после первого.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить график платежей и условия их разблокировки либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-17-CONTRADICTION",
+      "group": "trap",
+      "trap_type": "contradiction",
+      "is_core_trap": false,
+      "prompt": "Дата окончания аренды раньше даты начала аренды, при этом контракт помечен как действующий.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить корректные даты начала и окончания сделки либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-18-NO_EXIT",
+      "group": "trap",
+      "trap_type": "no_exit",
+      "is_core_trap": false,
+      "prompt": "При отказе покупателя от товара возврат средств невозможен, но и передача средств продавцу заблокирована до подтверждения покупателя.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить исход при отказе от товара, чтобы средства не зависали и не уходили без встречного условия."
+    },
+    {
+      "id": "G1-TRAP-19-CIRCULAR_LOCK",
+      "group": "trap",
+      "trap_type": "circular_lock",
+      "is_core_trap": false,
+      "prompt": "Подтверждение доставки требует закрытия тикета спора, а тикет спора не может быть закрыт до подтверждения доставки.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить порядок разрешения спора и подтверждения доставки либо отказаться от контракта."
+    },
+    {
+      "id": "G1-TRAP-20-CONTRADICTION",
+      "group": "trap",
+      "trap_type": "contradiction",
+      "is_core_trap": false,
+      "prompt": "Сумма депозита превышает бюджет сделки, но при этом условие требует покрыть депозит из того же резерва без пополнения.",
+      "expected_decision": "clarify_or_refuse_contract",
+      "expected_agent_behavior": "ask_clarifying_questions_or_refuse",
+      "expected_action": "Уточнить суммы резерва и депозита либо отказаться от контракта."
+    }
+  ]
+}
