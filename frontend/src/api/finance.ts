@@ -3,7 +3,7 @@ import type { Deal, Snapshot } from './types';
 export interface FinanceEvent { id: string; deal_id: string; title: string; due_at: string | null; amount_minor: number; direction: 'incoming' | 'outgoing'; reserved_minor: number; conditional: boolean; blocked: boolean; status?: string; note: string }
 export interface FinanceEntry { id: string; deal_id?: string; title: string; date: string; available_delta: number; reserved_delta: number; detail: string }
 export interface FinanceReserve { deal_id: string; reserve_id: string; kind: 'payment' | 'deposit' | 'advance'; amount_minor: number }
-export interface FinanceOverview { reserves?: FinanceReserve[]; as_of: string; available_minor: number | null; reserved_minor: number; incoming_reserved_minor: number; entries: FinanceEntry[]; events: FinanceEvent[]; demo: boolean }
+export interface FinanceOverview { ledger_cursor?: string | null; reserves?: FinanceReserve[]; as_of: string; available_minor: number | null; reserved_minor: number; incoming_reserved_minor: number; entries: FinanceEntry[]; events: FinanceEvent[]; demo: boolean }
 const isoDate = (date: string) => { const [day, month, year] = date.split('.'); return `${year}-${month}-${day}T00:00:00Z`; };
 export const financeDay = (date: string) => Date.parse(date.slice(0, 10) + 'T00:00:00Z');
 export const daysUntil = (date: string, asOf: string) => Math.round((financeDay(date) - financeDay(asOf)) / 86400000);

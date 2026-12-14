@@ -7,7 +7,7 @@ import { PasswordInput } from '../components/PasswordInput';
 import { signatureDate, partyRole } from '../components/ContractDocument';
 import { SigningIdentity, useSigningName } from '../components/SigningIdentity';
 import { Rules } from './Contract';
-import { LogOut, Moon, Sun, Monitor } from 'lucide-react';
+import { LogOut, Moon, Sun, Monitor, UserRound, KeyRound, AtSign, Wallet } from 'lucide-react';
 import type { Theme } from '../session';
 export function AuthScreen({onLogin}:{onLogin:(login:string,registered:boolean)=>void}) {
  const [login,setLogin]=useState(''),[password,setPassword]=useState(''),[register,setRegister]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -39,10 +39,12 @@ export function Profile({login,onLogin,onLogout,theme,onTheme,onContinue}:{onCon
  useEffect(()=>{if(sessionStorage.getItem('profile-action')==='topup'){sessionStorage.removeItem('profile-action');open('topup');}},[]);
  return <><PageHeading title="Настройки"><Button onClick={onContinue}>{sessionStorage.getItem('profile-return')?'Вернуться к договору':'К обзору сделок'}</Button></PageHeading>
  <div className="profile-layout"><nav className="panel profile-nav" aria-label="Разделы профиля">{[['account','Аккаунт'],['appearance','Оформление']].map(([key,label])=><button key={key} className={tab===key?'selected':''} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}>{label}</button>)}</nav>
- <section className="panel profile-panel">{tab==='account'?<><h2>Аккаунт</h2>{message&&<Notice>{message}</Notice>}
- <div className="account-summary-row"><div><small className="muted">Фамилия и имя</small><strong>{fullName||'Не заполнены'}</strong></div><Button variant="secondary" onClick={()=>open('name')}>{fullName?'Изменить':'Заполнить'}</Button></div>{sessionStorage.getItem('profile-return')&&<a className="text-button" href={sessionStorage.getItem('profile-return')!} onClick={()=>sessionStorage.removeItem('profile-return')}>Вернуться к договору</a>}<div className="account-summary-row"><div><small className="muted">Логин</small><strong>{login}</strong></div><button className="text-button" onClick={()=>open('login')}>Изменить</button></div>
- <div className="account-summary-row"><div><small className="muted">Пароль</small><strong aria-label="Пароль скрыт">••••••••</strong></div><Button variant="secondary" onClick={()=>open('password')}>Сменить пароль</Button></div>
- <div className="account-footer-actions"><Button variant="secondary" disabled={busy} onClick={async()=>{setBusy(true);try{await auth.logout();onLogout();}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}}><LogOut size={17}/>Выйти из аккаунта</Button><button className="text-button" onClick={()=>open('topup')}>Пополнить учебный счёт</button></div>
+ <section className={`panel profile-panel ${tab==='account'?'account-panel':''}`}>{tab==='account'?<><div className="account-hero"><span className="account-avatar"><UserRound size={36}/></span><h2>{fullName||login}</h2><p>@{login}</p><button className="text-button" onClick={()=>open('name')}>{fullName?'Изменить имя':'Добавить фамилию и имя'}</button></div>{message&&<Notice>{message}</Notice>}<div className="account-settings-grid">
+ <button className="account-setting" onClick={()=>open('name')}><UserRound size={24}/><span><strong>Фамилия и имя</strong><small>{fullName||'Заполнить для подписи'}</small></span></button>
+ <button className="account-setting" onClick={()=>open('login')}><AtSign size={24}/><span><strong>Логин</strong><small>@{login}</small></span></button>
+ <button className="account-setting" onClick={()=>open('password')}><KeyRound size={24}/><span><strong>Пароль</strong><small>Изменить пароль</small></span></button>
+ <button className="account-setting" onClick={()=>open('topup')}><Wallet size={24}/><span><strong>Учебный счёт</strong><small>Пополнить кошелёк</small></span></button></div>
+ <div className="account-footer-actions"><Button variant="ghost" disabled={busy} onClick={async()=>{setBusy(true);try{await auth.logout();onLogout();}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}}><LogOut size={17}/>Выйти из аккаунта</Button></div>
  </>:<><h2>Оформление</h2><div className="theme-options" role="group" aria-label="Тема оформления">{([{value:'light',label:'Светлая',Icon:Sun},{value:'dark',label:'Тёмная',Icon:Moon},{value:'system',label:'Как в системе',Icon:Monitor}] as const).map(({value,label,Icon})=><button key={value} className={theme===value?'selected':''} aria-pressed={theme===value} onClick={()=>onTheme(value)}><Icon size={22}/>{label}</button>)}</div></>}</section></div>
  <Dialog open={dialog!==null} onClose={close} title={dialog==='name'?'Фамилия и имя':dialog==='password'?'Сменить пароль':dialog==='login'?'Изменить логин':'Пополнить учебный счёт'}>{error&&<Notice tone="danger">{error}</Notice>}<form className="account-form" onSubmit={e=>{e.preventDefault();submit();}}>
  {dialog==='name'&&<label className="answer-field"><span>Фамилия и имя</span><input autoFocus required autoComplete="name" maxLength={160} value={nameDraft} onChange={e=>setNameDraft(e.target.value)} placeholder="Иванов Иван"/></label>}
@@ -59,7 +61,7 @@ export function ContractPage({deal,busy,onConfirm,onRevise}:{aiLive?:boolean;dea
  const valid=deal.verification?.valid;
  useEffect(()=>setAgreed(false),[deal.version,deal.recipient_login]);
  return <><PageHeading title="Проверьте и подпишите договор" subtitle={`Получатель: @${deal.recipient_login}`}/>
-  <div className="approval-grid signing-layout"><Rules deal={deal}/><aside className="panel signing-panel">
+  <div className="approval-grid signing-layout"><Rules deal={deal}/><aside className="panel signing-panel signature-action-panel">
    <span className={`badge ${valid?'green':'amber'}`}>{valid?'Проверен · готов к подписи':'Нужны исправления'}</span>
    <h2>Ваша подпись</h2><SigningIdentity name={fullName}/>
    {!valid&&<Notice tone="danger">Исправьте условия перед отправкой.</Notice>}
@@ -95,7 +97,7 @@ export function PartyPage({deal,login,busy,onLogin,onConfirm}:{deal:Deal;login:s
  const payer=deal.server?.contract?.parties?.find((p:any)=>p.role==='payer');
  const source=deal.server?.viewer_role==='payer'?'из вашего кошелька':`из кошелька ${partyRole(deal.template,'payer').toLowerCase()}${payer?.login?` @${payer.login}`:''}`;
  return <><PageHeading title="Вам отправили договор" subtitle={`От @${deal.creator_login}`}/>
-  <div className="approval-grid signing-layout"><Rules deal={deal}/><aside className="panel signing-panel">
+  <div className="approval-grid signing-layout"><Rules deal={deal}/><aside className="panel signing-panel signature-action-panel">
    <span className={`badge ${approved?'green':'amber'}`}>{approved?'Вы подписали':'Нужна ваша подпись'}</span>
    <h2>{approved?'Подпись сохранена':'Подписать и начать'}</h2>
    {!approved&&<div className="signing-reserve"><span>Сразу на виртуальный счёт сделки {source}</span><strong>{money(reserve)}</strong></div>}
