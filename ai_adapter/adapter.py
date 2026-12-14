@@ -29,6 +29,7 @@ from shared.models.verification import VerificationResult
 from .retrieval import KnowledgeBase, VERSION as RAG_VERSION
 
 Role = Literal["interview", "compose", "critique"]
+TransportRole = Literal["interview", "compose", "critique", "extraction"]
 Result = TypeVar("Result", bound=BaseModel)
 ROLE_FILES: dict[Role, str] = {
     "interview": "interviewer.system.md",
@@ -38,7 +39,7 @@ ROLE_FILES: dict[Role, str] = {
 
 
 class Transport(Protocol):
-    async def complete(self, *, role: Role, system: str, user: str) -> str: ...
+    async def complete(self, *, role: TransportRole, system: str, user: str) -> str: ...
 
 
 def _dump(model: BaseModel) -> dict:
@@ -116,6 +117,16 @@ class GigaChatAi(AiAdapter):
                 },
         }
 
+        # A standalone cancellation names no replacement value. Preserve every
+        # unrelated condition rather than letting a model erase the whole draft.
+        text=payload['user_message'].strip().lower().replace('ё','е')
+        if draft.template in ('sale','service') and re.fullmatch(r'(?:старый|прежний)\s+(?:срок|дедлайн)\s+отмен(?:или|ен)[.! ]*',text):
+            from .interview import apply_turn
+            field='confirmation_deadline_at' if draft.template=='sale' else 'acceptance_deadline_at'
+            value=apply_turn(dict(template=draft.template,terms={},cleared_fields=[field],question_field=field,response_kind='clarify',assistant_message='Прежний срок очищен. До какой даты и времени нужно подтвердить выполнение?'),payload,include_question=True)
+            active=value.pop('_active_question')
+            result=AiInterviewResult.model_validate(value);result._active_question=active
+            return result
         from .interview_context import (ActiveQuestion, build_interview_context, dump_question,
                                        load_question, resolve_short_answer)
         context=draft._interview_context or build_interview_context(
@@ -167,7 +178,7 @@ class GigaChatAi(AiAdapter):
         return await self._call('interview',payload,AiInterviewResult,template=draft.template,
             signals=[*missing(draft.template,draft.terms),*(item.path for item in draft.conflicting_fields),
                      *([active.field] if active else []),'speaker_role'],
-            query=payload['user_message'])
+            query=" ".join(filter(None, (draft.terms.get("subject"), payload["user_message"]))))
 
     async def compose(
         self, deal_spec: DealSpec, *, repair: RepairContext | None = None
@@ -189,6 +200,7 @@ class GigaChatAi(AiAdapter):
             AiComposeResult,
             template=deal_spec.template,
             signals=signals,
+            query=deal_spec.terms.get("subject", ""),
         )
 
     async def critique(
@@ -209,6 +221,7 @@ class GigaChatAi(AiAdapter):
             CritiqueResult,
             template=deal_spec.template,
             signals=[*_verification_signals(verification), *changed],
+            query=deal_spec.terms.get("subject", ""),
         )
 
     async def _call(self, role: Role, payload: dict, result_type: type[Result], *, template: Template, signals: Iterable[str], query: str = "", allow_format_repair: bool = True) -> Result:
