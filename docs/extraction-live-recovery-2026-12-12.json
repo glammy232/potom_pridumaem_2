@@ -1,0 +1,37 @@
+[
+  {
+    "case": "original_phone",
+    "passed": true,
+    "method": "explicit_facts",
+    "price_status": "agreed",
+    "amount_minor": 700000
+  },
+  {
+    "case": "unaccepted_offer",
+    "passed": true,
+    "method": "explicit_facts",
+    "price_status": "proposed",
+    "amount_minor": 700000
+  },
+  {
+    "case": "explicit_rejection",
+    "passed": true,
+    "method": "explicit_facts",
+    "price_status": "listing_only",
+    "amount_minor": 2765000
+  },
+  {
+    "case": "ambiguous_units",
+    "passed": true,
+    "method": "explicit_facts",
+    "price_status": "listing_only",
+    "amount_minor": 2765000
+  },
+  {
+    "case": "neutral_description",
+    "passed": true,
+    "method": "model",
+    "price_status": "agreed",
+    "amount_minor": 700000
+  }
+]
