@@ -1,0 +1,340 @@
+{
+  "$defs": {
+    "Alternative": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "title": "Value"
+        },
+        "evidence": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "listing": "#/$defs/ListingEvidence",
+                "message": "#/$defs/MessageEvidence"
+              },
+              "propertyName": "source"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/MessageEvidence"
+              },
+              {
+                "$ref": "#/$defs/ListingEvidence"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "title": "Alternative",
+      "type": "object"
+    },
+    "ExtractedField": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "status": {
+          "enum": [
+            "agreed",
+            "proposed",
+            "listing_only",
+            "conflict",
+            "missing"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "listing": "#/$defs/ListingEvidence",
+                "message": "#/$defs/MessageEvidence"
+              },
+              "propertyName": "source"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/MessageEvidence"
+              },
+              {
+                "$ref": "#/$defs/ListingEvidence"
+              }
+            ]
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "alternatives": {
+          "items": {
+            "$ref": "#/$defs/Alternative"
+          },
+          "title": "Alternatives",
+          "type": "array"
+        }
+      },
+      "required": [
+        "value",
+        "status",
+        "evidence",
+        "alternatives"
+      ],
+      "title": "ExtractedField",
+      "type": "object"
+    },
+    "ListingEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "const": "listing",
+          "title": "Source",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "quote": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "id",
+        "revision",
+        "quote"
+      ],
+      "title": "ListingEvidence",
+      "type": "object"
+    },
+    "MessageEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "const": "message",
+          "title": "Source",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "exclusiveMinimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "quote": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "id",
+        "seq",
+        "quote"
+      ],
+      "title": "MessageEvidence",
+      "type": "object"
+    },
+    "NextQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 350,
+          "minLength": 2,
+          "pattern": "^[^?\\r\\n]+\\?$",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "text"
+      ],
+      "title": "NextQuestion",
+      "type": "object"
+    },
+    "UnsupportedCondition": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "listing": "#/$defs/ListingEvidence",
+                "message": "#/$defs/MessageEvidence"
+              },
+              "propertyName": "source"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/MessageEvidence"
+              },
+              {
+                "$ref": "#/$defs/ListingEvidence"
+              }
+            ]
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "description",
+        "evidence"
+      ],
+      "title": "UnsupportedCondition",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "chat-contract-extraction.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Source Hash",
+      "type": "string"
+    },
+    "template": {
+      "enum": [
+        "sale",
+        "service",
+        "rental"
+      ],
+      "title": "Template",
+      "type": "string"
+    },
+    "scenario_id": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Scenario Id"
+    },
+    "scenario_version": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Scenario Version"
+    },
+    "fields": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ExtractedField"
+      },
+      "title": "Fields",
+      "type": "object"
+    },
+    "unsupported_conditions": {
+      "items": {
+        "$ref": "#/$defs/UnsupportedCondition"
+      },
+      "title": "Unsupported Conditions",
+      "type": "array"
+    },
+    "next_question": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NextQuestion"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "source_hash",
+    "template",
+    "scenario_id",
+    "scenario_version",
+    "fields",
+    "unsupported_conditions",
+    "next_question"
+  ],
+  "title": "ExtractionResult",
+  "type": "object"
+}

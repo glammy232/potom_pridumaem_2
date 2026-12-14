@@ -1,0 +1,350 @@
+{
+  "$defs": {
+    "DraftSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "terms": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Terms",
+          "type": "object"
+        },
+        "manual_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Manual Fields",
+          "type": "array"
+        },
+        "field_revisions": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Field Revisions",
+          "type": "object"
+        }
+      },
+      "title": "DraftSnapshot",
+      "type": "object"
+    },
+    "ExtractionContext": {
+      "additionalProperties": false,
+      "properties": {
+        "owner_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Owner Id",
+          "type": "string"
+        },
+        "counterparty_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Counterparty Id",
+          "type": "string"
+        },
+        "creator_role": {
+          "enum": [
+            "payer",
+            "payee"
+          ],
+          "title": "Creator Role",
+          "type": "string"
+        },
+        "template": {
+          "enum": [
+            "sale",
+            "service",
+            "rental"
+          ],
+          "title": "Template",
+          "type": "string"
+        },
+        "timezone": {
+          "title": "Timezone",
+          "type": "string"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "allowed_fields": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Allowed Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "owner_id",
+        "counterparty_id",
+        "creator_role",
+        "template",
+        "timezone",
+        "captured_at",
+        "allowed_fields"
+      ],
+      "title": "ExtractionContext",
+      "type": "object"
+    },
+    "ListingSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "template": {
+          "enum": [
+            "sale",
+            "service",
+            "rental"
+          ],
+          "title": "Template",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "maxLength": 12000,
+          "title": "Description",
+          "type": "string"
+        },
+        "amount_minor": {
+          "anyOf": [
+            {
+              "maximum": 1000000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount Minor"
+        },
+        "currency": {
+          "const": "RUB",
+          "default": "RUB",
+          "title": "Currency",
+          "type": "string"
+        },
+        "pricing_mode": {
+          "default": "fixed",
+          "enum": [
+            "fixed",
+            "from"
+          ],
+          "title": "Pricing Mode",
+          "type": "string"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "template",
+        "title"
+      ],
+      "title": "ListingSnapshot",
+      "type": "object"
+    },
+    "MessageSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "seq": {
+          "exclusiveMinimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "sender_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Sender Id",
+          "type": "string"
+        },
+        "sent_at": {
+          "format": "date-time",
+          "title": "Sent At",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 8000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "seq",
+        "sender_id",
+        "sent_at",
+        "text"
+      ],
+      "title": "MessageSnapshot",
+      "type": "object"
+    },
+    "Sources": {
+      "additionalProperties": false,
+      "properties": {
+        "conversation_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Conversation Id",
+          "type": "string"
+        },
+        "source_max_seq": {
+          "minimum": 0,
+          "title": "Source Max Seq",
+          "type": "integer"
+        },
+        "source_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Hash",
+          "type": "string"
+        },
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "listing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ListingSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/MessageSnapshot"
+          },
+          "title": "Messages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "conversation_id",
+        "source_max_seq",
+        "source_hash",
+        "complete",
+        "listing",
+        "messages"
+      ],
+      "title": "Sources",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "chat-contract-input.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "request_id": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "initial",
+        "refresh_preview"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "session_id": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Session Id",
+      "type": "string"
+    },
+    "draft_id": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Draft Id",
+      "type": "string"
+    },
+    "draft_revision": {
+      "minimum": 0,
+      "title": "Draft Revision",
+      "type": "integer"
+    },
+    "trusted_context": {
+      "$ref": "#/$defs/ExtractionContext"
+    },
+    "sources": {
+      "$ref": "#/$defs/Sources"
+    },
+    "current_draft": {
+      "$ref": "#/$defs/DraftSnapshot"
+    }
+  },
+  "required": [
+    "schema_version",
+    "request_id",
+    "mode",
+    "session_id",
+    "draft_id",
+    "draft_revision",
+    "trusted_context",
+    "sources",
+    "current_draft"
+  ],
+  "title": "ExtractionRequest",
+  "type": "object"
+}
