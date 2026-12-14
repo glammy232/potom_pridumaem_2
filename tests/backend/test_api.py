@@ -141,6 +141,25 @@ def test_second_signature_atomically_starts_every_template_from_either_side(api,
     assert post(api,f'/deals/{identifier}/{endpoint}',sig).json()['error']['code']=='ALREADY_STARTED'
 
 
+@pytest.mark.parametrize('template',['sale','service','rental'])
+def test_legacy_signed_contract_finishes_through_recipient_accept_without_duplicate_reserve(api,template):
+    deal,sig=prepared(api,template)
+    post(api,f'/deals/{deal}/send',sig)
+    login(api,'buyer')
+    assert legacy_second_signature(api,deal,sig)['status']=='ready'
+    post(api,'/wallet/topups',dict(amount_minor=10_000_000))
+    result=post(api,f'/deals/{deal}/accept',sig,key='legacy-accept')
+    assert result.status_code==200,result.text
+    started=result.json()['data']
+    assert started['status']=='active' and len(started['approvals'])==2
+    replay=post(api,f'/deals/{deal}/accept',sig,key='legacy-accept')
+    assert replay.json()['data']==started
+    run=api.get('/api/v1/simulations/'+started['simulation_id']).json()['data']
+    terms=started['contract']['dsl']['terms']
+    expected=terms.get('monthly_amount_minor',terms.get('amount_minor'))+terms.get('deposit_minor',0)
+    assert sum(op['amount_minor'] for op in run['operations'] if op['type']=='freeze')==expected
+
+
 def test_same_day_handover_pays_immediately_and_only_payer_can_start(api):
     deal,sig=signed(api,'rental',handover_deadline_at='2026-12-01T18:00:00Z')
     finance=api.get('/api/v1/me/finance').json()['data']
