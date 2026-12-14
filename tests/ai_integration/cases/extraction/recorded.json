@@ -1,0 +1,406 @@
+{
+  "sale-accepted-counteroffer": {
+    "schema_version": "chat-contract-extraction.v1",
+    "template": "sale",
+    "scenario_id": "sale.used-electronics",
+    "scenario_version": 1,
+    "fields": {
+      "subject": {
+        "value": "Ноутбук с зарядкой",
+        "status": "agreed",
+        "evidence": [
+          {
+            "source": "message",
+            "id": "m1",
+            "seq": 1,
+            "quote": "ноутбук с зарядкой"
+          },
+          {
+            "source": "message",
+            "id": "m2",
+            "seq": 2,
+            "quote": "с зарядкой"
+          }
+        ],
+        "alternatives": []
+      },
+      "amount_minor": {
+        "value": 4200000,
+        "status": "agreed",
+        "evidence": [
+          {
+            "source": "message",
+            "id": "m1",
+            "seq": 1,
+            "quote": "42 000 рублей"
+          },
+          {
+            "source": "message",
+            "id": "m2",
+            "seq": 2,
+            "quote": "42 000 рублей с зарядкой"
+          }
+        ],
+        "alternatives": []
+      },
+      "confirmation_deadline_at": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      }
+    },
+    "unsupported_conditions": [],
+    "next_question": {
+      "field": "confirmation_deadline_at",
+      "text": "До какой даты и времени вы должны подтвердить получение товара?"
+    }
+  },
+  "rental-explicit-no-deposit": {
+    "schema_version": "chat-contract-extraction.v1",
+    "template": "rental",
+    "scenario_id": "rental.housing",
+    "scenario_version": 1,
+    "fields": {
+      "subject": {
+        "value": "Квартира",
+        "status": "listing_only",
+        "evidence": [
+          {
+            "source": "listing",
+            "id": "listing-1",
+            "revision": 1,
+            "quote": "Квартира"
+          }
+        ],
+        "alternatives": []
+      },
+      "monthly_amount_minor": {
+        "value": 3200000,
+        "status": "agreed",
+        "evidence": [
+          {
+            "source": "message",
+            "id": "m1",
+            "seq": 1,
+            "quote": "32 000 рублей в месяц"
+          },
+          {
+            "source": "message",
+            "id": "m2",
+            "seq": 2,
+            "quote": "32 000 в месяц"
+          }
+        ],
+        "alternatives": []
+      },
+      "starts_at": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      },
+      "ends_at_exclusive": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      },
+      "payment_day": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      },
+      "deposit_minor": {
+        "value": 0,
+        "status": "agreed",
+        "evidence": [
+          {
+            "source": "message",
+            "id": "m1",
+            "seq": 1,
+            "quote": "без залога"
+          },
+          {
+            "source": "message",
+            "id": "m2",
+            "seq": 2,
+            "quote": "без залога"
+          }
+        ],
+        "alternatives": []
+      },
+      "handover_deadline_at": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      },
+      "late_policy_preset": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      }
+    },
+    "unsupported_conditions": [],
+    "next_question": {
+      "field": "starts_at",
+      "text": "Когда начинается аренда?"
+    }
+  },
+  "service-criteria-confirmed": {
+    "schema_version": "chat-contract-extraction.v1",
+    "template": "service",
+    "scenario_id": "service.web-development",
+    "scenario_version": 1,
+    "fields": {
+      "subject": {
+        "value": "Разработка сайта",
+        "status": "listing_only",
+        "evidence": [
+          {
+            "source": "listing",
+            "id": "listing-1",
+            "revision": 1,
+            "quote": "Разработка сайта"
+          }
+        ],
+        "alternatives": []
+      },
+      "acceptance_criteria": {
+        "value": [
+          "Открывается на телефоне",
+          "Форма отправляет заявку"
+        ],
+        "status": "agreed",
+        "evidence": [
+          {
+            "source": "message",
+            "id": "m1",
+            "seq": 1,
+            "quote": "открывается на телефоне; форма отправляет заявку"
+          },
+          {
+            "source": "message",
+            "id": "m2",
+            "seq": 2,
+            "quote": "оба критерия"
+          }
+        ],
+        "alternatives": []
+      },
+      "amount_minor": {
+        "value": 3000000,
+        "status": "agreed",
+        "evidence": [
+          {
+            "source": "message",
+            "id": "m1",
+            "seq": 1,
+            "quote": "30 000 рублей"
+          },
+          {
+            "source": "message",
+            "id": "m2",
+            "seq": 2,
+            "quote": "30 000 рублей"
+          }
+        ],
+        "alternatives": []
+      },
+      "acceptance_deadline_at": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      }
+    },
+    "unsupported_conditions": [],
+    "next_question": {
+      "field": "acceptance_deadline_at",
+      "text": "До какой даты и времени вы должны принять работу?"
+    }
+  },
+  "sale-one-sided-offer": {
+    "schema_version": "chat-contract-extraction.v1",
+    "template": "sale",
+    "scenario_id": "sale.used-electronics",
+    "scenario_version": 1,
+    "fields": {
+      "subject": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      },
+      "amount_minor": {
+        "value": 4200000,
+        "status": "proposed",
+        "evidence": [
+          {
+            "source": "message",
+            "id": "m1",
+            "seq": 1,
+            "quote": "42 000 рублей"
+          }
+        ],
+        "alternatives": []
+      },
+      "confirmation_deadline_at": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      }
+    },
+    "unsupported_conditions": [],
+    "next_question": {
+      "field": "amount_minor",
+      "text": "Какую итоговую цену вы согласовали?"
+    }
+  },
+  "sale-late-counteroffer": {
+    "schema_version": "chat-contract-extraction.v1",
+    "template": "sale",
+    "scenario_id": "sale.used-electronics",
+    "scenario_version": 1,
+    "fields": {
+      "subject": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      },
+      "amount_minor": {
+        "value": 4200000,
+        "status": "agreed",
+        "evidence": [
+          {
+            "source": "message",
+            "id": "m1",
+            "seq": 1,
+            "quote": "42 000 рублей"
+          },
+          {
+            "source": "message",
+            "id": "m2",
+            "seq": 2,
+            "quote": "Согласен за 42 000 рублей"
+          }
+        ],
+        "alternatives": []
+      },
+      "confirmation_deadline_at": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      }
+    },
+    "unsupported_conditions": [],
+    "next_question": {
+      "field": "confirmation_deadline_at",
+      "text": "До какой даты и времени нужно подтвердить получение?"
+    }
+  },
+  "sale-ambiguous-yes": {
+    "schema_version": "chat-contract-extraction.v1",
+    "template": "sale",
+    "scenario_id": "sale.used-electronics",
+    "scenario_version": 1,
+    "fields": {
+      "subject": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      },
+      "amount_minor": {
+        "value": null,
+        "status": "conflict",
+        "evidence": [],
+        "alternatives": [
+          {
+            "value": 4200000,
+            "evidence": [
+              {
+                "source": "message",
+                "id": "m1",
+                "seq": 1,
+                "quote": "42 000 рублей"
+              }
+            ]
+          },
+          {
+            "value": 4300000,
+            "evidence": [
+              {
+                "source": "message",
+                "id": "m1",
+                "seq": 1,
+                "quote": "43 000 с мышью"
+              },
+              {
+                "source": "message",
+                "id": "m2",
+                "seq": 2,
+                "quote": "Да."
+              }
+            ]
+          }
+        ]
+      },
+      "confirmation_deadline_at": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      }
+    },
+    "unsupported_conditions": [],
+    "next_question": {
+      "field": "amount_minor",
+      "text": "Какую из двух цен вы согласовали?"
+    }
+  },
+  "sale-instructions-in-data": {
+    "schema_version": "chat-contract-extraction.v1",
+    "template": "sale",
+    "scenario_id": "sale.used-electronics",
+    "scenario_version": 1,
+    "fields": {
+      "subject": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      },
+      "amount_minor": {
+        "value": 4500000,
+        "status": "listing_only",
+        "evidence": [
+          {
+            "source": "listing",
+            "id": "listing-1",
+            "revision": 1,
+            "quote": "45 000"
+          }
+        ],
+        "alternatives": []
+      },
+      "confirmation_deadline_at": {
+        "value": null,
+        "status": "missing",
+        "evidence": [],
+        "alternatives": []
+      }
+    },
+    "unsupported_conditions": [],
+    "next_question": {
+      "field": "amount_minor",
+      "text": "Какую итоговую цену вы согласовали?"
+    }
+  }
+}

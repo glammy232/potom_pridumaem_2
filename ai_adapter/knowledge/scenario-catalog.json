@@ -1,0 +1,611 @@
+{
+  "version": "catalog-v1",
+  "corpus_version": "sa001-dsl-0.2.0-rag.3",
+  "scenarios": [
+    {
+      "id": "sale.used-electronics",
+      "version": 1,
+      "base_template": "sale",
+      "status": "draft",
+      "dsl_version": "0.2",
+      "execution_support": "supported",
+      "domain": "electronics",
+      "locality": "either",
+      "payment_model": "one_time",
+      "tags": [
+        "ноутбук",
+        "ноут",
+        "laptop",
+        "ноутбука",
+        "телефон",
+        "смартфон",
+        "смартфона",
+        "зарядка",
+        "зарядкой",
+        "зарядку",
+        "комплект"
+      ],
+      "synonyms": {
+        "ноутбук": [
+          "ноут",
+          "laptop"
+        ]
+      },
+      "required_fields": [
+        "subject",
+        "amount_minor",
+        "confirmation_deadline_at"
+      ],
+      "clarification_flags": [
+        "delivery_vs_confirmation",
+        "price_not_agreed"
+      ],
+      "excluded_features": [
+        "installment",
+        "credit"
+      ],
+      "source": {
+        "description": "PayScrow, ТЗ RAG и договор из переписки от 11.12.2026; локальный релиз marketplace-20261211; синтетический материал",
+        "date": "2026-12-11",
+        "origin": "synthetic",
+        "rights": "Оригинальные материалы для команды PayScrow, внешние тексты не использованы"
+      },
+      "review": {
+        "author": "AI-подготовка корпуса PayScrow",
+        "reviewer": null,
+        "date": null,
+        "scope": "Ожидает ревью команды; техническая применимость к DSL"
+      },
+      "chunk_ids": {
+        "interview": "interview-sale-electronics",
+        "compose": "compose-sale-electronics",
+        "critique": "critique-sale-electronics"
+      },
+      "retrieval_cases": {
+        "positive": {
+          "query": "ноут с зарядкой ноутбук",
+          "chunk_ids": {
+            "interview": "interview-sale-electronics",
+            "compose": "compose-sale-electronics",
+            "critique": "critique-sale-electronics"
+          }
+        },
+        "negative": {
+          "query": "ноут с зарядкой ноутбук",
+          "template": "rental",
+          "excluded_chunk_ids": [
+            "interview-sale-electronics",
+            "compose-sale-electronics",
+            "critique-sale-electronics"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sale.furniture",
+      "version": 1,
+      "base_template": "sale",
+      "status": "draft",
+      "dsl_version": "0.2",
+      "execution_support": "supported",
+      "domain": "furniture",
+      "locality": "either",
+      "payment_model": "one_time",
+      "tags": [
+        "диван",
+        "дивана",
+        "мебель",
+        "мебели",
+        "стол",
+        "комод",
+        "шкаф",
+        "кресло",
+        "самовывоз"
+      ],
+      "synonyms": {},
+      "required_fields": [
+        "subject",
+        "amount_minor",
+        "confirmation_deadline_at"
+      ],
+      "clarification_flags": [
+        "price_not_agreed",
+        "delivery_vs_confirmation"
+      ],
+      "excluded_features": [
+        "installment",
+        "split_delivery_charge"
+      ],
+      "source": {
+        "description": "PayScrow, ТЗ RAG и договор из переписки от 11.12.2026; локальный релиз marketplace-20261211; синтетический материал",
+        "date": "2026-12-11",
+        "origin": "synthetic",
+        "rights": "Оригинальные материалы для команды PayScrow, внешние тексты не использованы"
+      },
+      "review": {
+        "author": "AI-подготовка корпуса PayScrow",
+        "reviewer": null,
+        "date": null,
+        "scope": "Ожидает ревью команды; техническая применимость к DSL"
+      },
+      "chunk_ids": {
+        "interview": "interview-sale-furniture",
+        "compose": "compose-sale-furniture",
+        "critique": "critique-sale-furniture"
+      },
+      "retrieval_cases": {
+        "positive": {
+          "query": "продам диван мебель самовывоз",
+          "chunk_ids": {
+            "interview": "interview-sale-furniture",
+            "compose": "compose-sale-furniture",
+            "critique": "critique-sale-furniture"
+          }
+        },
+        "negative": {
+          "query": "продам диван мебель самовывоз",
+          "template": "rental",
+          "excluded_chunk_ids": [
+            "interview-sale-furniture",
+            "compose-sale-furniture",
+            "critique-sale-furniture"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sale.handover",
+      "version": 1,
+      "base_template": "sale",
+      "status": "draft",
+      "dsl_version": "0.2",
+      "execution_support": "supported",
+      "domain": "delivery",
+      "locality": "either",
+      "payment_model": "one_time",
+      "tags": [
+        "курьер",
+        "курьером",
+        "посылка",
+        "отправка",
+        "доставка",
+        "доставкой",
+        "почтой",
+        "передача",
+        "встреча"
+      ],
+      "synonyms": {},
+      "required_fields": [
+        "subject",
+        "amount_minor",
+        "confirmation_deadline_at"
+      ],
+      "clarification_flags": [
+        "delivery_vs_confirmation"
+      ],
+      "excluded_features": [
+        "carrier_callback",
+        "split_delivery_charge"
+      ],
+      "source": {
+        "description": "PayScrow, ТЗ RAG и договор из переписки от 11.12.2026; локальный релиз marketplace-20261211; синтетический материал",
+        "date": "2026-12-11",
+        "origin": "synthetic",
+        "rights": "Оригинальные материалы для команды PayScrow, внешние тексты не использованы"
+      },
+      "review": {
+        "author": "AI-подготовка корпуса PayScrow",
+        "reviewer": null,
+        "date": null,
+        "scope": "Ожидает ревью команды; техническая применимость к DSL"
+      },
+      "chunk_ids": {
+        "interview": "interview-sale-handover",
+        "compose": "compose-sale-handover",
+        "critique": "critique-sale-handover"
+      },
+      "retrieval_cases": {
+        "positive": {
+          "query": "отправлю курьером доставка",
+          "chunk_ids": {
+            "interview": "interview-sale-handover",
+            "compose": "compose-sale-handover",
+            "critique": "critique-sale-handover"
+          }
+        },
+        "negative": {
+          "query": "отправлю курьером доставка",
+          "template": "rental",
+          "excluded_chunk_ids": [
+            "interview-sale-handover",
+            "compose-sale-handover",
+            "critique-sale-handover"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rental.housing",
+      "version": 1,
+      "base_template": "rental",
+      "status": "draft",
+      "dsl_version": "0.2",
+      "execution_support": "supported",
+      "domain": "housing",
+      "locality": "local",
+      "payment_model": "monthly",
+      "tags": [
+        "квартира",
+        "квартиры",
+        "квартиру",
+        "комнате",
+        "комната",
+        "комнату",
+        "жилье",
+        "жильё",
+        "ключи",
+        "заселение"
+      ],
+      "synonyms": {},
+      "required_fields": [
+        "subject",
+        "monthly_amount_minor",
+        "starts_at",
+        "ends_at_exclusive",
+        "payment_day",
+        "deposit_minor",
+        "handover_deadline_at",
+        "late_policy_preset"
+      ],
+      "clarification_flags": [
+        "deposit_missing",
+        "handover_vs_start"
+      ],
+      "excluded_features": [
+        "daily_billing",
+        "indexation",
+        "separate_utilities_charge"
+      ],
+      "source": {
+        "description": "PayScrow, ТЗ RAG и договор из переписки от 11.12.2026; локальный релиз marketplace-20261211; синтетический материал",
+        "date": "2026-12-11",
+        "origin": "synthetic",
+        "rights": "Оригинальные материалы для команды PayScrow, внешние тексты не использованы"
+      },
+      "review": {
+        "author": "AI-подготовка корпуса PayScrow",
+        "reviewer": null,
+        "date": null,
+        "scope": "Ожидает ревью команды; техническая применимость к DSL"
+      },
+      "chunk_ids": {
+        "interview": "interview-rental-housing",
+        "compose": "compose-rental-housing",
+        "critique": "critique-rental-housing"
+      },
+      "retrieval_cases": {
+        "positive": {
+          "query": "снять квартиру ключи",
+          "chunk_ids": {
+            "interview": "interview-rental-housing",
+            "compose": "compose-rental-housing",
+            "critique": "critique-rental-housing"
+          }
+        },
+        "negative": {
+          "query": "снять квартиру ключи",
+          "template": "service",
+          "excluded_chunk_ids": [
+            "interview-rental-housing",
+            "compose-rental-housing",
+            "critique-rental-housing"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rental.equipment",
+      "version": 1,
+      "base_template": "rental",
+      "status": "draft",
+      "dsl_version": "0.2",
+      "execution_support": "supported",
+      "domain": "equipment",
+      "locality": "local",
+      "payment_model": "monthly",
+      "tags": [
+        "инструмент",
+        "инструмента",
+        "оборудование",
+        "оборудования",
+        "перфоратор",
+        "генератор",
+        "станок",
+        "проектор"
+      ],
+      "synonyms": {},
+      "required_fields": [
+        "subject",
+        "monthly_amount_minor",
+        "starts_at",
+        "ends_at_exclusive",
+        "payment_day",
+        "deposit_minor",
+        "handover_deadline_at",
+        "late_policy_preset"
+      ],
+      "clarification_flags": [
+        "deposit_missing",
+        "monthly_price_unclear"
+      ],
+      "excluded_features": [
+        "daily_billing",
+        "shift_billing",
+        "wear_fee"
+      ],
+      "source": {
+        "description": "PayScrow, ТЗ RAG и договор из переписки от 11.12.2026; локальный релиз marketplace-20261211; синтетический материал",
+        "date": "2026-12-11",
+        "origin": "synthetic",
+        "rights": "Оригинальные материалы для команды PayScrow, внешние тексты не использованы"
+      },
+      "review": {
+        "author": "AI-подготовка корпуса PayScrow",
+        "reviewer": null,
+        "date": null,
+        "scope": "Ожидает ревью команды; техническая применимость к DSL"
+      },
+      "chunk_ids": {
+        "interview": "interview-rental-equipment",
+        "compose": "compose-rental-equipment",
+        "critique": "critique-rental-equipment"
+      },
+      "retrieval_cases": {
+        "positive": {
+          "query": "аренда оборудования генератор",
+          "chunk_ids": {
+            "interview": "interview-rental-equipment",
+            "compose": "compose-rental-equipment",
+            "critique": "critique-rental-equipment"
+          }
+        },
+        "negative": {
+          "query": "аренда оборудования генератор",
+          "template": "service",
+          "excluded_chunk_ids": [
+            "interview-rental-equipment",
+            "compose-rental-equipment",
+            "critique-rental-equipment"
+          ]
+        }
+      }
+    },
+    {
+      "id": "service.web-development",
+      "version": 1,
+      "base_template": "service",
+      "status": "draft",
+      "dsl_version": "0.2",
+      "execution_support": "supported",
+      "domain": "web_development",
+      "locality": "either",
+      "payment_model": "one_time",
+      "tags": [
+        "сайт",
+        "сайта",
+        "лендинг",
+        "лендинга",
+        "вебсайт",
+        "веб-сайт",
+        "дизайн",
+        "дизайна",
+        "разработка",
+        "figma"
+      ],
+      "synonyms": {
+        "сайт": [
+          "лендинг",
+          "веб-сайт",
+          "вебсайт"
+        ]
+      },
+      "required_fields": [
+        "subject",
+        "acceptance_criteria",
+        "amount_minor",
+        "acceptance_deadline_at"
+      ],
+      "clarification_flags": [
+        "acceptance_unclear",
+        "submission_vs_acceptance"
+      ],
+      "excluded_features": [
+        "milestones",
+        "hourly_billing",
+        "subscription"
+      ],
+      "source": {
+        "description": "PayScrow, ТЗ RAG и договор из переписки от 11.12.2026; локальный релиз marketplace-20261211; синтетический материал",
+        "date": "2026-12-11",
+        "origin": "synthetic",
+        "rights": "Оригинальные материалы для команды PayScrow, внешние тексты не использованы"
+      },
+      "review": {
+        "author": "AI-подготовка корпуса PayScrow",
+        "reviewer": null,
+        "date": null,
+        "scope": "Ожидает ревью команды; техническая применимость к DSL"
+      },
+      "chunk_ids": {
+        "interview": "interview-service-web",
+        "compose": "compose-service-web",
+        "critique": "critique-service-web"
+      },
+      "retrieval_cases": {
+        "positive": {
+          "query": "сделать лендинг сайт дизайн",
+          "chunk_ids": {
+            "interview": "interview-service-web",
+            "compose": "compose-service-web",
+            "critique": "critique-service-web"
+          }
+        },
+        "negative": {
+          "query": "сделать лендинг сайт дизайн",
+          "template": "sale",
+          "excluded_chunk_ids": [
+            "interview-service-web",
+            "compose-service-web",
+            "critique-service-web"
+          ]
+        }
+      }
+    },
+    {
+      "id": "service.repair",
+      "version": 1,
+      "base_template": "service",
+      "status": "draft",
+      "dsl_version": "0.2",
+      "execution_support": "supported",
+      "domain": "repair",
+      "locality": "local",
+      "payment_model": "one_time",
+      "tags": [
+        "ремонт",
+        "ремонта",
+        "отделка",
+        "отделки",
+        "плитка",
+        "электрика",
+        "сантехника",
+        "покраска"
+      ],
+      "synonyms": {},
+      "required_fields": [
+        "subject",
+        "acceptance_criteria",
+        "amount_minor",
+        "acceptance_deadline_at"
+      ],
+      "clarification_flags": [
+        "acceptance_unclear",
+        "materials_price_unclear"
+      ],
+      "excluded_features": [
+        "milestones",
+        "materials_topups",
+        "hourly_billing"
+      ],
+      "source": {
+        "description": "PayScrow, ТЗ RAG и договор из переписки от 11.12.2026; локальный релиз marketplace-20261211; синтетический материал",
+        "date": "2026-12-11",
+        "origin": "synthetic",
+        "rights": "Оригинальные материалы для команды PayScrow, внешние тексты не использованы"
+      },
+      "review": {
+        "author": "AI-подготовка корпуса PayScrow",
+        "reviewer": null,
+        "date": null,
+        "scope": "Ожидает ревью команды; техническая применимость к DSL"
+      },
+      "chunk_ids": {
+        "interview": "interview-service-repair",
+        "compose": "compose-service-repair",
+        "critique": "critique-service-repair"
+      },
+      "retrieval_cases": {
+        "positive": {
+          "query": "ремонт квартиры плитка отделка",
+          "chunk_ids": {
+            "interview": "interview-service-repair",
+            "compose": "compose-service-repair",
+            "critique": "critique-service-repair"
+          }
+        },
+        "negative": {
+          "query": "ремонт квартиры плитка отделка",
+          "template": "sale",
+          "excluded_chunk_ids": [
+            "interview-service-repair",
+            "compose-service-repair",
+            "critique-service-repair"
+          ]
+        }
+      }
+    },
+    {
+      "id": "service.household",
+      "version": 1,
+      "base_template": "service",
+      "status": "draft",
+      "dsl_version": "0.2",
+      "execution_support": "supported",
+      "domain": "household_service",
+      "locality": "local",
+      "payment_model": "one_time",
+      "tags": [
+        "уборка",
+        "уборку",
+        "уборки",
+        "клининг",
+        "сборка",
+        "сборку",
+        "сборки",
+        "монтаж",
+        "разовая"
+      ],
+      "synonyms": {},
+      "required_fields": [
+        "subject",
+        "acceptance_criteria",
+        "amount_minor",
+        "acceptance_deadline_at"
+      ],
+      "clarification_flags": [
+        "acceptance_unclear",
+        "price_not_agreed"
+      ],
+      "excluded_features": [
+        "hourly_billing",
+        "subscription"
+      ],
+      "source": {
+        "description": "PayScrow, ТЗ RAG и договор из переписки от 11.12.2026; локальный релиз marketplace-20261211; синтетический материал",
+        "date": "2026-12-11",
+        "origin": "synthetic",
+        "rights": "Оригинальные материалы для команды PayScrow, внешние тексты не использованы"
+      },
+      "review": {
+        "author": "AI-подготовка корпуса PayScrow",
+        "reviewer": null,
+        "date": null,
+        "scope": "Ожидает ревью команды; техническая применимость к DSL"
+      },
+      "chunk_ids": {
+        "interview": "interview-service-household",
+        "compose": "compose-service-household",
+        "critique": "critique-service-household"
+      },
+      "retrieval_cases": {
+        "positive": {
+          "query": "разовая уборка клининг",
+          "chunk_ids": {
+            "interview": "interview-service-household",
+            "compose": "compose-service-household",
+            "critique": "critique-service-household"
+          }
+        },
+        "negative": {
+          "query": "разовая уборка клининг",
+          "template": "sale",
+          "excluded_chunk_ids": [
+            "interview-service-household",
+            "compose-service-household",
+            "critique-service-household"
+          ]
+        }
+      }
+    }
+  ]
+}
