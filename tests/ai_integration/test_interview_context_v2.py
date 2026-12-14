@@ -9,6 +9,8 @@ from ai_adapter.interview_context import (
     late_policy_question, resolve_short_answer,
 )
 
+from ai_adapter.retrieval import VERSION
+
 START = datetime.fromisoformat("2026-12-21T19:00:00+00:00")
 ZONE = timezone(timedelta(hours=5))
 
@@ -107,7 +109,7 @@ class InterviewContextTests(unittest.TestCase):
         for role in ("interview", "compose", "critique"):
             corpus = json.loads((root / f"{role}.json").read_text())
             self.assertEqual(corpus["role"], role)
-            self.assertEqual(corpus["version"], "sa001-dsl-0.2.0-rag.2")
+            self.assertEqual(corpus["version"], VERSION)
             self.assertCountEqual([c["template"] for c in corpus["chunks"] if c["core"]],
                                   ["*", "sale", "service", "rental"])
             for c in corpus["chunks"]:
