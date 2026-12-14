@@ -1,0 +1,122 @@
+{
+  "description": "Synthetic adapter contract fixture; expected output is not a live model result",
+  "input": {
+    "schema_version": "chat-contract-input.v1",
+    "request_id": "request-example",
+    "mode": "refresh_preview",
+    "session_id": "session-example",
+    "draft_id": "deal-example",
+    "draft_revision": 1,
+    "trusted_context": {
+      "owner_id": "payer",
+      "counterparty_id": "payee",
+      "creator_role": "payer",
+      "template": "service",
+      "timezone": "Asia/Yekaterinburg",
+      "captured_at": "2026-12-11T12:05:00+05:00",
+      "allowed_fields": [
+        "subject",
+        "acceptance_criteria",
+        "amount_minor",
+        "acceptance_deadline_at"
+      ]
+    },
+    "sources": {
+      "conversation_id": "conversation-example",
+      "listing": {
+        "id": "listing-1",
+        "revision": 1,
+        "title": "Разработка сайта",
+        "amount_minor": null,
+        "template": "service",
+        "description": "Разработка сайта",
+        "status": "published",
+        "pricing_mode": "fixed",
+        "city_id": "Екатеринбург",
+        "service_mode": null
+      },
+      "messages": [
+        {
+          "id": "m1",
+          "seq": 1,
+          "sender_id": "payee",
+          "sent_at": "2026-12-11T12:01:00+05:00",
+          "text": "Сделаю сайт за 30 000 рублей. Приёмка по двум критериям: открывается на телефоне; форма отправляет заявку."
+        },
+        {
+          "id": "m2",
+          "seq": 2,
+          "sender_id": "payer",
+          "sent_at": "2026-12-11T12:02:00+05:00",
+          "text": "Подтверждаю 30 000 рублей и оба критерия. Сдать сайт к 20 декабря."
+        }
+      ],
+      "complete": true,
+      "source_max_seq": 2,
+      "source_hash": "4ea0a216c7d20073a25634145710926cbfe38adbc5b6020ab93b4ddd136b164d"
+    },
+    "current_draft": {
+      "terms": {
+        "subject": "Разработка сайта"
+      },
+      "manual_fields": [],
+      "field_provenance": {
+        "subject": {
+          "origin": "listing",
+          "revision": 1
+        }
+      }
+    }
+  },
+  "expected": {
+    "schema_version": "chat-contract-extraction.v1",
+    "source_hash": "4ea0a216c7d20073a25634145710926cbfe38adbc5b6020ab93b4ddd136b164d",
+    "template": "service",
+    "scenario_id": "service.web-development",
+    "scenario_version": 1,
+    "fields": {
+      "acceptance_criteria": {
+        "value": [
+          "Открывается на телефоне",
+          "Форма отправляет заявку"
+        ],
+        "status": "agreed",
+        "alternatives": [],
+        "evidence": [
+          {
+            "source": "message",
+            "id": "m1",
+            "quote": "Сделаю сайт за 30 000 рублей. Приёмка по двум критериям: открывается на телефоне; форма отправляет заявку."
+          },
+          {
+            "source": "message",
+            "id": "m2",
+            "quote": "Подтверждаю 30 000 рублей и оба критерия. Сдать сайт к 20 декабря."
+          }
+        ]
+      },
+      "amount_minor": {
+        "value": 3000000,
+        "status": "agreed",
+        "alternatives": [],
+        "evidence": [
+          {
+            "source": "message",
+            "id": "m1",
+            "quote": "Сделаю сайт за 30 000 рублей. Приёмка по двум критериям: открывается на телефоне; форма отправляет заявку."
+          },
+          {
+            "source": "message",
+            "id": "m2",
+            "quote": "Подтверждаю 30 000 рублей и оба критерия. Сдать сайт к 20 декабря."
+          }
+        ]
+      }
+    },
+    "unsupported_conditions": [],
+    "next_question": {
+      "field": "acceptance_deadline_at",
+      "text": "До какой даты и времени нужно принять работу?"
+    }
+  }
+}

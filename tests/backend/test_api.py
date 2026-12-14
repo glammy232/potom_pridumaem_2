@@ -141,6 +141,25 @@ def test_second_signature_atomically_starts_every_template_from_either_side(api,
     assert post(api,f'/deals/{identifier}/{endpoint}',sig).json()['error']['code']=='ALREADY_STARTED'
 
 
+@pytest.mark.parametrize('template',['sale','service','rental'])
+def test_legacy_signed_contract_finishes_through_recipient_accept_without_duplicate_reserve(api,template):
+    deal,sig=prepared(api,template)
+    post(api,f'/deals/{deal}/send',sig)
+    login(api,'buyer')
+    assert legacy_second_signature(api,deal,sig)['status']=='ready'
+    post(api,'/wallet/topups',dict(amount_minor=10_000_000))
+    result=post(api,f'/deals/{deal}/accept',sig,key='legacy-accept')
+    assert result.status_code==200,result.text
+    started=result.json()['data']
+    assert started['status']=='active' and len(started['approvals'])==2
+    replay=post(api,f'/deals/{deal}/accept',sig,key='legacy-accept')
+    assert replay.json()['data']==started
+    run=api.get('/api/v1/simulations/'+started['simulation_id']).json()['data']
+    terms=started['contract']['dsl']['terms']
+    expected=terms.get('monthly_amount_minor',terms.get('amount_minor'))+terms.get('deposit_minor',0)
+    assert sum(op['amount_minor'] for op in run['operations'] if op['type']=='freeze')==expected
+
+
 def test_same_day_handover_pays_immediately_and_only_payer_can_start(api):
     deal,sig=signed(api,'rental',handover_deadline_at='2026-12-01T18:00:00Z')
     finance=api.get('/api/v1/me/finance').json()['data']
@@ -938,3 +957,17 @@ def test_execution_operations_keep_event_revision_even_when_all_times_are_equal(
  assert reserved['virtual_time']==dispute['virtual_time']==refund['virtual_time']
  assert reserved['revision']<dispute['revision']<refund['revision']
  assert run['operations'][0]['type']=='refund'
+
+def test_notifications_follow_signed_contract_and_read_is_private(api):
+    deal,signature=prepared(api,'rental')
+    r=post(api,f'/deals/{deal}/send',signature);assert r.status_code==200,r.text
+    login(api,'buyer')
+    r=api.get('/api/v1/me/notifications');assert r.status_code==200,r.text
+    offer=next(i for i in r.json()['data']['items'] if i['id'].startswith('offer:'))
+    assert offer['read'] is False
+    assert post(api,'/me/notifications/read',{'ids':[offer['id']]}).status_code==200
+    assert next(i for i in api.get('/api/v1/me/notifications').json()['data']['items'] if i['id']==offer['id'])['read'] is True
+    assert legacy_second_signature(api,deal,signature)['status']=='ready'
+    r=api.get('/api/v1/me/notifications');assert r.status_code==200,r.text
+    login(api,'seller')
+    assert all(i['id']!=offer['id'] for i in api.get('/api/v1/me/notifications').json()['data']['items'])

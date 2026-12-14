@@ -2,7 +2,7 @@
 name = "programmable-payments-backend"
 version = "0.2.0"
 requires-python = ">=3.12"
-dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "pydantic>=2.10,<3", "sqlalchemy>=2.0,<2.1", "argon2-cffi>=23,<26", "psycopg[binary]>=3.2,<4", "jsonschema>=4.23,<5", "alembic>=1.14,<2"]
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "pydantic>=2.10,<3", "sqlalchemy>=2.0,<2.1", "argon2-cffi>=23,<26", "psycopg[binary]>=3.2,<4", "jsonschema>=4.23,<5", "alembic>=1.14,<2", "Pillow>=11,<13"]
 
 [project.optional-dependencies]
 ai = ["gigachat[aiohttp]==0.3.0a1"]
