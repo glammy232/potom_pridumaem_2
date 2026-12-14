@@ -743,6 +743,7 @@ function ListingGallery({listing}: {listing: Listing}) {
   const [expanded, setExpanded] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const gallery = useRef<HTMLDivElement>(null);
   const count = listing.photos.length;
   const current = Math.min(photo, Math.max(0, count - 1));
   const step = (direction: number) => setPhoto(index => (Math.min(index, count - 1) + direction + count) % count);
@@ -760,13 +761,27 @@ function ListingGallery({listing}: {listing: Listing}) {
     modal.addEventListener('keydown', onKey);
     return () => { modal.removeEventListener('keydown', onKey); modal.close(); document.body.style.overflow = overflow; trigger.current?.focus(); };
   }, [expanded, count]);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (!gallery.current) return;
+      const rect = gallery.current.getBoundingClientRect();
+      const header = document.querySelector('.app-header')?.getBoundingClientRect();
+      const cut = Math.min(rect.height, Math.max(0, (header?.bottom || 0) - rect.top));
+      gallery.current.style.setProperty('--gallery-cut', `${cut}px`);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update(); window.addEventListener('scroll', schedule, {passive:true}); window.addEventListener('resize', schedule);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); };
+  }, []);
   const arrows = (fullscreen = false) => count > 1 && <>
     <button type="button" className="mp-gallery-arrow mp-gallery-prev" aria-label="Предыдущее фото" onClick={() => step(-1)}><ChevronLeft size={24}/></button>
     <button type="button" className="mp-gallery-arrow mp-gallery-next" aria-label="Следующее фото" onClick={() => step(1)}><ChevronRight size={24}/></button>
     {fullscreen && <span className="mp-gallery-counter" aria-live="polite">{current + 1} / {count}</span>}
   </>;
   return <>
-    <div className="mp-detail-image mp-gallery">
+    <div ref={gallery} className="mp-detail-image mp-gallery">
       {listing.photos[current] ? <button ref={trigger} type="button" className="mp-gallery-open" aria-label="Открыть фото на весь экран" onClick={() => setExpanded(true)}><img src={listing.photos[current].src} alt={`${listing.title}, изображение ${current + 1}`}/></button> : <div className="mp-no-photo"><Camera size={40} aria-label="Без фотографии"/></div>}
       {arrows()}
     </div>
@@ -1123,7 +1138,7 @@ function ListingEditor({
           <section className="mp-publish-panel">
             <Button className="mp-full" type="submit" disabled={loading}>
               {initial.status === "published"
-                ? "Сохранить публикацию"
+                ? "Сохранить изменения"
                 : "Опубликовать"}
             </Button>
             <Button

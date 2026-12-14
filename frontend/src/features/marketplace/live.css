@@ -107,3 +107,6 @@
  .mp-photo-viewer { padding:64px 12px 100px; }
  .mp-photo-viewer .mp-gallery-arrow { background:#17191ce8; }
 }
+/* Keep the visible top corners rounded while the sticky header covers the image. */
+.marketplace .mp-gallery { border-radius:22px; overflow:hidden; clip-path:inset(var(--gallery-cut,0px) 0 0 round 22px); isolation:isolate; }
+.marketplace .mp-gallery-open { border-radius:inherit; }
