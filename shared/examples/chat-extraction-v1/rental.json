@@ -1,0 +1,123 @@
+{
+  "description": "Synthetic adapter contract fixture; expected output is not a live model result",
+  "input": {
+    "schema_version": "chat-contract-input.v1",
+    "request_id": "request-example",
+    "mode": "refresh_preview",
+    "session_id": "session-example",
+    "draft_id": "deal-example",
+    "draft_revision": 1,
+    "trusted_context": {
+      "owner_id": "payer",
+      "counterparty_id": "payee",
+      "creator_role": "payer",
+      "template": "rental",
+      "timezone": "Asia/Yekaterinburg",
+      "captured_at": "2026-12-11T12:05:00+05:00",
+      "allowed_fields": [
+        "subject",
+        "monthly_amount_minor",
+        "starts_at",
+        "ends_at_exclusive",
+        "payment_day",
+        "deposit_minor",
+        "handover_deadline_at",
+        "late_policy_preset"
+      ]
+    },
+    "sources": {
+      "conversation_id": "conversation-example",
+      "listing": {
+        "id": "listing-1",
+        "revision": 1,
+        "title": "Квартира",
+        "amount_minor": 3200000,
+        "template": "rental",
+        "description": "Квартира",
+        "status": "published",
+        "pricing_mode": "fixed",
+        "city_id": "Екатеринбург",
+        "service_mode": null
+      },
+      "messages": [
+        {
+          "id": "m1",
+          "seq": 1,
+          "sender_id": "payee",
+          "sent_at": "2026-12-11T12:01:00+05:00",
+          "text": "Квартира за 32 000 рублей в месяц, без залога."
+        },
+        {
+          "id": "m2",
+          "seq": 2,
+          "sender_id": "payer",
+          "sent_at": "2026-12-11T12:02:00+05:00",
+          "text": "Согласен на 32 000 в месяц без залога."
+        }
+      ],
+      "complete": true,
+      "source_max_seq": 2,
+      "source_hash": "19eb72356a486e76d202a3f4a8600dc5f2200b0821dae9c8ad227541ca8dd9d7"
+    },
+    "current_draft": {
+      "terms": {
+        "subject": "Квартира"
+      },
+      "manual_fields": [],
+      "field_provenance": {
+        "subject": {
+          "origin": "listing",
+          "revision": 1
+        }
+      }
+    }
+  },
+  "expected": {
+    "schema_version": "chat-contract-extraction.v1",
+    "source_hash": "19eb72356a486e76d202a3f4a8600dc5f2200b0821dae9c8ad227541ca8dd9d7",
+    "template": "rental",
+    "scenario_id": "rental.housing",
+    "scenario_version": 1,
+    "fields": {
+      "deposit_minor": {
+        "value": 0,
+        "status": "agreed",
+        "alternatives": [],
+        "evidence": [
+          {
+            "source": "message",
+            "id": "m1",
+            "quote": "Квартира за 32 000 рублей в месяц, без залога."
+          },
+          {
+            "source": "message",
+            "id": "m2",
+            "quote": "Согласен на 32 000 в месяц без залога."
+          }
+        ]
+      },
+      "monthly_amount_minor": {
+        "value": 3200000,
+        "status": "agreed",
+        "alternatives": [],
+        "evidence": [
+          {
+            "source": "message",
+            "id": "m1",
+            "quote": "Квартира за 32 000 рублей в месяц, без залога."
+          },
+          {
+            "source": "message",
+            "id": "m2",
+            "quote": "Согласен на 32 000 в месяц без залога."
+          }
+        ]
+      }
+    },
+    "unsupported_conditions": [],
+    "next_question": {
+      "field": "starts_at",
+      "text": "Когда начинается аренда?"
+    }
+  }
+}

@@ -57,7 +57,7 @@ export function Interview({aiLive=false,deal,onSend,onGenerate,onBack,busy,error
    </div>
    <form className="interview-composer" onSubmit={e=>{e.preventDefault();submit();}}>
     <label htmlFor="interview-answer">{state.ready?'Хотите что-то изменить?':'Ваш ответ'}</label>
-    <div className="interview-compose-box"><textarea id="interview-answer" ref={input} value={reply} onChange={e=>change(e.target.value)} maxLength={8000} rows={2} disabled={busy||!!pending} placeholder={state.ready?'Например: измени сумму на 30 000 рублей':'Напишите своими словами…'} onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();submit();}}}/><Button type="submit" busy={busy} disabled={!reply.trim()} aria-label="Отправить ответ"><Send size={18}/>Отправить</Button></div>
+    <div className="interview-compose-box"><textarea id="interview-answer" ref={input} value={reply} onChange={e=>change(e.target.value)} maxLength={8000} rows={2} disabled={busy||!!pending} placeholder={state.ready?'Например: измени сумму на 30 000 рублей':'Напишите своими словами…'} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();submit();}}}/><Button type="submit" busy={busy} disabled={!reply.trim()} aria-label="Отправить ответ"><Send size={18}/>Отправить</Button></div>
     
    </form>
    {state.ready&&<div className="interview-continue"><Button className="full-width" disabled={busy||!!reply.trim()} onClick={openReview}>Проверить условия<ChevronRight size={17}/></Button>{!!reply.trim()&&<p className="action-hint">Сначала отправьте или удалите набранный ответ.</p>}</div>}
