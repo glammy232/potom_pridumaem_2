@@ -1,3 +1,4 @@
+import {rentalEnd} from '../components/ui';
 import type { Template } from './types';
 export const fieldLabels: Record<string, string> = {
  property_address:'Адрес объекта', subject:'Предмет сделки', amount_minor:'Стоимость', monthly_amount_minor:'Платёж в месяц', deposit_minor:'Залог',
@@ -51,7 +52,8 @@ export function displayTerm(key:string,value:unknown,timeZone='UTC'):string {
  if(key.endsWith('_minor')) return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2}).format(Number(value)/100);
  if(key==='late_policy_preset')return value==='standard'?'Стандартные правила':'Без пени';
  if(key==='payment_day')return `${value}-го числа${Number(value)>28?' (в коротком месяце — в последний день)':''}`;
- if(key.endsWith('_at')||key==='ends_at_exclusive')return new Date(String(value)).toLocaleString('ru-RU',{timeZone,day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+` (${timeZone})`;
+ if(key==='ends_at_exclusive')return rentalEnd(String(value),timeZone);
+ if(key.endsWith('_at'))return new Date(String(value)).toLocaleString('ru-RU',{timeZone,day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+` (${timeZone})`;
  return Array.isArray(value)?value.join('; '):String(value);
 }
 
