@@ -7,6 +7,7 @@ import {
   Camera,
   Check,
   ChevronRight,
+  ChevronLeft,
   FileText,
   Globe,
   ImagePlus,
@@ -639,7 +640,6 @@ function ListingDetail({
   navigate: MarketplaceProps["navigate"];
   onContact: () => void;
 }) {
-  const [photo, setPhoto] = useState(0);
   const Icon = templateIcons[listing.template];
   return (
     <>
@@ -652,12 +652,11 @@ function ListingDetail({
       {listing.status !== "published" && (
         <Notice tone={listing.status === "draft" ? "green" : "danger"}>
           {listing.status === "draft"
-            ? "Это черновик. Его видите только вы. Для публикации нужны изображение и ФИО."
+            ? "Это черновик. Его видите только вы. Для публикации заполните ФИО в профиле."
             : "Объявление снято с публикации. Существующие чаты и договоры сохраняются."}
         </Notice>
       )}
       <div className="mp-detail-grid">
-        <div className="mp-detail-main">
           <div className="mp-detail-heading">
             <span>
               <Icon size={18} />
@@ -669,33 +668,8 @@ function ListingDetail({
               {locationLabel(listing) || "Местоположение не указано"}
             </p>
           </div>
-          <div className="mp-detail-image">
-            {listing.photos[photo] ? (
-              <img
-                src={listing.photos[photo].src}
-                alt={`${listing.title}, изображение ${photo + 1}`}
-              />
-            ) : (
-              <div className="mp-no-photo">
-                <Camera size={40} aria-label="Без фотографии" />
-              </div>
-            )}
-          </div>
-          {listing.photos.length > 1 && (
-            <div className="mp-thumbs">
-              {listing.photos.map((image, i) => (
-                <button
-                  key={image.id}
-                  className={photo === i ? "selected" : ""}
-                  onClick={() => setPhoto(i)}
-                  aria-label={`Изображение ${i + 1}`}
-                  aria-pressed={photo === i}
-                >
-                  <img src={image.src} alt="" />
-                </button>
-              ))}
-            </div>
-          )}
+        <div className="mp-detail-main">
+          <ListingGallery key={listing.id} listing={listing} />
           <section className="panel mp-description">
             <h2>Описание</h2>
             <p>{listing.description || "Описание ещё не добавлено."}</p>
@@ -762,6 +736,63 @@ function ListingDetail({
       </div>
     </>
   );
+}
+
+function ListingGallery({listing}: {listing: Listing}) {
+  const [photo, setPhoto] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const gallery = useRef<HTMLDivElement>(null);
+  const count = listing.photos.length;
+  const current = Math.min(photo, Math.max(0, count - 1));
+  const step = (direction: number) => setPhoto(index => (Math.min(index, count - 1) + direction + count) % count);
+  useEffect(() => {
+    if (!expanded || !dialog.current) return;
+    const modal = dialog.current;
+    const overflow = document.body.style.overflow;
+    modal.showModal();
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => {
+      if (count < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      setPhoto(index => (Math.min(index, count - 1) + (event.key === 'ArrowLeft' ? -1 : 1) + count) % count);
+    };
+    modal.addEventListener('keydown', onKey);
+    return () => { modal.removeEventListener('keydown', onKey); modal.close(); document.body.style.overflow = overflow; trigger.current?.focus(); };
+  }, [expanded, count]);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (!gallery.current) return;
+      const rect = gallery.current.getBoundingClientRect();
+      const header = document.querySelector('.app-header')?.getBoundingClientRect();
+      const cut = Math.min(rect.height, Math.max(0, (header?.bottom || 0) - rect.top));
+      gallery.current.style.setProperty('--gallery-cut', `${cut}px`);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update(); window.addEventListener('scroll', schedule, {passive:true}); window.addEventListener('resize', schedule);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); };
+  }, []);
+  const arrows = (fullscreen = false) => count > 1 && <>
+    <button type="button" className="mp-gallery-arrow mp-gallery-prev" aria-label="Предыдущее фото" onClick={() => step(-1)}><ChevronLeft size={24}/></button>
+    <button type="button" className="mp-gallery-arrow mp-gallery-next" aria-label="Следующее фото" onClick={() => step(1)}><ChevronRight size={24}/></button>
+    {fullscreen && <span className="mp-gallery-counter" aria-live="polite">{current + 1} / {count}</span>}
+  </>;
+  return <>
+    <div ref={gallery} className="mp-detail-image mp-gallery">
+      {listing.photos[current] ? <button ref={trigger} type="button" className="mp-gallery-open" aria-label="Открыть фото на весь экран" onClick={() => setExpanded(true)}><img src={listing.photos[current].src} alt={`${listing.title}, изображение ${current + 1}`}/></button> : <div className="mp-no-photo"><Camera size={40} aria-label="Без фотографии"/></div>}
+      {arrows()}
+    </div>
+    {count > 1 && <div className="mp-thumbs">{listing.photos.map((image, index) => <button type="button" key={image.id} className={current === index ? 'selected' : ''} onClick={() => setPhoto(index)} aria-label={`Изображение ${index + 1}`} aria-pressed={current === index}><img src={image.src} alt=""/></button>)}</div>}
+    {expanded && <dialog ref={dialog} className="mp-photo-viewer" aria-label={`Фотографии: ${listing.title}`} onCancel={() => setExpanded(false)} onClose={() => setExpanded(false)} onClick={event => { if (event.target === event.currentTarget) setExpanded(false); }}>
+      <button type="button" className="mp-photo-close" aria-label="Закрыть фото" onClick={() => setExpanded(false)} autoFocus><X size={26}/></button>
+      <img className="mp-photo-expanded" src={listing.photos[current]?.src} alt={`${listing.title}, изображение ${current + 1}`}/>
+      {arrows(true)}
+      {count > 1 && <div className="mp-thumbs mp-viewer-thumbs">{listing.photos.map((image, index) => <button type="button" key={image.id} className={current === index ? 'selected' : ''} onClick={() => setPhoto(index)} aria-label={`Изображение ${index + 1}`} aria-pressed={current === index}><img src={image.src} alt=""/></button>)}</div>}
+    </dialog>}
+  </>;
 }
 
 function ListingEditor({
@@ -1107,7 +1138,7 @@ function ListingEditor({
           <section className="mp-publish-panel">
             <Button className="mp-full" type="submit" disabled={loading}>
               {initial.status === "published"
-                ? "Сохранить публикацию"
+                ? "Сохранить изменения"
                 : "Опубликовать"}
             </Button>
             <Button

@@ -82,3 +82,31 @@
   .mp-alternative .mp-editor-wide .mp-upload,
   .mp-alternative .mp-editor-wide .mp-uploaded { min-height:140px; }
 }
+
+/* The seller card begins at the photo edge, independently of heading height. */
+.mp-detail-grid > .mp-detail-heading { grid-column:1; grid-row:1; margin:0; }
+.mp-detail-grid > .mp-detail-main { grid-column:1; grid-row:2; min-width:0; }
+.mp-detail-grid > .mp-seller-panel { grid-column:2; grid-row:2; padding-top:0; top:100px; }
+.marketplace .mp-gallery { position:relative; background:color-mix(in srgb,var(--theme-page) 92%,var(--mp-soft)); }
+.marketplace .mp-gallery-open { display:block; width:100%; height:100%; padding:0; border:0; background:transparent; cursor:zoom-in; }
+.mp-gallery-arrow,.mp-photo-close { display:flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border:1px solid #ffffff35; border-radius:50%; background:#17191cda; color:#fff; cursor:pointer; }
+.mp-gallery-arrow { position:absolute; top:50%; transform:translateY(-50%); z-index:1; }
+.mp-gallery-prev { left:12px; }.mp-gallery-next { right:12px; }
+.mp-gallery-arrow:hover,.mp-photo-close:hover { background:#34373b; }
+.mp-photo-viewer { position:fixed; inset:0; width:100vw; max-width:none; height:100dvh; max-height:none; margin:0; padding:64px 72px 112px; border:0; background:#101112f5; color:#fff; overflow:hidden; }
+.mp-photo-viewer::backdrop { background:#101112; }
+.mp-photo-expanded { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+.mp-photo-close { position:absolute; top:16px; right:20px; z-index:2; }
+.mp-gallery-counter { position:absolute; top:24px; left:24px; font-size:16px; }
+.mp-viewer-thumbs { position:absolute; bottom:16px; left:50%; transform:translateX(-50%); max-width:calc(100% - 32px); overflow-x:auto; margin:0; }
+.mp-viewer-thumbs button { flex-shrink:0; width:64px; height:64px; border-radius:10px; background:#282a2d; }
+.mp-viewer-thumbs button.selected { border-color:var(--theme-accent,#64d982); }
+.mp-viewer-thumbs img { width:100%; height:100%; object-fit:cover; }
+@media(max-width:850px) {
+ .mp-detail-grid > .mp-seller-panel { grid-column:1; grid-row:3; position:static; }
+ .mp-photo-viewer { padding:64px 12px 100px; }
+ .mp-photo-viewer .mp-gallery-arrow { background:#17191ce8; }
+}
+/* Keep the visible top corners rounded while the sticky header covers the image. */
+.marketplace .mp-gallery { border-radius:22px; overflow:hidden; clip-path:inset(var(--gallery-cut,0px) 0 0 round 22px); isolation:isolate; }
+.marketplace .mp-gallery-open { border-radius:inherit; }

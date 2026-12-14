@@ -1,3 +1,4 @@
+import {readReducedMotion,saveReducedMotion} from '../motion';
 import { useState, useEffect } from 'react';
 import type { Deal, Template, Scenario, Snapshot } from '../api/types';
 import { auth, request } from '../api/http';
@@ -21,6 +22,7 @@ export function Profile({initialTab='account',login,onLogin,onLogout,theme,onThe
  const [fullName,setFullName]=useState(''),[nameDraft,setNameDraft]=useState('');
  useEffect(()=>{auth.me().then(user=>setFullName(user?.full_name||'')).catch(()=>{});},[]);
  const [tab,setTab]=useState(initialTab);
+ const [reducedMotion,setReducedMotion]=useState(readReducedMotion);
  useEffect(()=>setTab(initialTab),[initialTab]);
  const [dialog,setDialog]=useState<'password'|'login'|'topup'|'name'|null>(()=>window.location.hash.includes('/topup')||sessionStorage.getItem('profile-action')==='topup'?'topup':null);
  const [password,setPassword]=useState(''),[newPassword,setNewPassword]=useState(''),[username,setUsername]=useState(login),[amount,setAmount]=useState('100000');
@@ -46,7 +48,7 @@ export function Profile({initialTab='account',login,onLogin,onLogout,theme,onThe
  <button className="account-setting" onClick={()=>open('password')}><KeyRound size={24}/><span><strong>Пароль</strong><small>Изменить пароль</small></span></button>
  <button className="account-setting" onClick={()=>open('topup')}><Wallet size={24}/><span><strong>Учебный счёт</strong><small>Пополнить кошелёк</small></span></button></div>
  <div className="account-footer-actions"><Button variant="ghost" disabled={busy} onClick={async()=>{setBusy(true);try{await auth.logout();onLogout();}catch(e){setMessage((e as Error).message);}finally{setBusy(false);}}}><LogOut size={17}/>Выйти из аккаунта</Button></div>
- </>:<><h2>Оформление</h2><div className="theme-options" role="group" aria-label="Тема оформления">{([{value:'light',label:'Светлая',Icon:Sun},{value:'dark',label:'Тёмная',Icon:Moon},{value:'system',label:'Как в системе',Icon:Monitor}] as const).map(({value,label,Icon})=><button key={value} className={theme===value?'selected':''} aria-pressed={theme===value} onClick={()=>onTheme(value)}><Icon size={22}/>{label}</button>)}</div></>}</section></div>
+ </>:<><h2>Оформление</h2><div className="theme-options" role="group" aria-label="Тема оформления">{([{value:'light',label:'Светлая',Icon:Sun},{value:'dark',label:'Тёмная',Icon:Moon},{value:'system',label:'Как в системе',Icon:Monitor}] as const).map(({value,label,Icon})=><button key={value} className={theme===value?'selected':''} aria-pressed={theme===value} onClick={()=>onTheme(value)}><Icon size={22}/>{label}</button>)}</div><label className="motion-setting"><span><strong>Уменьшить анимацию</strong><small>Без эффекта сворачивания окон</small></span><input type="checkbox" role="switch" checked={reducedMotion} onChange={event=>{setReducedMotion(event.target.checked);saveReducedMotion(event.target.checked);}}/></label></>}</section></div>
  <Dialog open={dialog!==null} onClose={close} title={dialog==='name'?'Фамилия и имя':dialog==='password'?'Сменить пароль':dialog==='login'?'Изменить логин':'Пополнить учебный счёт'}>{error&&<Notice tone="danger">{error}</Notice>}<form className="account-form" onSubmit={e=>{e.preventDefault();submit();}}>
  {dialog==='name'&&<label className="answer-field"><span>Фамилия и имя</span><input autoFocus required autoComplete="name" maxLength={160} value={nameDraft} onChange={e=>setNameDraft(e.target.value)} placeholder="Иванов Иван"/></label>}
  {dialog==='login'&&<label className="answer-field"><span>Новый логин</span><input autoFocus required minLength={3} maxLength={32} pattern="[A-Za-z][A-Za-z0-9_]{2,31}" value={username} onChange={e=>setUsername(e.target.value)}/></label>}
