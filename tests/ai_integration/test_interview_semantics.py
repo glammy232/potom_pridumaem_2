@@ -277,3 +277,47 @@ def test_structured_date_edit_preserves_finances_and_recalculates_dependent_date
     assert 'handover_deadline_at' not in result.terms
     assert transport.call['schema']['properties']['template']['const']=='rental'
     assert json.loads(transport.call['user'])['history'][-1]['content']==text
+
+
+def test_pickup_is_not_confirmation_deadline_even_if_agent_mislabels_it():
+    p=payload(template='sale');p['user_message']='Самовывоз 15 февраля 2028. Это не срок подтверждения получения. Срок для подтверждения ещё не согласован'
+    raw=dict(template='sale',terms={'subject':'Телефон'},money_rubles={'amount_minor':'7000'},amount_kind='total',local_dates={'confirmation_deadline_at':{'value':'2028-02-15T00:00:00'}},assistant_message='Условия собраны')
+    result=apply_turn(raw,p)
+    assert result['terms']=={'subject':'Телефон','amount_minor':700000}
+    assert not result['ready_for_generation']
+    assert 'самовывоза' in result['assistant_message']
+
+
+def test_invalid_source_date_cannot_be_silently_normalized_by_agent():
+    p=payload({'subject':'Телефон','amount_minor':700000},template='sale');p['user_message']='30 февраля 2028, 20:00 по Екатеринбургу'
+    raw=dict(template='sale',terms={},local_dates={'confirmation_deadline_at':{'value':'2028-03-01T20:00:00','timezone':'Asia/Yekaterinburg'}},assistant_message='Условия собраны')
+    result=apply_turn(raw,p)
+    assert 'confirmation_deadline_at' not in result['terms']
+    assert result['terms']['amount_minor']==700000
+    assert 'не существует' in result['assistant_message']
+
+
+def test_conflicting_deadline_preserves_clear_service_terms():
+    p=payload(template='service');p['user_message']='Цена 7000 руб, критерии: рабочий сайт. Срок 15 или 20 февраля, пока не договорились'
+    raw=dict(template='service',terms={'subject':'Сайт','acceptance_criteria':['Рабочий сайт']},money_rubles={'amount_minor':'7000'},amount_kind='total',local_dates={'acceptance_deadline_at':{'value':'не согласовано'}},conflicting_fields=[{'path':'/terms/acceptance_deadline_at','message':'Два срока'}],assistant_message='Какой срок согласован?')
+    result=apply_turn(raw,p)
+    assert result['terms']['amount_minor']==700000
+    assert result['terms']['acceptance_criteria']==['Рабочий сайт']
+    assert not result['ready_for_generation']
+
+@pytest.mark.parametrize('text,expected', [('30 февраля 2028',True),('29 февраля 2028',False),('29 февраля 2027',True),('2028-02-30',True),('31.04.2028',True),('31 июля 2028',False)])
+def test_calendar_source_validation(text,expected):
+    from shared.source_date_guards import invalid_calendar_date
+    assert invalid_calendar_date(text)==expected
+
+
+def test_cancelled_old_deadline_never_erases_other_conditions_or_calls_model():
+    from shared.models.ai import DraftState,ChatMessage
+    class ForbiddenTransport:
+        async def complete(self,**kwargs):raise AssertionError('No interpretation needed for standalone cancellation')
+    draft=DraftState(session_id='cancel',contract_id='cancel',template='sale',terms={'subject':'Телефон','amount_minor':700000,'confirmation_deadline_at':'2028-02-15T00:00:00Z'})
+    result=asyncio.run(GigaChatAi(ForbiddenTransport()).interview([ChatMessage(role='user',content='Старый дедлайн отменили')],draft))
+    assert result.terms=={'subject':'Телефон','amount_minor':700000}
+    assert not result.ready_for_generation
+    assert result.assistant_message.count('?')==1
+    assert result._active_question['field']=='confirmation_deadline_at'

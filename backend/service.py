@@ -39,15 +39,50 @@ class Service:
             return False
         return not any(old.get('deal_id') == d['deal_id'] and len({a['party_id'] for a in old.get('approvals', [])}) >= 2 for old in self.store.all(db, 'version'))
 
-    def save(self, db, d):
+    def save(self, db, d, *, terms_origin='manual'):
+        if d.get('deal_id'):
+            previous = self.store.get(db, 'deal:' + d['deal_id']) or {}
+            before, after = previous.get('terms', {}), d.get('terms', {})
+            changed = [key for key in set(before) | set(after) if (key in before) != (key in after) or before.get(key) != after.get(key)]
+            if terms_origin in ('chat_extraction','interview','listing'):
+                # Agreement can upgrade a listing-only value without changing its text.
+                supplied = d.get('field_provenance', {})
+                changed = list(set(changed) | {k for k in after if supplied.get(k, {}).get('origin') == 'chat_extraction'
+                    and supplied.get(k) != previous.get('field_provenance', {}).get(k)})
+            metadata_changed = any(previous.get(k) != d.get(k) for k in ('property_address', 'rental_duration_months', 'timezone', 'version'))
+            d['draft_revision'] = previous.get('draft_revision', 1) + (1 if previous and (changed or metadata_changed) else 0)
+            provenance = deepcopy(previous.get('field_provenance', {}))
+            for field in changed:
+                provenance[field] = dict(origin=terms_origin, revision=d['draft_revision'])
+                if terms_origin in ('chat_extraction','interview','listing'):
+                    provenance[field].update(deepcopy(d.get('field_provenance', {}).get(field, {})))
+                    provenance[field]['revision'] = d['draft_revision']
+            if previous.get('property_address')!=d.get('property_address'):
+                provenance['property_address']=dict(origin=terms_origin,revision=d['draft_revision'])
+            d['field_provenance'] = provenance
+            if not previous or changed or metadata_changed or 'draft_revision' not in previous:
+                self.store.put(db, f"draft-revision:{d['deal_id']}:{d['draft_revision']}", 'draft_revision', dict(
+                    deal_id=d['deal_id'], owner_id=d['creator_id'], draft_revision=d['draft_revision'],
+                    terms=deepcopy(after), field_provenance=deepcopy(provenance), timezone=d['timezone'],
+                    contract_version=d['version'], property_address=d.get('property_address'),
+                    rental_duration_months=d.get('rental_duration_months'), created_at=now()))
         d['updated_at'] = now()
         self.store.put(db, 'deal:' + d['deal_id'], 'deal', d)
+        if d.get('status') == 'completed' and d.get('template') == 'sale' and d.get('marketplace_conversation_id'):
+            from .marketplace_storage import MarketplaceStorage
+            import sqlalchemy as sa
+            t = MarketplaceStorage(self.store).t
+            listing_id = db.execute(sa.select(t['conversations'].c.listing_id).where(t['conversations'].c.id == d['marketplace_conversation_id'])).scalar_one_or_none()
+            if listing_id:
+                db.execute(sa.update(t['listings']).where(t['listings'].c.id == listing_id, t['listings'].c.status == 'published').values(status='archived', revision=t['listings'].c.revision+1))
+
 
     def version(self, d, version):
         if d['version'] != version:
             fail('VERSION_CONFLICT', 'Версия договора изменилась')
 
     def signature_gate(self, db, d, body: SignatureRequest):
+        if d.get('offer_closed'):fail('OFFER_CLOSED','Предложение отозвано или отклонено, подписать его нельзя')
         self.version(d, body.expected_version)
         report = d.get('verification')
         if not report or not report['valid'] or not d.get('contract'):

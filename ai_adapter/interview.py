@@ -47,14 +47,39 @@ def apply_turn(value,payload,*,require_money_evidence=False,include_question=Fal
             nested=value['terms'].pop(key)
             if key in value and value[key]!=nested:raise ValueError(f'Conflicting metadata locations for {key}')
             value[key]=nested
+    from shared.source_date_guards import invalid_calendar_date, denies_confirmation_deadline
+    source=payload.get('user_message','')
+    invalid_date=invalid_calendar_date(source)
+    denied_deadline=payload['draft']['template']=='sale' and denies_confirmation_deadline(source)
+    blocked=set()
+    if invalid_date:
+        blocked.update(k for k in value.get('local_dates',{}) if k.endswith('_at') or k=='ends_at_exclusive')
+        blocked.update(k for k in value['terms'] if k.endswith('_at') or k=='ends_at_exclusive')
+        question=value.get('question_field')
+        if question and (question.endswith('_at') or question=='ends_at_exclusive'):blocked.add(question)
+    if invalid_date and not blocked:
+        blocked.add({'sale':'confirmation_deadline_at','service':'acceptance_deadline_at','rental':'starts_at'}[payload['draft']['template']])
+    if denied_deadline:blocked.add('confirmation_deadline_at')
+    for key in blocked:
+        value['terms'].pop(key,None)
+        value.get('local_dates',{}).pop(key,None)
+    if blocked:
+        value['cleared_fields']=list(set(value.get('cleared_fields',[]))|blocked)
+        value['conflicting_fields']=[c for c in value.get('conflicting_fields',[]) if (c.get('path') if isinstance(c,dict) else c.path) not in {'/terms/'+k for k in blocked}]
+        key=sorted(blocked)[0]
+        value.update(question_field=key,response_kind='clarify',assistant_message=('Такой календарной даты не существует. Укажите правильную дату и время.' if invalid_date else 'Срок самовывоза не задаёт срок подтверждения получения. До какой даты и времени покупатель должен подтвердить получение?'))
     turn=InterviewTurn.model_validate(value)
     template=payload['draft']['template']
     speaker=(payload.get('interview_context') or {}).get('speaker_role') or payload.get('creator_role')
     from shared.interview_questions import question_for
     active_field=None
     active_choices=None
-    normalized=dict(turn.terms)
+    # A conflict in one condition must not invalidate unrelated clear fields.
+    conflict_keys={c.path.removeprefix('/terms/') for c in turn.conflicting_fields}
+    normalized={k:v for k,v in turn.terms.items() if k not in conflict_keys}
+
     for key,rubles in turn.money_rubles.items():
+        if key in conflict_keys:continue
         if key not in TERMS[template].model_fields or not key.endswith('_minor'):
             raise ValueError('money_rubles must use supported monetary field names')
         if key in normalized:raise ValueError('Use money_rubles or terms for a monetary field, not both')
@@ -69,6 +94,7 @@ def apply_turn(value,payload,*,require_money_evidence=False,include_question=Fal
         normalized[key]=int(rubles*100)
     date_fields={name for name in TERMS[template].model_fields if name.endswith('_at') or name=='ends_at_exclusive'}
     for key,local in turn.local_dates.items():
+        if key in conflict_keys:continue
         if key not in date_fields:raise ValueError('local_dates must use supported date field names')
         if key in normalized:raise ValueError('Use local_dates or terms for a date, not both')
         parsed=datetime.fromisoformat(local.value)
@@ -169,6 +195,9 @@ def apply_turn(value,payload,*,require_money_evidence=False,include_question=Fal
     absent=[p for p in missing(template,terms) if p not in paths]
     ready=not absent and not conflicts
     message=turn.assistant_message
+    if blocked:
+        forced=message
+        active_field=sorted(blocked)[0]
     if template=='rental' and not address and ready and turn.question_field!='property_address':
         message='Укажите полный адрес объекта: населённый пункт, улицу, дом и квартиру, если она есть.'
     if turn.explanation_topic=='handover':

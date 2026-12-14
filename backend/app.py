@@ -24,6 +24,7 @@ from sqlalchemy.exc import IntegrityError
 
 from shared.models import *
 from shared.models.api import ChangePasswordRequest, ProfileNameRequest, RegistrationCredentials
+from .contract_edits import EditTermsRequest,edited_values
 from .storage import Store, User, AuthSession, Wallet, Ledger
 from .service import Service, uid, now, fail
 from .domain import engine
@@ -55,6 +56,8 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
                         from ai_adapter import GigaChatAi, open_gigachat
                         transport = await stack.enter_async_context(open_gigachat())
                         adapter = GigaChatAi(transport, model_name=os.getenv('GIGACHAT_MODEL', 'GigaChat-2'))
+                        from .chat_extraction_adapter import BackendChatExtractor
+                        app.state.chat_extractor = BackendChatExtractor(transport)
                     elif provider != 'fixture':
                         raise RuntimeError('AI_PROVIDER must be fixture or gigachat')
                 app.state.ai = adapter
@@ -284,6 +287,11 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             service.save(db, d)
             return data(request, remember(db, key, fingerprint, d))
 
+    def visible_deal(deal,viewer):
+        if deal['creator_id']!=viewer:
+            return {**deal,'messages':[],'description':'','active_question':None,'field_provenance':{},'extraction_candidates':None}
+        return deal
+
     @app.get('/api/v1/deals')
     def list_deals(request: Request, direction: str = 'all', status: str | None = None, limit: int = 20, cursor: str | None = None):
         if direction not in ('all', 'incoming', 'outgoing') or not 1 <= limit <= 100:
@@ -297,7 +305,7 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             if status: items = [d for d in items if d['status'] == status]
             items.sort(key=lambda d: d['deal_id'])
             if cursor: items = [d for d in items if d['deal_id'] > cursor]
-            selected = [{**d, 'can_delete':d['creator_id'] == user.id and service.can_delete(db, d)} for d in items[:limit]]
+            selected = [{**visible_deal(d,user.id), 'can_delete':d['creator_id'] == user.id and service.can_delete(db, d)} for d in items[:limit]]
             return data(request, dict(items=selected, next_cursor=selected[-1]['deal_id'] if len(items) > limit else None, unread_count=unread))
 
     @app.get('/api/v1/deals/{deal_id}')
@@ -307,7 +315,7 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             if user.id == d.get('recipient_id') and not d.get('sent_at'):
                 fail('NOT_FOUND', 'Договор не найден')
             d={**d,'profile_names':{pid:(store.get(db,'profile:'+pid) or {}).get('full_name','') for pid in (d['creator_id'],d.get('recipient_id')) if pid}}
-            return data(request, {**d, 'execution_context':dict(virtual_time=service.clock(db)['virtual_time'], timezone=d['timezone']), 'can_delete':d['creator_id'] == user.id and service.can_delete(db, d)})
+            return data(request, {**visible_deal(d,user.id), 'execution_context':dict(virtual_time=service.clock(db)['virtual_time'], timezone=d['timezone']), 'can_delete':d['creator_id'] == user.id and service.can_delete(db, d)})
 
     @app.post('/api/v1/deals/{deal_id}/delete')
     def delete_draft(deal_id: str, body: DeleteDealRequest, request: Request):
@@ -321,6 +329,57 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             d['deleted_at'] = now()
             service.save(db, d)
             return data(request, remember(db, key, fingerprint, dict(deleted=True, deal_id=deal_id)))
+
+
+    @app.post('/api/v1/deals/{deal_id}/terms')
+    def edit_terms(deal_id:str,body:EditTermsRequest,request:Request):
+        with store.transaction() as db:
+            user=session_user(db,request);key,fingerprint,cached=idem(db,request,user,body)
+            if cached is not None:return data(request,cached)
+            d=service.deal(db,deal_id,user.id,owner=True);service.version(d,body.expected_version)
+            if d.get('simulation_id') or len(d.get('approvals',[]))>=2:fail('ALREADY_STARTED','Исполняемый или подписанный обеими сторонами договор изменить нельзя')
+            if d.get('offer_closed'):fail('OFFER_CLOSED','Предложение уже отозвано или отклонено')
+            if d['updated_at']!=body.expected_updated_at:fail('REVISION_CONFLICT','Условия изменились. Обновите сводку перед сохранением')
+            if d.get('busy_until',0)>time.time():fail('BUSY','Дождитесь завершения обработки')
+            try:terms,address=edited_values(d,body,service.clock(db)['virtual_time'])
+            except (ValueError,KeyError) as error:fail('INVALID_TERMS',str(error))
+            if terms==d['terms'] and address==d.get('property_address') and body.timezone==d['timezone'] and not d.get('conflicting_fields'):
+                return data(request,remember(db,key,fingerprint,d))
+            store.put(db,f'version:{deal_id}:{d["version"]}','version',d)
+            changed={k for k in set(d['terms'])|set(terms) if d['terms'].get(k)!=terms.get(k)}
+            resolved=set(body.terms)|set(body.local_dates)|({'ends_at_exclusive'} if body.rental_last_day is not None else set())
+            conflicts=[c for c in d.get('conflicting_fields',[]) if c['path'].removeprefix('/terms/') not in resolved]
+            d.update(terms=terms,timezone=body.timezone,property_address=address,version=d['version']+1,
+                status='interviewing',approvals=[],contract=None,verification=None,critique=None,sent_at=None,read_at=None,
+                conflicting_fields=conflicts,missing_fields=missing(d['template'],terms),ready_for_generation=not missing(d['template'],terms) and not conflicts,
+                active_question=None,rental_duration_months=None)
+            d.pop('active_question_version',None);d.pop('active_question_message_count',None);d.pop('interview_recovery',None)
+            next_field=conflicts[0]['path'].removeprefix('/terms/') if conflicts else d['missing_fields'][0].removeprefix('/terms/') if d['missing_fields'] else 'property_address' if d['template']=='rental' and not address else None
+            from shared.interview_questions import question_for
+            message=question_for(next_field,d['template'],d.get('creator_role','payee')) if next_field else 'Условия обновлены. Проверьте новую версию перед подписанием.'
+            d['messages'].append(dict(role='assistant',content=message))
+            d['active_question']=dict(field=next_field,choices=None,local_date=None) if next_field else None
+            d['active_question_version']=d['version'];d['active_question_message_count']=len(d['messages'])
+            service.save(db,d,terms_origin='manual')
+            return data(request,remember(db,key,fingerprint,d))
+
+    @app.post('/api/v1/deals/{deal_id}/withdraw')
+    @app.post('/api/v1/deals/{deal_id}/decline')
+    def close_offer(deal_id:str,body:DeleteDealRequest,request:Request):
+        with store.transaction() as db:
+            user=session_user(db,request);key,fingerprint,cached=idem(db,request,user,body)
+            if cached is not None:return data(request,visible_deal(cached,user.id))
+            d=service.deal(db,deal_id,user.id);service.version(d,body.expected_version)
+            withdrawing=request.url.path.endswith('/withdraw')
+            expected=d['creator_id'] if withdrawing else d.get('recipient_id')
+            if user.id!=expected:fail('FORBIDDEN','Это действие недоступно вашей стороне')
+            if not d.get('sent_at'):fail('NOT_SENT','Предложение ещё не отправлено')
+            if d.get('simulation_id') or len(d.get('approvals',[]))>=2:fail('ALREADY_STARTED','Договор уже запущен или подписан обеими сторонами')
+            if d.get('offer_closed'):fail('OFFER_CLOSED','Предложение уже закрыто')
+            if d.get('busy_until',0)>time.time():fail('BUSY','Дождитесь завершения обработки')
+            d.update(offer_closed='withdrawn' if withdrawing else 'declined',offer_closed_at=now(),offer_closed_by=user.id,status='rejected')
+            service.save(db,d)
+            return data(request,remember(db,key,fingerprint,visible_deal(d,user.id)))
 
     @app.post('/api/v1/deals/{deal_id}/read')
     def mark_read(deal_id: str, request: Request):
@@ -378,6 +437,7 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
                 next_question=dict(field=value['conflicting_fields'][0]['path'].removeprefix('/terms/'),choices=None,local_date=None)
             if value.get('interview_recovery'):value['ready_for_generation']=False
             d['interview_recovery']=value.get('interview_recovery')
+            previous_terms=dict(d['terms'])
             d.update(terms=value['terms'], missing_fields=value['missing_fields'], conflicting_fields=value['conflicting_fields'], ready_for_generation=value['ready_for_generation'])
             d['messages'].extend([dict(role='user', content=body.text), dict(role='assistant', content=value['assistant_message'])])
             d['active_question']=next_question
@@ -385,7 +445,12 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             d['active_question_message_count']=len(d['messages'])
             d['property_address'] = value.get('property_address')
             d['rental_duration_months'] = value.get('rental_duration_months')
-            service.save(db, d)
+            provenance=dict(d.get('field_provenance',{}))
+            for field in set(previous_terms)|set(d['terms']):
+                if previous_terms.get(field)!=d['terms'].get(field):
+                    provenance[field]=dict(origin='interview',evidence=[dict(source='interview',id=str(len(d['messages'])-2),quote=body.text)])
+            d['field_provenance']=provenance
+            service.save(db, d,terms_origin='interview')
             store.put(db, message_key, 'message', dict(text=body.text, response=value))
             return data(request, remember(db, key, fingerprint, value))
 
@@ -397,6 +462,9 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             user = session_user(db, request); key, fingerprint, cached = idem(db, request, user, body)
             if cached is not None: return data(request, cached)
             d = service.deal(db, deal_id, user.id, owner=True); service.version(d, body.expected_version)
+            if d.get('marketplace_counterparty_id'):
+                bound = db.get(User,d['marketplace_counterparty_id'])
+                if not bound or recipient_login != bound.login: fail('FORBIDDEN','Получатель закреплён за исходной перепиской')
             if d.get('sent_at') or d.get('simulation_id'): fail('REVISE_REQUIRED', 'Для смены условий или участника нужна новая версия')
             issues = time_conflicts(d['template'], d['terms'], service.clock(db)['virtual_time'])
             if issues: fail('START_TIME_CONFLICT', issues[0]['message'])
@@ -475,7 +543,11 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             user = session_user(db, request); key, fingerprint, cached = idem(db, request, user, body)
             if cached is not None: return data(request, cached)
             d = service.deal(db, deal_id, user.id, owner=True)
-            return data(request, remember(db, key, fingerprint, service.sign(db, d, user.id, body)))
+            signed = service.sign(db, d, user.id, body)
+            if signed.get('marketplace_conversation_id'):
+                from .marketplace_api import record_contract_event
+                record_contract_event(db,store,signed)
+            return data(request, remember(db, key, fingerprint, signed))
 
     @app.post('/api/v1/deals/{deal_id}/accept')
     def accept_and_start(deal_id: str, body: SignatureRequest, request: Request):
@@ -483,18 +555,20 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
         # roll back the second signature as well as all financial operations.
         with store.transaction() as db:
             user = session_user(db, request); key, fingerprint, cached = idem(db, request, user, body)
-            if cached is not None: return data(request, cached)
+            if cached is not None: return data(request, visible_deal(cached,user.id))
             d = service.deal(db, deal_id, user.id)
-            return data(request, remember(db, key, fingerprint, service.accept_and_start(db, d, user.id, body)))
+            result=service.accept_and_start(db,d,user.id,body)
+            return data(request,remember(db,key,fingerprint,visible_deal(result,user.id)))
 
     @app.post('/api/v1/deals/{deal_id}/approvals', deprecated=True)
     def approve(deal_id: str, body: SignatureRequest, request: Request):
         with store.transaction() as db:
             user = session_user(db, request); key, fingerprint, cached = idem(db, request, user, body)
-            if cached is not None: return data(request, cached)
+            if cached is not None: return data(request, visible_deal(cached,user.id))
             d = service.deal(db, deal_id, user.id)
             if user.id != d.get('recipient_id'): fail('FORBIDDEN', 'Инициатор подписывает через отправку')
-            return data(request, remember(db, key, fingerprint, service.accept_and_start(db, d, user.id, body)))
+            result=service.accept_and_start(db,d,user.id,body)
+            return data(request,remember(db,key,fingerprint,visible_deal(result,user.id)))
 
     @app.post('/api/v1/deals/{deal_id}/revise')
     def revise(deal_id: str, body: ReviseRequest, request: Request):
@@ -504,6 +578,7 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             d = service.deal(db, deal_id, user.id, owner=True); service.version(d, body.expected_version)
             if d.get('simulation_id'): fail('ALREADY_STARTED', 'Исполняемую версию изменить нельзя')
             store.put(db, f'version:{deal_id}:{d["version"]}', 'version', d)
+            d.pop('offer_closed',None);d.pop('offer_closed_at',None);d.pop('offer_closed_by',None)
             d.update(version=d['version'] + 1, session_id=uid(), description=body.description, terms={}, messages=[], conflicting_fields=[], status='interviewing', approvals=[], contract=None, verification=None, critique=None,
                 recipient_id=None, recipient_login=None, property_address=None, ready_for_generation=False, missing_fields=missing(d['template'], {}), sent_at=None, read_at=None)
             d.pop('busy_token', None); d.pop('busy_until', None); service.save(db, d)
@@ -568,9 +643,13 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
                 if anchor is None or anchor.user_id!=user.id:fail('INVALID_CURSOR','Обновите историю операций')
                 query=query.where(or_(Ledger.virtual_time<anchor.virtual_time,and_(Ledger.virtual_time==anchor.virtual_time,Ledger.created_at<anchor.created_at),and_(Ledger.virtual_time==anchor.virtual_time,Ledger.created_at==anchor.created_at,Ledger.id<anchor.id)))
             rows = list(db.scalars(query.order_by(Ledger.virtual_time.desc(),Ledger.created_at.desc(),Ledger.id.desc()).limit(limit + 1)))
-            items = [dict(id=r.id, deal_id=r.deal_id, event_id=r.event_id, type=r.type, amount_minor=r.amount_minor, available_delta=r.available_delta, reserved_delta=r.reserved_delta, virtual_time=r.virtual_time, detail=r.detail) for r in rows[:limit]]
+            items = [dict(id=r.id, deal_id=r.deal_id, event_id=r.event_id, deal_title=(store.get(db, 'deal:'+r.deal_id) or {}).get('title') if r.deal_id else None, type=r.type, amount_minor=r.amount_minor, available_delta=r.available_delta, reserved_delta=r.reserved_delta, virtual_time=r.virtual_time, detail=r.detail) for r in rows[:limit]]
             return data(request, dict(items=items, next_cursor=rows[limit-1].id if len(rows) > limit else None))
 
+    from .marketplace_api import register_marketplace
+    register_marketplace(app, store, service, session_user, data)
+    from .notifications import register_notifications
+    register_notifications(app, store, service, session_user, data)
     return app
 
 app = create_app(initial_time=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))

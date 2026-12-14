@@ -957,3 +957,17 @@ def test_execution_operations_keep_event_revision_even_when_all_times_are_equal(
  assert reserved['virtual_time']==dispute['virtual_time']==refund['virtual_time']
  assert reserved['revision']<dispute['revision']<refund['revision']
  assert run['operations'][0]['type']=='refund'
+
+def test_notifications_follow_signed_contract_and_read_is_private(api):
+    deal,signature=prepared(api,'rental')
+    r=post(api,f'/deals/{deal}/send',signature);assert r.status_code==200,r.text
+    login(api,'buyer')
+    r=api.get('/api/v1/me/notifications');assert r.status_code==200,r.text
+    offer=next(i for i in r.json()['data']['items'] if i['id'].startswith('offer:'))
+    assert offer['read'] is False
+    assert post(api,'/me/notifications/read',{'ids':[offer['id']]}).status_code==200
+    assert next(i for i in api.get('/api/v1/me/notifications').json()['data']['items'] if i['id']==offer['id'])['read'] is True
+    assert legacy_second_signature(api,deal,signature)['status']=='ready'
+    r=api.get('/api/v1/me/notifications');assert r.status_code==200,r.text
+    login(api,'seller')
+    assert all(i['id']!=offer['id'] for i in api.get('/api/v1/me/notifications').json()['data']['items'])

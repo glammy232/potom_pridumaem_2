@@ -5,9 +5,9 @@ import { checklist, descriptions, questions, templateNames } from '../data/fixtu
 import { Button, Notice, PageHeading, templateIcons } from '../components/ui';
 
 export function Prompt({ aiLive = false, template, example, onTemplate, onBack, onSubmit, busy }: { aiLive?: boolean; template: Template; example: boolean; onTemplate: (t: Template) => void; onBack: () => void; onSubmit: (text: string, role:Role, title:string) => void; busy: boolean }) {
-  const savedText = (t: Template) => { try { return sessionStorage.getItem(`prompt-${t}-${role}`) || ''; } catch { return ''; } };
+  const savedText = (t: Template) => { try { return ''; } catch { return ''; } };
   const titleExamples={rental:'Аренда квартиры на Ленина',sale:'Продажа ноутбука',service:'Разработка сайта'};
-  const [title,setTitle]=useState(()=>sessionStorage.getItem('new-deal-title')||'');
+  const [title,setTitle]=useState('');
   const updateTitle=(value:string)=>{setTitle(value);sessionStorage.setItem('new-deal-title',value);};
   useEffect(()=>{if(Object.values(titleExamples).includes(title))updateTitle(titleExamples[template]);},[template]);
   const [role,setRole]=useState<Role>('payee');

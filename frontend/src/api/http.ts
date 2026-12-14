@@ -8,7 +8,7 @@ export async function request(path: string, body?: unknown): Promise<any> {
   if (!response.ok) throw new Error(value.error?.message || value.detail?.[0]?.msg || `Ошибка сервера ${response.status}`);
   return value.data;
 }
-export function mapFinanceEntry(e:Raw){return {id:e.id,deal_id:e.deal_id,title:({freeze:'Резервирование',release:'Выплата',refund:'Возврат',penalty:'Пеня',allocate:'Оплата из аванса',top_up:'Пополнение'} as Record<string,string>)[e.type]||e.type,date:e.virtual_time,available_delta:e.available_delta,reserved_delta:e.reserved_delta,detail:e.deal_id||'Пополнение'};}
+export function mapFinanceEntry(e:Raw){return {id:e.id,deal_id:e.deal_id,title:({freeze:'Резервирование',release:'Выплата',refund:'Возврат',penalty:'Пеня',allocate:'Оплата из аванса',top_up:'Пополнение'} as Record<string,string>)[e.type]||e.type,date:e.virtual_time,available_delta:e.available_delta,reserved_delta:e.reserved_delta,detail:e.deal_title||(e.deal_id?'Договор':'Пополнение')};}
 let currentUser: Raw | null = null;
 export const auth = { me: async () => { currentUser = await request('/me'); return currentUser; }, login: async (login: string, password: string, register: boolean, fullName?:string) => { const user: Raw = await request('/auth/' + (register ? 'register' : 'login'), { login, password, ...(register&&fullName?{full_name:fullName}:{}) }); currentUser = user; return user; }, logout: () => request('/auth/logout', {}), topup: (amount_minor: number) => request('/wallet/topups', { amount_minor }) };
 export function mapDeal(d: Raw): Deal {

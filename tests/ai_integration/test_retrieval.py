@@ -100,3 +100,52 @@ def test_repair_uses_pydantic_diagnostics_and_critic_gets_its_own_corpus():
     assert repair["repair"]["verification"] is repair["repair"]["critique"] is None
     assert critique["verification"]["valid"]
     assert ids(critique) == {"critique-evidence", "critique-sale"}
+
+
+def test_scenario_catalog_matches_role_and_type_and_keeps_runtime_budget():
+    from shared.models.ai import missing
+    from shared.models.contracts import TERMS
+
+    directory = Path(__file__).parents[2] / "ai_adapter" / "knowledge"
+    catalog = json.loads((directory / "scenario-catalog.json").read_text())
+    assert catalog["corpus_version"] == VERSION
+    bases = KnowledgeBase(review_drafts=True)
+    for entry in catalog["scenarios"]:
+        template = entry["base_template"]
+        assert set(entry["required_fields"]) == set(TERMS[template].model_fields)
+        assert entry["status"] == "draft"
+        examples = entry["retrieval_cases"]
+        query = examples["positive"]["query"]
+        for role, expected in entry["chunk_ids"].items():
+            signals = [*missing(template, {"subject": query}), "speaker_role"] if role == "interview" else []
+            result = bases.retrieve(role, template, signals=signals, query=query)
+            assert expected in {chunk["id"] for chunk in result}
+            assert len(result) <= MAX_CHUNKS
+            other = bases.retrieve(role, examples["negative"]["template"], query=query)
+            assert not set(examples["negative"]["excluded_chunk_ids"]) & {chunk["id"] for chunk in other}
+
+
+def test_missing_field_signals_keep_one_general_snippet_next_to_scenario():
+    result = KnowledgeBase(review_drafts=True).retrieve(
+        "interview", "sale",
+        signals=["/terms/confirmation_deadline_at", "/terms/amount_minor"],
+        query="Ноутбук с зарядкой",
+    )
+    assert [chunk["id"] for chunk in result[:2]] == ["interview-speaker", "interview-sale"]
+    assert len(result) == 4
+    assert result[-1]["id"] == "interview-sale-electronics"
+    assert result[2]["id"] != "interview-sale-electronics"
+
+
+def test_no_domain_match_keeps_generic_knowledge():
+    result = KnowledgeBase().retrieve("compose", "sale", query="предмет")
+    assert [chunk["id"] for chunk in result] == ["compose-roles", "compose-sale"]
+
+
+def test_unpublished_scenarios_are_excluded_from_all_runtime_roles():
+    runtime = KnowledgeBase()
+    review = KnowledgeBase(review_drafts=True)
+    for role in ('interview', 'compose', 'critique'):
+        result = runtime.retrieve(role, 'sale', query='ноутбук с зарядкой')
+        assert not any('electronics' in c['id'] for c in result)
+        assert any('electronics' in c['id'] for c in review.retrieve(role, 'sale', query='ноутбук с зарядкой'))

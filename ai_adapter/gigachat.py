@@ -7,7 +7,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
-from .adapter import Role
+from .adapter import TransportRole
 
 
 
@@ -16,19 +16,19 @@ class GigaChatTransport:
         self._client = client
         self._request_lock = asyncio.Lock()
 
-    async def complete(self, *, role: Role, system: str, user: str) -> str:
+    async def complete(self, *, role: TransportRole, system: str, user: str) -> str:
         return await self._complete(role=role, system=system, user=user)
 
-    async def complete_structured(self, *, role: Role, system: str, user: str, schema: dict) -> str:
+    async def complete_structured(self, *, role: TransportRole, system: str, user: str, schema: dict) -> str:
         return await self._complete(role=role, system=system, user=user, schema=schema)
 
-    async def _complete(self, *, role: Role, system: str, user: str, schema: dict | None = None) -> str:
+    async def _complete(self, *, role: TransportRole, system: str, user: str, schema: dict | None = None) -> str:
         from gigachat.models import Chat, Messages, MessagesRole
 
-        request = Chat(model=(os.environ.get('GIGACHAT_INTERVIEW_MODEL') or None) if role=='interview' else None, messages=[
+        request = Chat(model=(os.environ.get('GIGACHAT_INTERVIEW_MODEL') or None) if role in ('interview', 'extraction') else None, messages=[
             Messages(role=MessagesRole.SYSTEM, content=system),
             Messages(role=MessagesRole.USER, content=user),
-        ], temperature=0.1, max_tokens=2048 if role == 'interview' else None,
+        ], temperature=0.1, max_tokens={'interview': 2048, 'extraction': 8192}.get(role),
             response_format={'type':'json_schema','schema':schema,'strict':True} if schema is not None else None)
         # The primary .achat.create surface targets /v2. This deployment uses API v1.
         from gigachat.exceptions import RateLimitError

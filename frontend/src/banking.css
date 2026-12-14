@@ -395,3 +395,6 @@ input[aria-invalid="true"],textarea[aria-invalid="true"] { border-color:var(--th
 .brand-logo { display:block; width:40px; height:40px; flex:0 0 40px; object-fit:contain; }
 .auth-logo { display:block; width:64px; height:64px; margin:0 auto 24px; object-fit:contain; }
 @media(max-width:700px) { .brand-logo { width:36px; height:36px; flex-basis:36px; } }
+
+.review-editor{display:grid;gap:20px;min-width:0}.review-editor .answer-field{display:grid;gap:8px}.review-editor input,.review-editor select,.review-editor textarea{width:100%;min-width:0}.field-source{display:block;color:var(--text-muted,#7a7f87);font-size:13px;font-weight:400;line-height:1.5;margin-top:6px;overflow-wrap:anywhere}.field-source blockquote{margin:8px 0;padding:8px 12px;border-left:2px solid currentColor}.field-source p{margin:4px 0}.contract-stage-actions{display:flex;align-items:center;gap:12px;margin:12px 0}.deal-row-actions .contract-stage-actions{margin:0}.review-editor input[type=datetime-local]{min-height:44px}
+.contract-stage-actions{flex-wrap:wrap}

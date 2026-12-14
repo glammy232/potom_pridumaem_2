@@ -3,6 +3,12 @@ import { Check, CheckCheck, CircleCheck, Clock3, FileText, House, Laptop, Shield
 import type { Status, Template } from '../api/types';
 
 export const money = (minor: number) => new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 2 }).format(minor / 100);
+export const plural=(n:number,one:string,few:string,many:string)=>`${n} ${n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many}`;
+export const rentalEnd=(value:string,timeZone='UTC')=>{
+ const date=new Date(value),parts=new Intl.DateTimeFormat('en-GB',{timeZone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(date);
+ if(parts==='00:00:00')return `${fullDate(new Date(date.getTime()-1).toISOString(),timeZone)} включительно`;
+ return `${date.toLocaleString('ru-RU',{timeZone})} (не включая этот момент)`;
+};
 export const fullDate = (value: string, timeZone = 'UTC') => new Date(value).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone });
 export const templateIcons: Record<Template, LucideIcon> = { rental: House, sale: Laptop, service: Wrench };
 export function Button({ children, variant = 'primary', className = '', busy = false, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost'; busy?: boolean }) {
@@ -11,7 +17,7 @@ export function Button({ children, variant = 'primary', className = '', busy = f
 const statusLabels: Record<Status, [string, string]> = {
   draft: ['Черновик', 'neutral'], interviewing: ['Уточнение условий', 'neutral'], generating: ['Проверяем договор', 'blue'], rejected: ['Нужны исправления', 'danger'], verified: ['Договор готов', 'green'], awaiting_approval: ['Ожидает одобрения', 'amber'], ready: ['Обе стороны подтвердили', 'green'], active: ['Активна', 'green'], disputed: ['Спор', 'danger'], completed: ['Завершена', 'blue'], cancelled: ['Отменена', 'neutral'], defaulted: ['Прекращена', 'amber'],
 };
-export function Badge({ status }: { status: Status }) { const [label, tone] = statusLabels[status]; return <span className={`badge ${tone}`}>{status === 'active' && <span className="status-dot" />}{label}</span>; }
+export function Badge({ status, label:override }: { status: Status; label?:string }) { const [label, tone] = statusLabels[status]; return <span className={`badge ${tone}`}>{status === 'active' && <span className="status-dot" />}{override||label}</span>; }
 export function IconTile({ icon: Icon, tone = '' }: { icon: LucideIcon; tone?: string }) { return <span className={`icon-tile ${tone}`}><Icon size={24} strokeWidth={1.7} /></span>; }
 export function Notice({ children, tone = 'green', icon: Icon = ShieldCheck }: { children: ReactNode; tone?: string; icon?: LucideIcon }) { return <div className={`notice ${tone}`}><Icon size={21} strokeWidth={1.8} /><div>{children}</div></div>; }
 export function Stepper({ stage }: { stage: number }) {
