@@ -56,3 +56,14 @@ test('rental needs the address collected in chat before opening review',()=>{
  assert.equal(collected.ready,true); assert.equal(collected.complete,9);
  assert.equal(collected.terms.subject,'Квартира');
 });
+
+test('exclusive rental boundary is displayed as last included day',()=>{
+ assert.match(displayTerm('ends_at_exclusive','2028-07-31T19:00:00Z','Asia/Yekaterinburg'),/31 июля 2028.*включительно/);
+ assert.doesNotMatch(displayTerm('ends_at_exclusive','2028-07-31T19:00:00Z','Asia/Yekaterinburg'),/1 авг/);
+});
+
+test('review calendar inputs use deal zone instead of browser zone',async()=>{
+ const {calendarInput}=await import('../components/ReviewTermsEditor');
+ assert.equal(calendarInput('2028-01-31T19:00:00Z','Asia/Yekaterinburg'),'2028-02-01T00:00:00');
+ assert.equal(calendarInput('2028-07-31T18:59:59Z','Asia/Yekaterinburg',true),'2028-07-31');
+});
