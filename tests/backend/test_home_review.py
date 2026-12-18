@@ -317,3 +317,18 @@ def test_thirteen_months_is_formal_error_without_model(home):
  hr.apply(d,state)
  assert not d['ready_for_generation'] and 'interview_recovery' not in d
  assert d['active_question']['field']=='ends_at_exclusive'
+
+
+def test_past_sale_date_keeps_draft_and_targets_date_without_model(home):
+ import asyncio
+ c,app=home
+ async def forbidden(*args):raise AssertionError('Do not bypass formal gate')
+ app.state.home_reviewer=forbidden
+ d=dict(home_review_required=True,template='sale',terms=dict(subject='Товар',amount_minor=100000,confirmation_deadline_at='2025-03-10T15:00:00Z'),deal_id='past-date',session_id='past-date',version=1,timezone='UTC',description='Дата требует уточнения',home_request_sources=[dict(id='source',author='initiator',content='Дата требует уточнения')],messages=[])
+ before=dict(d['terms'])
+ state=asyncio.run(hr.evaluate(d,'2027-01-01T00:00:00Z',app));hr.apply(d,state)
+ assert state['stage']=='formal' and state['field']=='confirmation_deadline_at'
+ assert d['terms']==before and not d['ready_for_generation']
+ assert d['active_question']['field']=='confirmation_deadline_at'
+ assert 'interview_recovery' not in d
+ assert 'Какой будущий срок' in state['message']

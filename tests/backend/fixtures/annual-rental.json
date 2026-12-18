@@ -1,0 +1,19 @@
+{
+  "id": "RENTAL-09",
+  "group": "valid",
+  "template": "rental",
+  "terms": {
+    "subject": "Тест rental №9: согласованный предмет",
+    "monthly_amount_minor": 6200000,
+    "deposit_minor": 6200000,
+    "starts_at": "2028-01-31T12:00:00Z",
+    "ends_at_exclusive": "2029-01-31T12:00:00Z",
+    "handover_deadline_at": "2028-01-31T13:00:00Z",
+    "payment_day": 28,
+    "late_policy_preset": "standard"
+  },
+  "timezone": "UTC",
+  "initial_time": "2028-01-31T12:00:00Z",
+  "expected": "accept",
+  "property_address": "Екатеринбург, ул. Учебная, д. 1"
+}

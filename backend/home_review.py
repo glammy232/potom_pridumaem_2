@@ -12,8 +12,9 @@ from shared.chat_money import NUMBER, number_value
 from ai_adapter.adapter import interview_json
 from .domain.verifier import verify_contract
 from .home_review_questions import render_question
+from shared.models.verification import AnalysisLimits
 
-VERSION='home-grounded-v5'
+VERSION='home-grounded-v6'
 ERROR='Не удалось проверить соответствие исходному запросу. Черновик сохранён. Повторите отправку, чтобы проверить условия ещё раз.'
 
 
@@ -70,7 +71,7 @@ def initialize(d,enabled):
 
 
 def binding(d,initial_time):
-    return canonical_hash(dict(reviewer=VERSION,version=d['version'],template=d['template'],terms=d['terms'],
+    return canonical_hash(dict(reviewer=VERSION,analysis_limits=AnalysisLimits().model_dump(),version=d['version'],template=d['template'],terms=d['terms'],
         address=d.get('property_address'),duration=d.get('rental_duration_months'),timezone=d['timezone'],
         sources=d.get('home_request_sources'),description=d['description'],
         initial_time=d['terms'].get('starts_at',initial_time)))
@@ -220,7 +221,11 @@ async def evaluate(d,initial_time,app):
                 context=ExecutionContext(initial_time=d['terms'].get('starts_at',initial_time),timezone=d['timezone']),property_address=d.get('property_address'))
         except ValueError as exc:
             from .contract_edits import edit_error_message
-            return dict(status='error',stage='formal',field='ends_at_exclusive' if d['template']=='rental' else None,message=edit_error_message(exc),binding=fingerprint)
+            field='ends_at_exclusive' if d['template']=='rental' else {'sale':'confirmation_deadline_at','service':'acceptance_deadline_at'}.get(d['template'])
+            message=edit_error_message(exc)
+            if 'initial time must precede' in str(exc):
+                message='Уточните дату, год и часовой пояс срока подтверждения: указанный срок уже наступил по времени эмулятора. Какой будущий срок нужно зафиксировать?'
+            return dict(status='error',stage='formal',field=field,message=message,binding=fingerprint)
         report=await asyncio.to_thread(verify_contract,contract)
         if not report.valid:
             return dict(status='error',message='Формальная проверка не пройдена. Уточните сроки и условия в интервью.',binding=fingerprint)
@@ -238,7 +243,7 @@ async def evaluate(d,initial_time,app):
             issue['question']=render_question(issue,fragments,contract.model_dump(mode='json'))
         return dict(status='question' if issue else 'passed',issue=issue,binding=fingerprint,reviewer=VERSION)
     try:
-        return await asyncio.wait_for(check(),25)
+        return await asyncio.wait_for(check(),35)
     except Exception as exc:
         logging.getLogger(__name__).warning('Home review failed type=%s',type(exc).__name__)
         return dict(status='error',message=ERROR,binding=fingerprint,reviewer=VERSION)

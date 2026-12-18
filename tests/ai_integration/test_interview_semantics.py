@@ -119,7 +119,7 @@ def test_date_patch_preserves_terms_and_flags_invalid_handover(start,end):
     result=apply_turn(turn(dict(starts_at=start)),payload(previous,duration=6))
     assert result['terms']['starts_at']==start and result['terms']['ends_at_exclusive']==end
     assert result['terms']['deposit_minor']==3000000 and result['terms']['monthly_amount_minor']==1234500
-    assert result['terms']['handover_deadline_at']==previous['handover_deadline_at']
+    assert 'handover_deadline_at' not in result['terms']
     assert not result['ready_for_generation']
     assert any(c['path']=='/terms/handover_deadline_at' for c in result['conflicting_fields'])
     assert 'ключ' in result['assistant_message'].lower()
@@ -277,7 +277,7 @@ def test_structured_date_edit_preserves_finances_and_recalculates_dependent_date
     assert result.terms['starts_at']=='2027-03-10T00:00:00Z'
     assert result.terms['ends_at_exclusive']=='2027-09-10T00:00:00Z'
     assert result.terms['monthly_amount_minor']==2500000 and result.terms['deposit_minor']==0
-    assert result.terms['handover_deadline_at']==previous['handover_deadline_at']
+    assert 'handover_deadline_at' not in result.terms
     assert not result.ready_for_generation
     assert any(c.path=='/terms/handover_deadline_at' for c in result.conflicting_fields)
     assert 'ключ' in result.assistant_message.lower()
