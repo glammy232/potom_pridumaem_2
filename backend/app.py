@@ -24,12 +24,13 @@ from sqlalchemy.exc import IntegrityError
 
 from shared.models import *
 from shared.models.api import ChangePasswordRequest, ProfileNameRequest, RegistrationCredentials
-from .contract_edits import EditTermsRequest,edited_values
+from .contract_edits import EditTermsRequest,edited_values,edit_error_message
 from .storage import Store, User, AuthSession, Wallet, Ledger
 from .service import Service, uid, now, fail
 from .domain import engine
 from .anchors import chat_step, generate_and_verify
 from .interview import apply_time_context, time_conflicts, recovery_reply, build_deal_interview_context
+from . import home_review
 from .ai_adapter import FixtureAi
 
 
@@ -55,11 +56,34 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
                     if provider == 'gigachat':
                         from ai_adapter import GigaChatAi, open_gigachat
                         transport = await stack.enter_async_context(open_gigachat())
-                        adapter = GigaChatAi(transport, model_name=os.getenv('GIGACHAT_MODEL', 'GigaChat-2'))
+                        app.state.home_review_transport = transport
+                        interview_provider = os.getenv("INTERVIEW_PROVIDER", "gigachat").strip().lower()
+                        extraction_provider=os.getenv('EXTRACTION_PROVIDER',interview_provider).strip().lower()
+                        if extraction_provider not in ('gigachat','deepseek'):
+                            raise RuntimeError('EXTRACTION_PROVIDER must be gigachat or deepseek')
+                        deepseek_transport=None
+                        interview_transport = None
+                        if 'deepseek' in (interview_provider,extraction_provider):
+                            from ai_adapter.deepseek import open_deepseek
+                            deepseek_transport = await stack.enter_async_context(open_deepseek())
+                        if interview_provider == "deepseek":
+                            interview_transport=deepseek_transport
+                        elif interview_provider != "gigachat":
+                            raise RuntimeError("INTERVIEW_PROVIDER must be gigachat or deepseek")
+                        adapter = GigaChatAi(transport, interview_transport=interview_transport, model_name=os.getenv('GIGACHAT_MODEL', 'GigaChat-2'))
                         from .chat_extraction_adapter import BackendChatExtractor
-                        app.state.chat_extractor = BackendChatExtractor(transport)
+                        app.state.chat_extractor = BackendChatExtractor(deepseek_transport if extraction_provider=='deepseek' else transport)
+                    elif provider == 'deepseek':
+                        from ai_adapter import GigaChatAi
+                        from ai_adapter.deepseek import open_deepseek
+                        transport=await stack.enter_async_context(open_deepseek())
+                        adapter=GigaChatAi(transport,interview_transport=transport,model_name=transport.model)
+                        adapter.runtime_provider='deepseek'
+                        app.state.home_review_transport=transport
+                        from .chat_extraction_adapter import BackendChatExtractor
+                        app.state.chat_extractor=BackendChatExtractor(transport)
                     elif provider != 'fixture':
-                        raise RuntimeError('AI_PROVIDER must be fixture or gigachat')
+                        raise RuntimeError('AI_PROVIDER must be fixture, gigachat or deepseek')
                 app.state.ai = adapter
                 yield
         finally:
@@ -67,6 +91,7 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
 
     app = FastAPI(title='Programmable Payments', version='0.2.0', lifespan=lifespan)
     app.state.store = store; app.state.service = service
+    app.state.home_review_enabled = os.getenv('HOME_PROPOSAL_REVIEW','0') == '1'
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=['GET', 'POST'], allow_headers=['Content-Type', 'Idempotency-Key'])
 
     @app.middleware('http')
@@ -146,9 +171,31 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
         d['busy_token'] = uid(); d['busy_until'] = time.time() + 70
         return d['busy_token']
 
+    async def finish_home_review(deal_id,owner,token,initial_time,expected_binding):
+        with store.transaction() as db:
+            candidate=service.deal(db,deal_id,owner,owner=True)
+            if candidate.get('busy_token')!=token:fail('VERSION_CONFLICT','Черновик изменился')
+        state=await home_review.evaluate(candidate,initial_time,app)
+        with store.transaction() as db:
+            current=service.deal(db,deal_id,owner,owner=True)
+            if current.get('busy_token')!=token:fail('VERSION_CONFLICT','Черновик изменился')
+            if home_review.binding(current,service.clock(db)['virtual_time'])!=expected_binding:
+                state=dict(status='stale',message='Во время проверки изменились условия. Черновик сохранён. Повторите отправку для новой проверки.')
+            home_review.apply(current,state)
+            current.pop('busy_token',None);current.pop('busy_until',None)
+            service.save(db,current,terms_origin='interview')
+            return current
+
     @app.get('/health')
     def health(request: Request):
-        return data(request, dict(status='ok', ai_model=getattr(adapter, 'model_name', 'external-adapter'), ai_interview_model=os.getenv('GIGACHAT_INTERVIEW_MODEL') or getattr(adapter, 'model_name', 'external-adapter'), ai_provider='fixture' if isinstance(adapter, FixtureAi) else 'gigachat', execution='virtual'))
+        actual_provider='fixture' if isinstance(adapter,FixtureAi) else getattr(adapter,'runtime_provider','gigachat')
+        model=getattr(adapter,'model_name','external-adapter')
+        # Existing v5 treats this legacy identifier as a live-AI capability flag.
+        # Preserve that wire contract; report the real provider/models explicitly.
+        return data(request, dict(status='ok', ai_model=model, ai_interview_model=getattr(adapter,'interview_model',None) or os.getenv('GIGACHAT_INTERVIEW_MODEL') or model,
+            ai_provider='fixture' if actual_provider=='fixture' else 'gigachat', ai_runtime_provider=actual_provider,
+            ai_provider_legacy_compat=actual_provider=='deepseek', ai_compose_model=model,ai_critic_model=model,
+            ai_extraction_model=getattr(getattr(app.state,'chat_extractor',None),'metadata',{}).get('model_version','fixture'),execution='virtual'))
 
     @app.post('/api/v1/auth/register', status_code=201)
     def register(body: RegistrationCredentials, request: Request, response: Response):
@@ -284,12 +331,13 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
                 template=body.template, title=body.title or {'sale':'Продажа', 'service':'Услуги', 'rental':'Аренда'}[body.template], description=body.description,
                 timezone=body.timezone, status='interviewing', version=1, terms={}, messages=[], conflicting_fields=[], missing_fields=missing(body.template, {}), ready_for_generation=False,
                 contract=None, verification=None, critique=None, approvals=[], sent_at=None, read_at=None, simulation_id=None, updated_at=now())
+            home_review.initialize(d,app.state.home_review_enabled)
             service.save(db, d)
             return data(request, remember(db, key, fingerprint, d))
 
     def visible_deal(deal,viewer):
         if deal['creator_id']!=viewer:
-            return {**deal,'messages':[],'description':'','active_question':None,'field_provenance':{},'extraction_candidates':None}
+            return {**deal,'messages':[],'description':'','active_question':None,'field_provenance':{},'extraction_candidates':None,'home_request_sources':[],'home_review':None}
         return deal
 
     @app.get('/api/v1/deals')
@@ -332,7 +380,7 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
 
 
     @app.post('/api/v1/deals/{deal_id}/terms')
-    def edit_terms(deal_id:str,body:EditTermsRequest,request:Request):
+    async def edit_terms(deal_id:str,body:EditTermsRequest,request:Request):
         with store.transaction() as db:
             user=session_user(db,request);key,fingerprint,cached=idem(db,request,user,body)
             if cached is not None:return data(request,cached)
@@ -342,7 +390,7 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             if d['updated_at']!=body.expected_updated_at:fail('REVISION_CONFLICT','Условия изменились. Обновите сводку перед сохранением')
             if d.get('busy_until',0)>time.time():fail('BUSY','Дождитесь завершения обработки')
             try:terms,address=edited_values(d,body,service.clock(db)['virtual_time'])
-            except (ValueError,KeyError) as error:fail('INVALID_TERMS',str(error))
+            except (ValueError,KeyError) as error:fail('INVALID_TERMS',edit_error_message(error))
             if terms==d['terms'] and address==d.get('property_address') and body.timezone==d['timezone'] and not d.get('conflicting_fields'):
                 return data(request,remember(db,key,fingerprint,d))
             store.put(db,f'version:{deal_id}:{d["version"]}','version',d)
@@ -360,8 +408,17 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             d['messages'].append(dict(role='assistant',content=message))
             d['active_question']=dict(field=next_field,choices=None,local_date=None) if next_field else None
             d['active_question_version']=d['version'];d['active_question_message_count']=len(d['messages'])
+            if home_review.required(d):
+                home_review.append_source(d,uid(),'Я изменяю условия своего предложения: '+json.dumps(body.model_dump(mode='json',exclude={'expected_version','expected_updated_at'}),ensure_ascii=False))
             service.save(db,d,terms_origin='manual')
-            return data(request,remember(db,key,fingerprint,d))
+            if not (home_review.required(d) and d['ready_for_generation']):
+                return data(request,remember(db,key,fingerprint,d))
+            token=lease(d);d['busy_until']=time.time()+40
+            initial=service.clock(db)['virtual_time'];bound=home_review.binding(d,initial)
+            service.save(db,d)
+        updated=await finish_home_review(deal_id,user.id,token,initial,bound)
+        with store.transaction() as db:
+            return data(request,remember(db,key,fingerprint,updated))
 
     @app.post('/api/v1/deals/{deal_id}/withdraw')
     @app.post('/api/v1/deals/{deal_id}/decline')
@@ -432,7 +489,12 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             if d.get('busy_token') != token or d['version'] != body.expected_version: fail('VERSION_CONFLICT', 'Условия изменились во время интервью')
             d.pop('busy_token', None); d.pop('busy_until', None)
             d['unit_price_pending'] = False
-            value = apply_time_context(value, service.clock(db)['virtual_time'])
+            if value['template']=='rental':
+                from shared.rental_rules import period_problem, PERIOD
+                selected=(next_question or {}).get('field')
+                if period_problem(value['terms']) and (selected not in ('starts_at','ends_at_exclusive') or value.get('interview_recovery')):
+                    next_question=dict(field=PERIOD,choices=None,local_date=None)
+            value = apply_time_context(value, service.clock(db)['virtual_time'], active_question=next_question)
             if value['conflicting_fields'] and value['conflicting_fields'][0]['message'].startswith('Время эмулятора:'):
                 next_question=dict(field=value['conflicting_fields'][0]['path'].removeprefix('/terms/'),choices=None,local_date=None)
             if value.get('interview_recovery'):value['ready_for_generation']=False
@@ -440,6 +502,9 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             previous_terms=dict(d['terms'])
             d.update(terms=value['terms'], missing_fields=value['missing_fields'], conflicting_fields=value['conflicting_fields'], ready_for_generation=value['ready_for_generation'])
             d['messages'].extend([dict(role='user', content=body.text), dict(role='assistant', content=value['assistant_message'])])
+            if home_review.required(d):
+                if body.text!=d['description'] or len(d['messages'])>2:
+                    home_review.append_source(d,body.message_id,body.text)
             d['active_question']=next_question
             d['active_question_version']=d['version']
             d['active_question_message_count']=len(d['messages'])
@@ -451,8 +516,17 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
                     provenance[field]=dict(origin='interview',evidence=[dict(source='interview',id=str(len(d['messages'])-2),quote=body.text)])
             d['field_provenance']=provenance
             service.save(db, d,terms_origin='interview')
-            store.put(db, message_key, 'message', dict(text=body.text, response=value))
-            return data(request, remember(db, key, fingerprint, value))
+            if not (home_review.required(d) and d['ready_for_generation']):
+                store.put(db, message_key, 'message', dict(text=body.text, response=value))
+                return data(request, remember(db, key, fingerprint, value))
+            token=lease(d);d['busy_until']=time.time()+40
+            initial=service.clock(db)['virtual_time'];bound=home_review.binding(d,initial)
+            service.save(db,d)
+        updated=await finish_home_review(deal_id,user.id,token,initial,bound)
+        value.update(ready_for_generation=updated['ready_for_generation'],assistant_message=updated['messages'][-1]['content'])
+        with store.transaction() as db:
+            store.put(db,message_key,'message',dict(text=body.text,response=value))
+            return data(request,remember(db,key,fingerprint,value))
 
     @app.post('/api/v1/deals/{deal_id}/prepare')
     async def prepare(deal_id: str, body: PrepareRequest, request: Request):
@@ -466,6 +540,8 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
                 bound = db.get(User,d['marketplace_counterparty_id'])
                 if not bound or recipient_login != bound.login: fail('FORBIDDEN','Получатель закреплён за исходной перепиской')
             if d.get('sent_at') or d.get('simulation_id'): fail('REVISE_REQUIRED', 'Для смены условий или участника нужна новая версия')
+            if not home_review.current(d,body.initial_time,body.confirmed_amounts):
+                fail('HOME_REVIEW_REQUIRED','Условия требуют сверки с исходным запросом. Вернитесь в интервью и отправьте ответ или просьбу проверить условия.')
             issues = time_conflicts(d['template'], d['terms'], service.clock(db)['virtual_time'])
             if issues: fail('START_TIME_CONFLICT', issues[0]['message'])
             if not d['ready_for_generation'] or d.get('conflicting_fields'): fail('INCOMPLETE', 'Нужно заполнить существенные условия')
@@ -502,6 +578,7 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             req = GenerationRequest(property_address=d.get('property_address') if d['template']=='rental' else None, session_id=d['session_id'], contract_id=deal_id, version=d['version'], deal_spec=DealSpec(template=d['template'], terms=d['terms']),
                 parties=[Party(party_id=user.id, wallet_id='wallet:' + user.id, login=user.login, role=d.get('creator_role','payee')), Party(party_id=recipient.id, wallet_id='wallet:' + recipient.id, login=recipient.login, role='payer' if d.get('creator_role','payee') == 'payee' else 'payee')],
                 execution_context=ExecutionContext(initial_time=initial_time, timezone=d['timezone']), mode=body.mode)
+            home_binding=home_review.binding(d,initial_time) if home_review.required(d) else None
             try:
                 build_snapshot(template=d['template'], terms=d['terms'], contract_id=deal_id, session_id=d['session_id'], version=d['version'], parties=req.parties, context=req.execution_context, property_address=req.property_address)
             except ValueError as error:
@@ -521,7 +598,9 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             if d.get('busy_token') != token or d['version'] != req.version: fail('VERSION_CONFLICT', 'Версия изменилась во время генерации')
             d.pop('busy_token', None); d.pop('busy_until', None)
             issues = time_conflicts(d['template'], d['terms'], service.clock(db)['virtual_time'])
-            if issues:
+            if home_binding is not None and home_review.binding(d,req.execution_context.initial_time)!=home_binding:
+                result=GenerationResult(status='failed',explanation='HOME_REVIEW_STALE')
+            elif issues:
                 result = GenerationResult(status='needs_clarification', explanation=issues[0]['message'], conflicting_fields=[ConflictingField(**item) for item in issues])
             elif d['template'] != 'rental' and service.clock(db)['virtual_time'] != req.execution_context.initial_time:
                 result = GenerationResult(status='failed', explanation='CLOCK_CHANGED')
@@ -581,6 +660,7 @@ def create_app(database_url: str | None = None, *, ai=None, initial_time='2026-1
             d.pop('offer_closed',None);d.pop('offer_closed_at',None);d.pop('offer_closed_by',None)
             d.update(version=d['version'] + 1, session_id=uid(), description=body.description, terms={}, messages=[], conflicting_fields=[], status='interviewing', approvals=[], contract=None, verification=None, critique=None,
                 recipient_id=None, recipient_login=None, property_address=None, ready_for_generation=False, missing_fields=missing(d['template'], {}), sent_at=None, read_at=None)
+            home_review.initialize(d,app.state.home_review_enabled)
             d.pop('busy_token', None); d.pop('busy_until', None); service.save(db, d)
             return data(request, remember(db, key, fingerprint, d))
 

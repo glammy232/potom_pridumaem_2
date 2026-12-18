@@ -4,6 +4,13 @@ from datetime import datetime
 from shared.interview_questions import QUESTIONS
 
 
+def unsupported_question(items):
+    """Present the model's unresolved condition; never reinterpret or waive it."""
+    item=items[0]
+    description=(item.get('description','') if isinstance(item,dict) else item.description).rstrip(' .?')
+    return f'Нужно уточнить условие: «{description}». Как изменить его для этого договора?'
+
+
 def build_deal_interview_context(deal: dict) -> dict:
     from ai_adapter.interview_context import build_interview_context,load_question
     from shared.models.contracts import TERMS
@@ -15,9 +22,16 @@ def build_deal_interview_context(deal: dict) -> dict:
             if candidate and candidate.field in fields and (not candidate.choices or set(candidate.choices.values())<={None,'none','standard'}):active=candidate
         except (KeyError,ValueError,TypeError):pass
     role=deal.get('creator_role','payee')
-    return build_interview_context(template=deal['template'],creator_role=role,speaker_role=role,
+    result=build_interview_context(template=deal['template'],creator_role=role,speaker_role=role,
         active_question=active,timezone_name=deal['timezone'],
         available_late_policies={'none':'без пени','standard':'3 дня без пени, затем 0,1% в день, максимум 10% платежа'})
+
+    raw=deal.get('active_question') or {}
+    if (deal['template']=='rental' and deal.get('active_question_version')==deal['version']
+            and deal.get('active_question_message_count')==len(deal.get('messages',[]))
+            and raw.get('field') in ('rental_period','monthly_quote','monthly_hours','rental_scope','hourly_rate')):
+        result['active_question']=raw
+    return result
 
 
 def present_interview(value: dict) -> dict:
@@ -25,6 +39,8 @@ def present_interview(value: dict) -> dict:
     conflicts = list(value['conflicting_fields'])
     if value.get('template') == 'rental' and terms.get('starts_at') and terms.get('ends_at_exclusive'):
         start, end = (datetime.fromisoformat(terms[key]) for key in ('starts_at', 'ends_at_exclusive'))
+        if end <= start:
+            return apply_time_context(value, terms['starts_at'])
         months = (end.year - start.year) * 12 + end.month - start.month
         if not 1 <= months <= 12 and not any(item['path'] == '/terms/starts_at' for item in conflicts):
             conflicts.append({'path':'/terms/starts_at', 'message':'В датах получился период вне допустимых 1–12 месяцев. Уточните год начала аренды'})
@@ -56,8 +72,20 @@ def time_conflicts(template: str, terms: dict, virtual_time: str) -> list[dict]:
     return []
 
 
-def apply_time_context(value: dict, virtual_time: str) -> dict:
+def apply_time_context(value: dict, virtual_time: str, *, active_question=None) -> dict:
     conflicts = [item for item in value['conflicting_fields'] if not item['message'].startswith(TIME_PREFIX)]
+    if value['template']=='rental':
+        from shared.rental_rules import period_state
+        selected=(active_question or value.get('_active_question') or {}).get('field')
+        if selected not in ('starts_at','ends_at_exclusive'):
+            selected=None
+        conflicts, field, prompt = period_state(value['terms'],conflicts,selected)
+        if field:
+            from shared.models.ai import missing
+            paths={c['path'] for c in conflicts}
+            return {**value,'conflicting_fields':conflicts,'ready_for_generation':False,
+                    'missing_fields':[k for k in missing('rental',value['terms']) if k not in paths],
+                    'assistant_message':prompt}
     for issue in time_conflicts(value['template'], value['terms'], virtual_time):
         conflicts = [item for item in conflicts if item['path'] != issue['path']]
         conflicts.insert(0, issue)

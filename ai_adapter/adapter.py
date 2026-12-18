@@ -83,6 +83,7 @@ class GigaChatAi(AiAdapter):
         self,
         transport: Transport,
         *,
+        interview_transport: Transport | None = None,
         model_name: str = "gigachat",
         prompts_dir: Path | None = None,
         use_rag: bool = True,
@@ -90,6 +91,8 @@ class GigaChatAi(AiAdapter):
     ) -> None:
         self.semantic_interview = semantic_interview
         self._transport = transport
+        self._interview_transport = interview_transport or transport
+        self.interview_model = getattr(interview_transport, "model", None)
         self.model_name = model_name
         self._knowledge = KnowledgeBase() if use_rag else None
         directory = prompts_dir or Path(__file__).with_name("prompts")
@@ -107,7 +110,7 @@ class GigaChatAi(AiAdapter):
                 "creator_role": draft.creator_role,
                 "execution_context": _dump(draft.execution_context) if draft.execution_context is not None else None,
                 "execution_constraints": "execution_context.initial_time — время эмулятора, НЕ согласованный старт аренды. Не используй его как дату начала без указания пользователя. Начало аренды не может быть раньше этого времени; будущая дата допустима: подписанный договор можно запустить заранее без перевода часов, первый платёж и залог резервируются при запуске, подтверждение передачи и первая выплата доступны не раньше начала аренды. Сроки подтверждения продажи и услуги должны быть позже него. При несовпадении задай один вопрос, не меняй даты без согласия пользователя и не объявляй готовность.",
-                "calendar_context": {"current_date_utc": datetime.now(timezone.utc).date().isoformat(), "unknown_date_parts": "Не придумывай неизвестные год, время или часовой пояс — уточни одним вопросом"},
+                "calendar_context": {"current_date_utc": (datetime.fromisoformat(draft.execution_context.initial_time) if draft.execution_context else datetime.now(timezone.utc)).date().isoformat(), "unknown_date_parts": "Не придумывай неизвестные год, время или часовой пояс — уточни одним вопросом"},
                 "draft": {
                     "template": draft.template,
                     "property_address": draft.property_address,
@@ -144,25 +147,53 @@ class GigaChatAi(AiAdapter):
                 active=ActiveQuestion(matches[0])
                 context={**context,'active_question':dump_question(active)}
         payload['interview_context']=context
+        if self.semantic_interview and draft.template=='rental':
+            from .rental_rates import rate_turn
+            from shared.rental_rules import period_problem, period_selection
+            from .interview import apply_turn
+            pending=context.get('active_question') or {}
+            broken=period_problem(draft.terms)
+            # A user may choose a boundary and supply the replacement in one turn.
+            edit=re.fullmatch(r'(?:(?:исправить|исправляем|меняем) )?(начало|конец|окончание)(?: аренды)?[ :—-]+(?:на )?(.+)',text)
+            if broken and edit:
+                active=ActiveQuestion(period_selection(edit[1]))
+                context={**context,'active_question':dump_question(active)}
+                payload['interview_context']=context
+            rate=rate_turn(text,pending)
+            if rate or (broken and (period_selection(text) or not active or active.field not in ('starts_at','ends_at_exclusive'))):
+                patch=dict(template='rental',terms={},assistant_message='Уточните условие.')
+                value=apply_turn(patch,payload,include_question=True)
+                q=value.pop('_active_question')
+                result=AiInterviewResult.model_validate(value)
+                result._active_question=q
+                return result
         if self.semantic_interview and active:
             from zoneinfo import ZoneInfo
             from shared.models.contracts import RentalTerms
             metadata=RentalTerms.model_fields['payment_day'].metadata
             low=next(item.ge for item in metadata if getattr(item,'ge',None) is not None)
             high=next(item.le for item in metadata if getattr(item,'le',None) is not None)
-            short=resolve_short_answer(payload['user_message'],template=draft.template,question=active,
+            answer=payload['user_message']
+            if draft.template=='rental' and broken and edit:
+                answer=edit[2]
+            short=resolve_short_answer(answer,template=draft.template,question=active,
                 speaker=context['speaker_role'],payment_day_range=(low,high),
                 starts_at=datetime.fromisoformat(draft.terms['starts_at']) if draft.terms.get('starts_at') else None,
-                local_zone=ZoneInfo(context.get('timezone') or 'UTC'))
+                virtual_now=datetime.fromisoformat(draft.execution_context.initial_time) if draft.execution_context else None,
+                local_zone=ZoneInfo(context.get('timezone') or (draft.execution_context.timezone if draft.execution_context else 'UTC')))
             if short.handled:
                 from .interview import apply_turn
                 patch=dict(template=draft.template,terms=short.terms or {},
                     question_field=short.next_question.field if short.next_question else None,
                     response_kind='clarify' if short.next_question else 'collect',
                     assistant_message=short.assistant_message or 'Условие сохранено.')
+                if short.terms and 'ends_at_exclusive' in short.terms:
+                    patch['clear_duration']=True
                 try:
                     value=apply_turn(patch,payload,include_question=True)
-                    q=dump_question(short.next_question) if short.next_question else value.pop('_active_question')
+                    q=value.get('_active_question')
+                    if short.next_question and (not q or q['field']==short.next_question.field):
+                        q=dump_question(short.next_question)
                     value.pop('_active_question',None)
                     result=AiInterviewResult.model_validate(value)
                 except ValueError:
@@ -273,7 +304,8 @@ class GigaChatAi(AiAdapter):
             "сохрани исходные условия и вопросы; не придумывай недостающие значения.\n"
             f"{response_schema}"
         )
-        structured = getattr(self._transport, 'complete_structured', None)
+        transport = self._interview_transport if role == 'interview' else self._transport
+        structured = getattr(transport, 'complete_structured', None)
         sent_payload=payload
         if role=='interview' and self.semantic_interview:
             draft=payload['draft']
@@ -286,7 +318,7 @@ class GigaChatAi(AiAdapter):
         if role == 'interview' and callable(structured):
             raw = await structured(role=role, system=system, user=json.dumps(sent_payload, ensure_ascii=False), schema=schema)
         else:
-            raw = await self._transport.complete(role=role, system=system, user=json.dumps(sent_payload, ensure_ascii=False))
+            raw = await transport.complete(role=role, system=system, user=json.dumps(sent_payload, ensure_ascii=False))
         original_raw = raw
         fenced = re.fullmatch(r'\s*```(?:json)?\s*(\{.*\})\s*```\s*', raw, flags=re.DOTALL | re.IGNORECASE)
         if fenced:

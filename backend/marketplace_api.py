@@ -1,6 +1,6 @@
 """Authenticated marketplace commands. Human history and private deal drafts stay separate."""
 from __future__ import annotations
-import asyncio, base64, io, json, os, secrets, warnings
+import asyncio, base64, hashlib, io, json, os, secrets, warnings
 from contextlib import contextmanager
 from pathlib import Path
 from decimal import Decimal, InvalidOperation
@@ -19,7 +19,7 @@ from .storage import User
 from .draft_refresh import DraftRefresh
 from .draft_refresh_models import PreviewRequest, ApplyRequest, DismissRequest
 from .anchors import chat_step
-from .interview import build_deal_interview_context
+from .interview import build_deal_interview_context,unsupported_question,apply_time_context
 
 class Body(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -44,7 +44,8 @@ class SaveListing(Body):
 
 class Message(Body):
     client_message_id: str = Field(min_length=1,max_length=128)
-    text: str = Field(min_length=1,max_length=8000)
+    text: str = Field(max_length=8000,default='')
+    photos: list[Photo] = Field(default_factory=list,max_length=4)
 
 class Read(Body):
     seq: int = Field(ge=0)
@@ -137,6 +138,8 @@ def register_marketplace(app, store, service, session_user, data):
                 hidden=store.get(db,'conversation-hidden:'+user_id+':'+c['id'])
                 if hidden and c['last_seq'] <= hidden['through_seq']:continue
                 peer_name=name(db,peer)
+                members=storage.t['conversation_members']
+                peer_read_seq=db.execute(sa.select(members.c.last_read_seq).where(members.c.conversation_id==c['id'],members.c.user_id==peer)).scalar_one_or_none() or 0
                 listing=db.execute(sa.select(storage.t['listings']).where(storage.t['listings'].c.id==c['listing_id'])).mappings().one_or_none() if c['listing_id'] else None
                 links=db.execute(sa.select(storage.t['conversation_deals'].c.deal_id).where(storage.t['conversation_deals'].c.conversation_id==c['id'])).scalars().all()
                 deals=[store.get(db,'deal:'+i) for i in links]
@@ -147,7 +150,7 @@ def register_marketplace(app, store, service, session_user, data):
             linked=max(visible,key=lambda d:d['updated_at']) if visible else None
             conversations.append(dict(id=c['id'],listingId=c['listing_id'],peerId=peer,peerName=peer_name,
                 title=(listing['title'] if listing else None) or (linked['title'] if linked else 'Переписка'),unread=c.get('unread_count',int(c['unread'])),lastSeq=c['last_seq'],
-                messages=[dict(id=m['id'],senderId=m['sender_id'],kind='contract' if m['kind']=='system' else 'text',text=m['text'] or (m['payload'] or {}).get('data',{}).get('text','Событие договора'),createdAt=m['created_at'].isoformat()) for m in messages],
+                messages=[dict(id=m['id'],senderId=m['sender_id'],kind='contract' if m['kind']=='system' else 'text',text=m['text'] or (m['payload'] or {}).get('data',{}).get('text','Событие договора'),createdAt=m['created_at'].isoformat(),attachments=[dict(id=a['id'],name=a['name'],src=f"/api/v1/conversations/{c['id']}/messages/{m['id']}/images/{a['id']}") for a in (m['payload'] or {}).get('attachments',[])],readByPeer=m['sender_id']==user_id and m['seq']<=peer_read_seq) for m in messages],
                 assistantMessages=[],contract=dict(id=linked['deal_id'],title=linked['title'],status=linked['status']) if linked else None))
         return data(request,dict(schemaVersion=2,user=user_view,listings=[listing_view(r,user_id) for r in rows.values()],conversations=conversations))
 
@@ -286,7 +289,47 @@ def register_marketplace(app, store, service, session_user, data):
 
     @app.post('/api/v1/conversations/{conversation_id}/messages')
     def send(conversation_id:str,body:Message,request:Request):
-        return data(request,storage.send_message(actor(request),conversation_id,body.client_message_id,body.text))
+        user_id=actor(request)
+        with Session(store.engine) as db:
+            if not storage._actor_is_member(db,storage.t['conversation_members'],conversation_id,user_id):
+                raise StorageError('CONVERSATION_NOT_FOUND')
+        if not body.text.strip() and not body.photos:
+            raise StorageError('INVALID_MESSAGE','Напишите сообщение или прикрепите фото.')
+        # Decode every file before writing; never accept retained listing URLs in a chat upload.
+        decoded=[decode_photo(photo) for photo in body.photos]
+        if any(value is None for value in decoded):raise StorageError('INVALID_IMAGE')
+        attachments=[]
+        for photo,value in zip(body.photos,decoded):
+            raw,width,height=value
+            image_id=hashlib.sha256(conversation_id.encode()+user_id.encode()+raw).hexdigest()
+            key='chat-'+image_id+'.jpg'
+            target=uploads/key
+            if not target.exists():
+                temporary=uploads/(key+'.'+uuid4().hex+'.tmp')
+                try:
+                    temporary.write_bytes(raw)
+                    temporary.replace(target)
+                finally:
+                    temporary.unlink(missing_ok=True)
+            attachments.append(dict(id=image_id,object_key=key,name=photo.name,width=width,height=height))
+        return data(request,storage.send_message(user_id,conversation_id,body.client_message_id,
+            body.text.strip() or 'Фотографии',{'attachments':attachments} if attachments else None))
+
+    @app.get('/api/v1/conversations/{conversation_id}/messages/{message_id}/images/{image_id}')
+    def chat_image(conversation_id:str,message_id:str,image_id:str,request:Request):
+        user_id=actor(request)
+        with Session(store.engine) as db:
+            if not storage._actor_is_member(db,storage.t['conversation_members'],conversation_id,user_id):
+                raise StorageError('IMAGE_NOT_FOUND')
+            table=storage.t['conversation_messages']
+            message=db.execute(sa.select(table).where(table.c.id==message_id,table.c.conversation_id==conversation_id)).mappings().one_or_none()
+            hidden=store.get(db,'conversation-hidden:'+user_id+':'+conversation_id) or {}
+            if message is None or message['seq']<=hidden.get('cleared_through_seq',0):raise StorageError('IMAGE_NOT_FOUND')
+            image=next((a for a in (message['payload'] or {}).get('attachments',[]) if a['id']==image_id),None)
+            if image is None:raise StorageError('IMAGE_NOT_FOUND')
+            key=image['object_key']
+        if Path(key).name!=key or not (uploads/key).is_file():raise StorageError('IMAGE_NOT_FOUND')
+        return FileResponse(uploads/key,media_type='image/jpeg',headers={'X-Content-Type-Options':'nosniff','Cache-Control':'private, no-store'})
 
     @app.post('/api/v1/conversations/{conversation_id}/read')
     def read(conversation_id:str,body:Read,request:Request):
@@ -366,6 +409,14 @@ def register_marketplace(app, store, service, session_user, data):
                 result=await asyncio.wait_for(chat_step(InterviewRequest(session_id=session['id'],contract_id=deal_id,message_id=str(uuid4()),template=d['template'],user_message=prompt,history=[],terms=d['terms'],execution_context=context,creator_role=creator_role),ai=app.state.ai,interview_context={'creator_role':creator_role,'speaker_role':creator_role,'counterparty_role':'payee' if creator_role=='payer' else 'payer'}),60)
                 value=result.model_dump(mode='json')
                 active_question = result._active_question
+            value=apply_time_context({**value,'template':d['template']},context.initial_time)
+            if structured is not None and structured.unsupported_conditions:
+                value['ready_for_generation']=False
+                value['assistant_message']=unsupported_question(structured.unsupported_conditions)
+            if d['template']=='rental' and not value.get('property_address') and value['ready_for_generation']:
+                from shared.interview_questions import question_for
+                value['ready_for_generation']=False
+                value['assistant_message']=question_for('property_address','rental',creator_role)
             labels={'subject':'Предмет','amount_minor':'Цена','monthly_amount_minor':'Плата за месяц','deposit_minor':'Залог','starts_at':'Начало','confirmation_deadline_at':'Подтверждение получения до','acceptance_deadline_at':'Приёмка до','acceptance_criteria':'Критерии приёмки'}
             summary='Из объявления и переписки перенесено:\n'+'\n'.join(f'• {labels.get(k,k)}: {Decimal(v)/100 if k.endswith("_minor") else v}{" ₽" if k.endswith("_minor") else ""}' for k,v in value['terms'].items())
             if structured is not None and structured.extraction_method=='explicit_facts':
