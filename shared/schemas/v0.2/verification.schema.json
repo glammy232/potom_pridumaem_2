@@ -16,7 +16,7 @@
           "type": "integer"
         },
         "elapsed_ms": {
-          "default": 10000,
+          "default": 25000,
           "minimum": 1,
           "title": "Elapsed Ms",
           "type": "integer"
@@ -424,7 +424,7 @@
       "$ref": "#/$defs/AnalysisLimits"
     },
     "verifier_version": {
-      "default": "0.2.2",
+      "default": "0.2.3",
       "title": "Verifier Version",
       "type": "string"
     },

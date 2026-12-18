@@ -151,11 +151,69 @@ def resolve_short_answer(
     payment_day_range: tuple[int, int] | None = None,
     starts_at: datetime | None = None,
     local_zone: tzinfo | None = None,
+    virtual_now: datetime | None = None,
 ) -> Resolution:
     """Handle unambiguous replies. An empty Resolution delegates the full text to the LLM."""
-    if template != "rental" or question is None:
+    if question is None:
         return Resolution()
-    text = " ".join(text.casefold().replace("ё", "е").split())
+    text = " ".join(text.casefold().replace("ё", "е").split()).rstrip(".!")
+    if template == "rental" and question.field == "starts_at" and virtual_now is not None:
+        delay = re.fullmatch(r"(?:сегодня )?через (?:(\d{1,3}|одну) )?минут(?:у|ы)?", text)
+        if delay and virtual_now.utcoffset() is not None:
+            minutes = 1 if delay[1] in (None, "одну") else int(delay[1])
+            target = virtual_now.astimezone(timezone.utc) + timedelta(minutes=minutes)
+            if text.startswith("сегодня") and local_zone and target.astimezone(local_zone).date() != virtual_now.astimezone(local_zone).date():
+                return Resolution(next_question=question, assistant_message="Это уже следующий день. Уточните дату и время начала аренды.")
+            return Resolution(terms={"starts_at":target.isoformat().replace("+00:00","Z")})
+    if template == "rental" and question.field in ("starts_at","ends_at_exclusive") and local_zone:
+        match = re.fullmatch(r"(?:до )?(\d{1,2})\.(\d{2})(\.?)(\d{4})[ ,]+(?:в )?(\d{1,2})[:.](\d{2})", text)
+        if match:
+            d,m,sep,y,h,minute = match.groups()
+            try:
+                local = datetime(int(y),int(m),int(d),int(h),int(minute),tzinfo=local_zone)
+            except ValueError:
+                return Resolution(next_question=question, assistant_message="Такой даты или времени нет. Уточните дату и время.")
+            if local.utcoffset() != local.replace(fold=1).utcoffset():
+                return Resolution(next_question=question, assistant_message="Уточните время с точным смещением UTC.")
+            instant = local.astimezone(timezone.utc)
+            if not sep and (question.field=="starts_at" or not starts_at or instant > starts_at):
+                return Resolution(next_question=question, assistant_message="В дате пропущена точка. Повторите дату в формате ДД.ММ.ГГГГ ЧЧ:ММ.")
+            return Resolution(terms={question.field:instant.isoformat().replace("+00:00","Z")})
+    if question.field == DEADLINES[template][0] and local_zone is not None:
+        relative = re.fullmatch(
+            r"(?:(?:до|к) )?(сегодня|завтра|послезавтра)(?:,? (.+))?", text
+        )
+        day = question.local_date
+        if relative:
+            if virtual_now is None or virtual_now.utcoffset() is None:
+                return Resolution()
+            offset = {"сегодня": 0, "завтра": 1, "послезавтра": 2}[relative[1]]
+            day = virtual_now.astimezone(local_zone).date() + timedelta(days=offset)
+            text = relative[2] or ""
+        if day is not None:
+            pending = ActiveQuestion(question.field, local_date=day)
+            if not text and relative:
+                label = "по Екатеринбургу" if str(local_zone) == "Asia/Yekaterinburg" else str(local_zone)
+                return Resolution(next_question=pending, assistant_message=(
+                    f"{day:%d.%m.%Y}, {label}. {deadline_question(template, speaker)}"))
+            hour = re.fullmatch(r"(?:(?:в|до|к) )?(\d{1,2})(?::(\d{2}))?(?: час(?:а|ов)?)?", text)
+            if hour:
+                h, m = int(hour[1]), int(hour[2] or 0)
+                if h > 23 or m > 59:
+                    return Resolution(next_question=pending, assistant_message=f"На {day:%d.%m.%Y} укажите время от 00:00 до 23:59.")
+                text = f"{h:02}:{m:02}"
+            if CLOCK.fullmatch(text) or text in {"до конца дня", "к концу дня"}:
+                result = _interpret_handover(text, pending, speaker, starts_at, local_zone)
+                if result.terms and virtual_now is not None:
+                    instant = datetime.fromisoformat(result.terms[question.field])
+                    if instant <= virtual_now:
+                        return Resolution(next_question=pending, assistant_message=(
+                            f"Это время уже прошло по часам сделки. Укажите более позднее время на {day:%d.%m.%Y} или другую дату."))
+                return result
+            if relative:
+                return Resolution()  # Let the model handle explicit zones and multi-field edits.
+    if template != "rental":
+        return Resolution()
     if question.field == "handover_deadline_at":
         return _interpret_handover(text, question, speaker, starts_at, local_zone)
     number = NUMBER.fullmatch(text)

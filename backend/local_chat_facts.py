@@ -61,7 +61,8 @@ def recover_facts(request, *, scenario_id=None, scenario_version=None):
                 pending=None;previous=message;continue
             suffix=text[match.end():].strip(' .,!')
             if request.trusted_context.template=='rental':suffix=re.sub(r'^(?:в|за)\s+месяц$|^ежемесячно$','',suffix)
-            if suffix:
+            # Conversational endings do not change a numeric offer: «за 8 к давай».
+            if suffix and not ACCEPT.fullmatch(suffix):
                 pending=None;previous=message;continue
             value=amount*scale*100
             if value!=value.to_integral_value() or not 1<=value<=1_000_000_000:
@@ -135,3 +136,22 @@ def reconcile_price(request,result):
         key=unresolved[0]
         question=NextQuestion(field=key,text=question_for(key,request.trusted_context.template,request.trusted_context.creator_role).split('?')[0]+'?')
     return result.model_copy(update={'fields':fields,'next_question':question}),True
+
+
+def guard_money_candidates(request,result):
+    """Keep other extracted conditions; ask about an unsupported monetary guess."""
+    from shared.money_evidence import unsupported_amount,ambiguous_addon,QUESTION
+    from shared.models.extraction import ExtractedField,NextQuestion
+    messages={message.id:message.text for message in request.sources.messages}
+    fields=dict(result.fields);blocked=[]
+    proven=recover_facts(request,scenario_id=result.scenario_id,scenario_version=result.scenario_version).fields
+    for key,field in fields.items():
+        if key not in ('amount_minor','monthly_amount_minor') or field.value is None:continue
+        quotes=[e for e in field.evidence if e.source=='message' and e.id in messages]
+        numeric=[e for e in quotes if any(char.isdigit() for char in e.quote)]
+        locally_proven=proven[key].status=='agreed' and proven[key].value==field.value
+        if any(ambiguous_addon(messages[e.id]) for e in quotes) or numeric and not locally_proven and all(unsupported_amount(field.value,e.quote) for e in numeric):
+            fields[key]=ExtractedField(value=None,status='missing',evidence=[],alternatives=[])
+            blocked.append(key)
+    if not blocked:return result,False
+    return result.model_copy(update={'fields':fields,'next_question':NextQuestion(field=blocked[0],text=QUESTION)}),True

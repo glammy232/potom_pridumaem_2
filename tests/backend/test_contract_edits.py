@@ -46,6 +46,48 @@ def test_clear_only_deadline_keeps_other_terms(api):
  assert not d['ready_for_generation']
 
 
+def test_end_after_start_reports_old_handover_not_pydantic(api):
+ id,_=prepared(api,'rental');before=current(api,id)
+ response=edit(api,id,local_dates={'ends_at_exclusive':'2026-12-02T00:00:00'})
+ assert response.status_code==409,response.text
+ message=response.json()['error']['message']
+ assert 'ключей' in message and 'раньше окончания' in message
+ assert '03.12.2026' in message and '02.12.2026' in message
+ assert not any(s in message for s in ('RentalTerms','input_value','validation error','pydantic.dev','INVALID_SCHEDULE'))
+ assert current(api,id)['terms']==before['terms']
+
+
+def test_new_period_reports_old_handover_before_start(api):
+ id,_=prepared(api,'rental')
+ response=edit(api,id,local_dates={'starts_at':'2028-02-01T00:00:00','ends_at_exclusive':'2028-08-01T00:00:00'})
+ assert response.status_code==409,response.text
+ assert 'ключей' in response.json()['error']['message'] and 'позже начала' in response.json()['error']['message']
+
+
+def test_reversed_period_has_specific_public_message(api):
+ id,_=prepared(api,'rental')
+ response=edit(api,id,local_dates={'ends_at_exclusive':'2026-11-30T00:00:00'})
+ assert response.status_code==409
+ assert 'Окончание аренды' in response.json()['error']['message'] and 'позже начала' in response.json()['error']['message']
+
+
+def test_rental_schema_dump_is_never_public(api):
+ id,_=prepared(api,'rental');before=current(api,id)
+ response=edit(api,id,terms={'monthly_amount_minor':-1})
+ assert response.status_code==409
+ message=response.json()['error']['message']
+ assert message=='Не удалось сохранить условия. Проверьте суммы, даты и обязательные поля.'
+ assert current(api,id)['terms']==before['terms']
+
+
+def test_non_monthly_end_has_public_schedule_message(api):
+ id,_=prepared(api,'rental')
+ response=edit(api,id,local_dates={'ends_at_exclusive':'2027-05-20T00:00:00'})
+ assert response.status_code==409
+ assert 'целое число месяцев' in response.json()['error']['message']
+ assert 'INVALID_SCHEDULE' not in response.text
+
+
 def test_withdraw_before_second_signature_prevents_reserve(api):
  id,sig=prepared(api);post(api,f'/deals/{id}/send',sig)
  r=post(api,f'/deals/{id}/withdraw',{'expected_version':1},key='withdraw')
@@ -113,3 +155,15 @@ def test_edited_rental_can_be_signed_and_executed_with_exact_timezone(api):
  assert stored['contract']['dsl']['terms']['starts_at']=='2028-01-31T19:00:00Z'
  assert stored['contract']['execution_context']['timezone']=='Asia/Yekaterinburg'
  assert post(api,f'/deals/{id}/decline',dict(expected_version=d['version'])).status_code==409
+
+
+def test_exact_nonmidnight_rental_end_roundtrips(api):
+ id,_=prepared(api,'rental')
+ dates={'starts_at':'2027-12-21T07:00:00','handover_deadline_at':'2027-12-21T08:00:00','ends_at_exclusive':'2028-01-21T07:00:00'}
+ response=edit(api,id,local_dates=dates)
+ assert response.status_code==200,response.text
+ assert current(api,id)['terms']['ends_at_exclusive']=='2028-01-21T07:00:00Z'
+ response=edit(api,id,local_dates={'ends_at_exclusive':'2028-01-20T07:00:00'})
+ assert response.status_code==409,response.text
+ assert '21.01.2028 07:00' in response.json()['error']['message']
+ assert current(api,id)['terms']['ends_at_exclusive']=='2028-01-21T07:00:00Z'

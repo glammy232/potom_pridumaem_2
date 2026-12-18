@@ -85,6 +85,15 @@ class ChatContractExtractor:
         scenario, reference = self._reference(request)
         payload = request.model_dump(mode='json')
         payload['rag_context'] = reference
+        # Keep the frozen DTO intact; this guide explains money units and ordering.
+        payload['source_guide'] = {
+            'amount_minor_unit':'integer kopecks, 100 kopecks = 1 RUB',
+            'listing_price':'asking price only, never a mutual agreement by itself',
+            'messages':'read in ascending seq; sender_id identifies each participant',
+            'final_price':'last unambiguous offer accepted by the other participant; cite both messages',
+            'short_offer_example':{'offer':'за 3 к давай','acceptance_by_other_sender':'давай','agreed_amount_minor':300000},
+            'unknowns':'leave missing and ask one question; do not copy amounts from examples or RAG',
+        }
         schema = ExtractionResult.model_json_schema()
         system = self._prompt + '\n\nJSON Schema:\n' + json.dumps(schema, ensure_ascii=False)
         feedback = ''

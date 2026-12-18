@@ -1,0 +1,22 @@
+{
+  "release": "/opt/payments/releases/annual-bfs-20261218-081418",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "health": {
+    "data": {
+      "status": "ok",
+      "ai_model": "deepseek-flash",
+      "ai_interview_model": "deepseek-flash",
+      "ai_provider": "gigachat",
+      "ai_runtime_provider": "deepseek",
+      "ai_provider_legacy_compat": true,
+      "ai_compose_model": "deepseek-flash",
+      "ai_critic_model": "deepseek-flash",
+      "ai_extraction_model": "deepseek-flash",
+      "execution": "virtual"
+    },
+    "request_id": "1ebe145d-ae14-4b02-8f07-a074794b4710"
+  },
+  "production_database": false,
+  "database": "isolated SQLite; excluded from evidence",
+  "initial_time": "2027-01-01T00:00:00Z"
+}

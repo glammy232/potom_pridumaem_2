@@ -114,12 +114,15 @@ def test_agent_supplies_relative_meaning_and_backend_multiplies(multiplier):
     assert result['terms']['deposit_minor']==int(Decimal(multiplier)*2500000)
 
 @pytest.mark.parametrize('start,end',[('2027-02-01T00:00:00Z','2027-08-01T00:00:00Z'),('2028-11-01T00:00:00Z','2029-05-01T00:00:00Z')])
-def test_date_patch_preserves_independent_terms_and_removes_invalid_dependency(start,end):
+def test_date_patch_preserves_terms_and_flags_invalid_handover(start,end):
     previous=dict(subject='Дом',monthly_amount_minor=1234500,deposit_minor=3000000,payment_day=15,late_policy_preset='none',starts_at='2027-01-01T00:00:00Z',ends_at_exclusive='2027-07-01T00:00:00Z',handover_deadline_at='2027-01-03T00:00:00Z')
     result=apply_turn(turn(dict(starts_at=start)),payload(previous,duration=6))
     assert result['terms']['starts_at']==start and result['terms']['ends_at_exclusive']==end
     assert result['terms']['deposit_minor']==3000000 and result['terms']['monthly_amount_minor']==1234500
-    assert 'handover_deadline_at' not in result['terms'] and not result['ready_for_generation']
+    assert 'handover_deadline_at' not in result['terms']
+    assert not result['ready_for_generation']
+    assert any(c['path']=='/terms/handover_deadline_at' for c in result['conflicting_fields'])
+    assert 'ключ' in result['assistant_message'].lower()
 
 def test_ambiguity_blocks_readiness_without_overwriting_known_amount():
     raw=turn(template='sale',amount_kind='unknown',conflicting_fields=[dict(path='/terms/amount_minor',message='Сумма пока не согласована')])
@@ -275,6 +278,9 @@ def test_structured_date_edit_preserves_finances_and_recalculates_dependent_date
     assert result.terms['ends_at_exclusive']=='2027-09-10T00:00:00Z'
     assert result.terms['monthly_amount_minor']==2500000 and result.terms['deposit_minor']==0
     assert 'handover_deadline_at' not in result.terms
+    assert not result.ready_for_generation
+    assert any(c.path=='/terms/handover_deadline_at' for c in result.conflicting_fields)
+    assert 'ключ' in result.assistant_message.lower()
     assert transport.call['schema']['properties']['template']['const']=='rental'
     assert json.loads(transport.call['user'])['history'][-1]['content']==text
 
@@ -321,3 +327,18 @@ def test_cancelled_old_deadline_never_erases_other_conditions_or_calls_model():
     assert not result.ready_for_generation
     assert result.assistant_message.count('?')==1
     assert result._active_question['field']=='confirmation_deadline_at'
+
+
+def test_invalid_period_keeps_handover_until_period_is_resolved():
+    previous = dict(starts_at='2027-01-01T00:00:00Z', ends_at_exclusive='2027-07-01T00:00:00Z',
+                    handover_deadline_at='2027-01-03T00:00:00Z')
+    result = apply_turn(turn(dict(ends_at_exclusive='2026-12-01T00:00:00Z')), payload(previous))
+    assert result['terms']['handover_deadline_at'] == previous['handover_deadline_at']
+    assert result['conflicting_fields'] and not result['ready_for_generation']
+
+
+def test_valid_period_change_keeps_compatible_handover():
+    previous = dict(starts_at='2027-01-01T00:00:00Z', ends_at_exclusive='2027-07-01T00:00:00Z',
+                    handover_deadline_at='2027-01-03T00:00:00Z')
+    result = apply_turn(turn(dict(starts_at='2027-01-02T00:00:00Z')), payload(previous))
+    assert result['terms']['handover_deadline_at'] == previous['handover_deadline_at']

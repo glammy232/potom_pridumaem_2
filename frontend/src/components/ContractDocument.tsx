@@ -1,6 +1,6 @@
 import { CalendarDays, Check, ChevronDown, Clock3, Coins, FileText, LockKeyhole } from 'lucide-react';
 import type { Deal } from '../api/types';
-import { fullDate, money, rentalEnd } from './ui';
+import { fullDate, money } from './ui';
 
 type Party = { party_id: string; login?: string; display_name?: string; role: string };
 export const partyRole = (template: string, role: string) => template === 'rental' ? (role === 'payer' ? 'Арендатор' : 'Арендодатель') : template === 'sale' ? (role === 'payer' ? 'Покупатель' : 'Продавец') : (role === 'payer' ? 'Заказчик' : 'Исполнитель');
@@ -15,11 +15,12 @@ export function ContractDocument({ deal, compact = false }: { deal: Deal; compac
   const startReserve = c.payments[0].amount_minor + c.deposit_minor;
   const parties: Party[] = deal.server?.contract?.parties || c.parties;
   const deadline = c.fulfillment.deadline_at;
+  const dateTime=(value:string)=>new Date(value).toLocaleString('ru-RU',{timeZone:zone,year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
   const metrics = [
     { icon: Coins, label: rental ? 'В месяц' : 'Стоимость', value: money(c.payments[0].amount_minor) },
     { icon: LockKeyhole, label: rental ? 'Залог' : 'Резерв при запуске', value: money(rental ? c.deposit_minor : startReserve) },
-    { icon: CalendarDays, label: rental ? 'Срок аренды' : 'Срок сделки', value: `${fullDate(c.term.starts_at,zone)} — ${rental?rentalEnd(c.term.ends_at,zone):fullDate(c.term.ends_at,zone)} (${zone})` },
-    { icon: Clock3, label: rental ? 'День оплаты' : 'Принять результат до', value: rental ? `${terms.payment_day || 1}-го числа${terms.payment_day>28?' · в коротком месяце — в последний день':''}` : fullDate(deadline,zone) },
+    { icon: CalendarDays, label: rental ? 'Срок аренды' : 'Срок сделки', value: `${rental?dateTime(c.term.starts_at):fullDate(c.term.starts_at,zone)} — ${rental?dateTime(c.term.ends_at):fullDate(c.term.ends_at,zone)} (${zone})` },
+    { icon: Clock3, label: rental ? 'День оплаты' : 'Принять результат до', value: rental ? `${terms.payment_day || 1}-го числа${terms.payment_day>28?' · в коротком месяце — в последний день':''}` : `${dateTime(deadline)} (${zone})` },
   ];
   return <article className={`panel contract-document ${compact ? 'compact' : ''}`} aria-label="Договор">
     <header className="contract-document-head"><span><FileText size={18} />Договор</span><span className="badge neutral">Версия {deal.version}</span></header>
@@ -39,7 +40,7 @@ export function ContractDocument({ deal, compact = false }: { deal: Deal; compac
       <div><dt>Резервирование</dt><dd>{rental ? 'При второй подписи — первый месяц и залог. Следующие платежи списываются автоматически: сначала из аванса, затем из общего кошелька.' : 'При второй подписи полная стоимость переводится на виртуальный счёт сделки.'}</dd></div>
       <div><dt>{rental ? 'Ключи и заселение' : deal.template === 'sale' ? 'Получение товара' : 'Приёмка работы'}</dt><dd>{partyRole(deal.template, 'payer')} подтверждает {rental?'получение ключей и доступ в квартиру':'результат'} до {new Date(deadline).toLocaleString('ru-RU',{timeZone:zone,year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})} ({zone}){rental?`, начиная с ${fullDate(c.term.starts_at,zone).replace(/\.$/,'')}, в том числе в этот же день`:''}. После подтверждения {money(c.payments[0].amount_minor)} получает {partyRole(deal.template, 'payee').toLowerCase()}.</dd></div>
       <div><dt>Если подтверждения нет</dt><dd>По истечении срока оставшийся резерв возвращается плательщику, договор прекращается.</dd></div>
-      {rental && <><div><dt>Срок аренды</dt><dd>С {fullDate(c.term.starts_at,zone)} до {rentalEnd(c.term.ends_at,zone)} ({zone}).</dd></div><div><dt>Залог</dt><dd>{c.deposit_minor ? `${money(c.deposit_minor)} возвращается арендатору по окончании аренды, если нет спора. Не используется для оплаты аренды и пени.` : 'Отдельный залог не предусмотрен.'}</dd></div><div><dt>Аванс на будущие месяцы</dt><dd>Можно внести заранее и вернуть свободную часть в кошелёк. Другие сделки этот аванс не используют.</dd></div></>}
+      {rental && <><div><dt>Срок аренды</dt><dd>С {dateTime(c.term.starts_at)} до {dateTime(c.term.ends_at)} ({zone}).</dd></div><div><dt>Залог</dt><dd>{c.deposit_minor ? `${money(c.deposit_minor)} возвращается арендатору по окончании аренды, если нет спора. Не используется для оплаты аренды и пени.` : 'Отдельный залог не предусмотрен.'}</dd></div><div><dt>Аванс на будущие месяцы</dt><dd>Можно внести заранее и вернуть свободную часть в кошелёк. Другие сделки этот аванс не используют.</dd></div></>}
     </dl></details>
     <details className="contract-details"><summary><span>{rental ? 'Просрочка и спор' : 'Спор и прекращение'}</span><ChevronDown size={17} /></summary><dl className="contract-conditions">
       {rental && <><div><dt>Просрочка</dt><dd>{terms.late_policy_preset === 'none' ? 'Без пени.' : `Первые 3 дня без пени, затем 0,1% в день, максимум ${money(Math.floor(c.payments[0].amount_minor / 10))} за платёж.`} Пеня оплачивается из общего кошелька.</dd></div><div><dt>Неоплата</dt><dd>Через 14 дней просрочки договор прекращается. Оставшиеся резервы возвращаются арендатору.</dd></div></>}

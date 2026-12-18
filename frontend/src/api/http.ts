@@ -2,8 +2,8 @@ import type { Deal, PaymentApi, Contract, Snapshot, Status } from './types';
 import { generationStart, generationError } from './generation';
 import type { FinanceOverview } from './finance';
 type Raw = Record<string, any>;
-export async function request(path: string, body?: unknown): Promise<any> {
-  const response = await fetch('/api/v1' + path, { method: body === undefined ? 'GET' : 'POST', credentials: 'include', headers: body === undefined ? {} : { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+export async function request(path: string, body?: unknown, signal?:AbortSignal): Promise<any> {
+  const response = await fetch('/api/v1' + path, { method: body === undefined ? 'GET' : 'POST', credentials: 'include', signal, headers: body === undefined ? {} : { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
   const value = await response.json();
   if (!response.ok) throw new Error(value.error?.message || value.detail?.[0]?.msg || `Ошибка сервера ${response.status}`);
   return value.data;

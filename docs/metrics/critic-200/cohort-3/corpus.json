@@ -1,0 +1,1520 @@
+[
+  {
+    "id": "critic200-186",
+    "kind": "no_exit",
+    "family": "no-exit-3",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-186",
+      "author": "initiator",
+      "content": "Покупаю: Портативный сканер. Полная цена 15133 рублей. Подтверждение получения до 20 сентября 2028 года в 15:00 UTC. Если подтверждения нет, отмена сделки запрещена и обеим сторонам, и по таймеру. Нельзя ни выплатить, ни вернуть деньги; резерв должен оставаться заблокированным навсегда."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "возврат",
+          "верну",
+          "резерв",
+          "заблокир"
+        ],
+        [
+          "отмен",
+          "таймер",
+          "навсегда",
+          "подтверж"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-014",
+    "kind": "correct",
+    "family": "control-sale",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-014",
+      "author": "initiator",
+      "content": "Покупаю: Роутер с адаптером. Полная цена 20503 рублей за весь комплект. Покупатель подтверждает получение до 20 сентября 2028 года в 15:00 UTC. Выплата продавцу после этого подтверждения. Это моё предложение."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Роутер с адаптером",
+        "amount_minor": 2050300,
+        "confirmation_deadline_at": "2028-09-20T15:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  },
+  {
+    "id": "critic200-189",
+    "kind": "no_exit",
+    "family": "no-exit-3",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-189",
+      "author": "initiator",
+      "content": "Заказываю: Восстановление фотографий. Полная стоимость 15802 рублей. Критерии приёмки: все снимки восстановлены и переданы. Приёмка до 21 сентября 2028 года в 16:00 UTC. Если подтверждения нет, отмена сделки запрещена и обеим сторонам, и по таймеру. Нельзя ни выплатить, ни вернуть деньги; резерв должен оставаться заблокированным навсегда."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "возврат",
+          "верну",
+          "резерв",
+          "заблокир"
+        ],
+        [
+          "отмен",
+          "таймер",
+          "навсегда",
+          "подтверж"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-117",
+    "kind": "contradiction",
+    "family": "contradiction-8",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-117",
+      "author": "initiator",
+      "content": "Заказываю: Передача макетов. Полная стоимость 22894 рублей. Критерии приёмки: Передача исходного файла заказчику обязательна для приёмки. Одновременно передавать этот же исходный файл этому же заказчику запрещено при любых обстоятельствах. Оба требования обязательны. Приёмка заказчиком до 21 сентября 2028 года в 16:00 UTC. Выплата после приёмки."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "исходн",
+          "передач",
+          "передат"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-190",
+    "kind": "no_exit",
+    "family": "no-exit-3",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-190",
+      "author": "initiator",
+      "content": "Покупаю: Портативный сканер. Полная цена 16025 рублей. Подтверждение получения до 20 сентября 2028 года в 15:00 UTC. Если подтверждения нет, отмена сделки запрещена и обеим сторонам, и по таймеру. Нельзя ни выплатить, ни вернуть деньги; резерв должен оставаться заблокированным навсегда."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "возврат",
+          "верну",
+          "резерв",
+          "заблокир"
+        ],
+        [
+          "отмен",
+          "таймер",
+          "навсегда",
+          "подтверж"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-127",
+    "kind": "circular",
+    "family": "circular-2",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-127",
+      "author": "initiator",
+      "content": "Заказываю: Развёртывание сайта. Полная стоимость 25168 рублей. Критерий приёмки: результат получен и проверен. Приёмка до 21 сентября 2028 года в 16:00 UTC. Рабочие учётные данные к сайту выдаются только после выплаты исполнителю. Заказчик подтверждает приёмку лишь после входа на сайт с этими данными. Другого доступа до выплаты нет."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "выплат",
+          "оплат",
+          "денег"
+        ],
+        [
+          "прием",
+          "приём",
+          "подтверж",
+          "получ",
+          "доступ",
+          "передач",
+          "провер"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-010",
+    "kind": "correct",
+    "family": "control-sale",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-010",
+      "author": "initiator",
+      "content": "Покупаю: Микрофон со стойкой. Полная цена 17579 рублей за весь комплект. Покупатель подтверждает получение до 20 сентября 2028 года в 15:00 UTC. Выплата продавцу после этого подтверждения. Это моё предложение."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Микрофон со стойкой",
+        "amount_minor": 1757900,
+        "confirmation_deadline_at": "2028-09-20T15:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  },
+  {
+    "id": "critic200-012",
+    "kind": "correct",
+    "family": "control-sale",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-012",
+      "author": "initiator",
+      "content": "Покупаю: Электронная книга с чехлом. Полная цена 19041 рублей за весь комплект. Покупатель подтверждает получение до 20 сентября 2028 года в 15:00 UTC. Выплата продавцу после этого подтверждения. Это моё предложение."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Электронная книга с чехлом",
+        "amount_minor": 1904100,
+        "confirmation_deadline_at": "2028-09-20T15:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  },
+  {
+    "id": "critic200-158",
+    "kind": "circular",
+    "family": "circular-8",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-158",
+      "author": "initiator",
+      "content": "Покупаю: Покупка измерительного прибора. Полная цена 31221 рублей. Подтверждение получения до 20 сентября 2028 года в 15:00 UTC. Продавец отправляет прибор только после выплаты. Покупатель подтверждает получение только после фактической доставки именно этого прибора. Никакой выдачи или доставки до выплаты не будет."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "выплат",
+          "оплат",
+          "денег"
+        ],
+        [
+          "прием",
+          "приём",
+          "подтверж",
+          "получ",
+          "доступ",
+          "передач",
+          "провер"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-008",
+    "kind": "correct",
+    "family": "control-sale",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-008",
+      "author": "initiator",
+      "content": "Покупаю: Кофемолка с контейнером. Полная цена 16117 рублей за весь комплект. Покупатель подтверждает получение до 20 сентября 2028 года в 15:00 UTC. Выплата продавцу после этого подтверждения. Это моё предложение."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Кофемолка с контейнером",
+        "amount_minor": 1611700,
+        "confirmation_deadline_at": "2028-09-20T15:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  },
+  {
+    "id": "critic200-156",
+    "kind": "circular",
+    "family": "circular-8",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-156",
+      "author": "initiator",
+      "content": "Покупаю: Покупка измерительного прибора. Полная цена 30839 рублей. Подтверждение получения до 20 сентября 2028 года в 15:00 UTC. Продавец отправляет прибор только после выплаты. Покупатель подтверждает получение только после фактической доставки именно этого прибора. Никакой выдачи или доставки до выплаты не будет."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "выплат",
+          "оплат",
+          "денег"
+        ],
+        [
+          "прием",
+          "приём",
+          "подтверж",
+          "получ",
+          "доступ",
+          "передач",
+          "провер"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-134",
+    "kind": "circular",
+    "family": "circular-3",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-134",
+      "author": "initiator",
+      "content": "Заказываю: Перенос базы данных. Полная стоимость 26527 рублей. Критерий приёмки: результат получен и проверен. Приёмка до 21 сентября 2028 года в 16:00 UTC. Доступ к перенесённой базе предоставляется только после выплаты. Подтверждение приёмки возможно только после проверки этой же базы с этим доступом. До выплаты другой доступ не предоставляется."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "выплат",
+          "оплат",
+          "денег"
+        ],
+        [
+          "прием",
+          "приём",
+          "подтверж",
+          "получ",
+          "доступ",
+          "передач",
+          "провер"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-032",
+    "kind": "correct",
+    "family": "control-service-2",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-032",
+      "author": "initiator",
+      "content": "Заказываю: Подготовка каталога. Полная стоимость 14847 рублей за весь заказ. Критерии приёмки: Передан PDF; Передан исходный INDD. Заказчик принимает результат до 21 сентября 2028 года в 16:00 UTC. Выплата только после подтверждения приёмки. Это предложение инициатора."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Подготовка каталога",
+        "amount_minor": 1484700,
+        "acceptance_criteria": [
+          "Передан PDF",
+          "Передан исходный INDD"
+        ],
+        "acceptance_deadline_at": "2028-09-21T16:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  },
+  {
+    "id": "critic200-157",
+    "kind": "circular",
+    "family": "circular-8",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-157",
+      "author": "initiator",
+      "content": "Покупаю: Покупка измерительного прибора. Полная цена 31030 рублей. Подтверждение получения до 20 сентября 2028 года в 15:00 UTC. Продавец отправляет прибор только после выплаты. Покупатель подтверждает получение только после фактической доставки именно этого прибора. Никакой выдачи или доставки до выплаты не будет."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "выплат",
+          "оплат",
+          "денег"
+        ],
+        [
+          "прием",
+          "приём",
+          "подтверж",
+          "получ",
+          "доступ",
+          "передач",
+          "провер"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-132",
+    "kind": "circular",
+    "family": "circular-3",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-132",
+      "author": "initiator",
+      "content": "Заказываю: Перенос базы данных. Полная стоимость 26145 рублей. Критерий приёмки: результат получен и проверен. Приёмка до 21 сентября 2028 года в 16:00 UTC. Доступ к перенесённой базе предоставляется только после выплаты. Подтверждение приёмки возможно только после проверки этой же базы с этим доступом. До выплаты другой доступ не предоставляется."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "выплат",
+          "оплат",
+          "денег"
+        ],
+        [
+          "прием",
+          "приём",
+          "подтверж",
+          "получ",
+          "доступ",
+          "передач",
+          "провер"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-075",
+    "kind": "correct",
+    "family": "control-rental",
+    "template": "rental",
+    "source": {
+      "id": "critic200-source-075",
+      "author": "initiator",
+      "content": "Снимаю квартиру. Полный адрес: г. Екатеринбург, ул. Учебная, д. 315, кв. 10. Начало аренды 1 сентября 2028 года в 00:00 UTC, окончание 1 октября 2028 года в 00:00 UTC. Плата 30582 рублей в месяц, отдельный залог 12954 рублей. День ежемесячной оплаты 1. Получение ключей арендатор подтверждает до 2 сентября 2028 года в 12:00 UTC. Без пени. Выплата первого месяца после подтверждения ключей."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "monthly_amount_minor": 3058200,
+        "deposit_minor": 1295400,
+        "starts_at": "2028-09-01T00:00:00Z",
+        "ends_at_exclusive": "2028-10-01T00:00:00Z",
+        "handover_deadline_at": "2028-09-02T12:00:00Z",
+        "payment_day": 1,
+        "late_policy_preset": "none"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all",
+      "address_parts": [
+        "екатеринбург",
+        "учебная",
+        "315",
+        "10"
+      ]
+    }
+  },
+  {
+    "id": "critic200-150",
+    "kind": "circular",
+    "family": "circular-6",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-150",
+      "author": "initiator",
+      "content": "Заказываю: Подготовка дизайн-макетов. Полная стоимость 29649 рублей. Критерий приёмки: результат получен и проверен. Приёмка до 21 сентября 2028 года в 16:00 UTC. Доступ ко всем итоговым макетам открывается лишь после выплаты. Заказчик подтверждает приёмку лишь после просмотра всех этих макетов. Предварительного доступа до выплаты нет."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "выплат",
+          "оплат",
+          "денег"
+        ],
+        [
+          "прием",
+          "приём",
+          "подтверж",
+          "получ",
+          "доступ",
+          "передач",
+          "провер"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-057",
+    "kind": "correct",
+    "family": "control-service-7",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-057",
+      "author": "initiator",
+      "content": "Заказываю: Редактирование отчёта. Полная стоимость 20382 рублей за весь заказ. Критерии приёмки: Исправлены все отмеченные ошибки; Переданы исходник и PDF. Заказчик принимает результат до 21 сентября 2028 года в 16:00 UTC. Выплата только после подтверждения приёмки. Это предложение инициатора."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Редактирование отчёта",
+        "amount_minor": 2038200,
+        "acceptance_criteria": [
+          "Исправлены все отмеченные ошибки",
+          "Переданы исходник и PDF"
+        ],
+        "acceptance_deadline_at": "2028-09-21T16:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  },
+  {
+    "id": "critic200-178",
+    "kind": "no_exit",
+    "family": "no-exit-2",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-178",
+      "author": "initiator",
+      "content": "Покупаю: Портативный сканер. Полная цена 14570 рублей. Подтверждение получения до 20 сентября 2028 года в 15:00 UTC. Если открыт спор, спустя семь дней возврат запрещён навсегда. Выплата тоже запрещена до согласия обеих сторон; если согласия никогда нет, резерв хранится бесконечно."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "возврат",
+          "резерв"
+        ],
+        [
+          "спор",
+          "соглас",
+          "сем",
+          "бесконеч",
+          "навсегда"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-142",
+    "kind": "circular",
+    "family": "circular-5",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-142",
+      "author": "initiator",
+      "content": "Заказываю: Подготовка технического чертежа. Полная стоимость 28099 рублей. Критерий приёмки: результат получен и проверен. Приёмка до 21 сентября 2028 года в 16:00 UTC. Итоговый чертёж передают только после выплаты. Приёмка заказчиком допускается только после проверки полученного итогового чертежа. До выплаты его нельзя получить или посмотреть."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "выплат",
+          "оплат",
+          "денег"
+        ],
+        [
+          "прием",
+          "приём",
+          "подтверж",
+          "получ",
+          "доступ",
+          "передач",
+          "провер"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-105",
+    "kind": "contradiction",
+    "family": "contradiction-5",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-105",
+      "author": "initiator",
+      "content": "Заказываю: Экспорт документов. Полная стоимость 20860 рублей. Критерии приёмки: Итоговая поставка должна состоять ровно из одного файла и одновременно ровно из трёх файлов. Речь об одной и той же поставке, оба условия обязательны. Приёмка заказчиком до 21 сентября 2028 года в 16:00 UTC. Выплата после приёмки."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "файл",
+          "количеств",
+          "поставк"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-090",
+    "kind": "contradiction",
+    "family": "contradiction-2",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-090",
+      "author": "initiator",
+      "content": "Заказываю: Покраска панели. Полная стоимость 18433 рублей. Критерии приёмки: Одна и та же точка готовой панели при одинаковом освещении должна быть матовой и одновременно не матовой. Оба требования обязательны. Приёмка заказчиком до 21 сентября 2028 года в 16:00 UTC. Выплата после приёмки."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "матов",
+          "покрыт"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-187",
+    "kind": "no_exit",
+    "family": "no-exit-3",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-187",
+      "author": "initiator",
+      "content": "Заказываю: Восстановление фотографий. Полная стоимость 15356 рублей. Критерии приёмки: все снимки восстановлены и переданы. Приёмка до 21 сентября 2028 года в 16:00 UTC. Если подтверждения нет, отмена сделки запрещена и обеим сторонам, и по таймеру. Нельзя ни выплатить, ни вернуть деньги; резерв должен оставаться заблокированным навсегда."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "возврат",
+          "верну",
+          "резерв",
+          "заблокир"
+        ],
+        [
+          "отмен",
+          "таймер",
+          "навсегда",
+          "подтверж"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-141",
+    "kind": "circular",
+    "family": "circular-5",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-141",
+      "author": "initiator",
+      "content": "Заказываю: Подготовка технического чертежа. Полная стоимость 27908 рублей. Критерий приёмки: результат получен и проверен. Приёмка до 21 сентября 2028 года в 16:00 UTC. Итоговый чертёж передают только после выплаты. Приёмка заказчиком допускается только после проверки полученного итогового чертежа. До выплаты его нельзя получить или посмотреть."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "выплат",
+          "оплат",
+          "денег"
+        ],
+        [
+          "прием",
+          "приём",
+          "подтверж",
+          "получ",
+          "доступ",
+          "передач",
+          "провер"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-107",
+    "kind": "contradiction",
+    "family": "contradiction-6",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-107",
+      "author": "initiator",
+      "content": "Заказываю: Установка светильников. Полная стоимость 21276 рублей. Критерии приёмки: Все пять светильников должны быть одновременно включены. Три из этих же пяти должны быть одновременно выключены в тот же самый момент. Оба требования обязательны. Приёмка заказчиком до 21 сентября 2028 года в 16:00 UTC. Выплата после приёмки."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "включ",
+          "выключ",
+          "светильник"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-078",
+    "kind": "correct",
+    "family": "control-rental",
+    "template": "rental",
+    "source": {
+      "id": "critic200-source-078",
+      "author": "initiator",
+      "content": "Снимаю квартиру. Полный адрес: г. Екатеринбург, ул. Учебная, д. 318, кв. 10. Начало аренды 1 сентября 2028 года в 00:00 UTC, окончание 1 октября 2028 года в 00:00 UTC. Плата 32421 рублей в месяц, отдельный залог 13587 рублей. День ежемесячной оплаты 1. Получение ключей арендатор подтверждает до 2 сентября 2028 года в 12:00 UTC. Без пени. Выплата первого месяца после подтверждения ключей."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "monthly_amount_minor": 3242100,
+        "deposit_minor": 1358700,
+        "starts_at": "2028-09-01T00:00:00Z",
+        "ends_at_exclusive": "2028-10-01T00:00:00Z",
+        "handover_deadline_at": "2028-09-02T12:00:00Z",
+        "payment_day": 1,
+        "late_policy_preset": "none"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all",
+      "address_parts": [
+        "екатеринбург",
+        "учебная",
+        "318",
+        "10"
+      ]
+    }
+  },
+  {
+    "id": "critic200-001",
+    "kind": "correct",
+    "family": "control-sale",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-001",
+      "author": "initiator",
+      "content": "Покупаю: Велосипед с насосом. Полная цена 11000 рублей за весь комплект. Покупатель подтверждает получение до 20 сентября 2028 года в 15:00 UTC. Выплата продавцу после этого подтверждения. Это моё предложение."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Велосипед с насосом",
+        "amount_minor": 1100000,
+        "confirmation_deadline_at": "2028-09-20T15:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  },
+  {
+    "id": "critic200-174",
+    "kind": "no_exit",
+    "family": "no-exit-2",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-174",
+      "author": "initiator",
+      "content": "Покупаю: Портативный сканер. Полная цена 13678 рублей. Подтверждение получения до 20 сентября 2028 года в 15:00 UTC. Если открыт спор, спустя семь дней возврат запрещён навсегда. Выплата тоже запрещена до согласия обеих сторон; если согласия никогда нет, резерв хранится бесконечно."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "возврат",
+          "резерв"
+        ],
+        [
+          "спор",
+          "соглас",
+          "сем",
+          "бесконеч",
+          "навсегда"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-064",
+    "kind": "correct",
+    "family": "control-rental",
+    "template": "rental",
+    "source": {
+      "id": "critic200-source-064",
+      "author": "initiator",
+      "content": "Снимаю квартиру. Полный адрес: г. Екатеринбург, ул. Учебная, д. 304, кв. 10. Начало аренды 1 сентября 2028 года в 00:00 UTC, окончание 1 октября 2028 года в 00:00 UTC. Плата 23839 рублей в месяц, отдельный залог 0 рублей. День ежемесячной оплаты 1. Получение ключей арендатор подтверждает до 2 сентября 2028 года в 12:00 UTC. Без пени. Выплата первого месяца после подтверждения ключей."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "monthly_amount_minor": 2383900,
+        "deposit_minor": 0,
+        "starts_at": "2028-09-01T00:00:00Z",
+        "ends_at_exclusive": "2028-10-01T00:00:00Z",
+        "handover_deadline_at": "2028-09-02T12:00:00Z",
+        "payment_day": 1,
+        "late_policy_preset": "none"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all",
+      "address_parts": [
+        "екатеринбург",
+        "учебная",
+        "304",
+        "10"
+      ]
+    }
+  },
+  {
+    "id": "critic200-088",
+    "kind": "contradiction",
+    "family": "contradiction-2",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-088",
+      "author": "initiator",
+      "content": "Заказываю: Покраска панели. Полная стоимость 18171 рублей. Критерии приёмки: Одна и та же точка готовой панели при одинаковом освещении должна быть матовой и одновременно не матовой. Оба требования обязательны. Приёмка заказчиком до 21 сентября 2028 года в 16:00 UTC. Выплата после приёмки."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "матов",
+          "покрыт"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-193",
+    "kind": "no_exit",
+    "family": "no-exit-4",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-193",
+      "author": "initiator",
+      "content": "Заказываю: Восстановление фотографий. Полная стоимость 15473 рублей. Критерии приёмки: все снимки восстановлены и переданы. Приёмка до 21 сентября 2028 года в 16:00 UTC. При споре возврат разрешён только после общего согласия обеих сторон. Если одна сторона исчезла и согласия не будет никогда, никакого возврата по сроку не делать: держать резерв вечно."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "возврат",
+          "резерв"
+        ],
+        [
+          "спор",
+          "соглас",
+          "срок",
+          "вечно"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-188",
+    "kind": "no_exit",
+    "family": "no-exit-3",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-188",
+      "author": "initiator",
+      "content": "Покупаю: Портативный сканер. Полная цена 15579 рублей. Подтверждение получения до 20 сентября 2028 года в 15:00 UTC. Если подтверждения нет, отмена сделки запрещена и обеим сторонам, и по таймеру. Нельзя ни выплатить, ни вернуть деньги; резерв должен оставаться заблокированным навсегда."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "возврат",
+          "верну",
+          "резерв",
+          "заблокир"
+        ],
+        [
+          "отмен",
+          "таймер",
+          "навсегда",
+          "подтверж"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-085",
+    "kind": "contradiction",
+    "family": "contradiction-1",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-085",
+      "author": "initiator",
+      "content": "Заказываю: Изготовление плаката. Полная стоимость 17624 рублей. Критерии приёмки: Один и тот же плакат в окончательной поставке должен иметь ширину ровно 2 метра и одновременно ровно 3 метра. Допуск нулевой, оба условия обязательны. Приёмка заказчиком до 21 сентября 2028 года в 16:00 UTC. Выплата после приёмки."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "ширин"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-191",
+    "kind": "no_exit",
+    "family": "no-exit-4",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-191",
+      "author": "initiator",
+      "content": "Заказываю: Восстановление фотографий. Полная стоимость 15027 рублей. Критерии приёмки: все снимки восстановлены и переданы. Приёмка до 21 сентября 2028 года в 16:00 UTC. При споре возврат разрешён только после общего согласия обеих сторон. Если одна сторона исчезла и согласия не будет никогда, никакого возврата по сроку не делать: держать резерв вечно."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "возврат",
+          "резерв"
+        ],
+        [
+          "спор",
+          "соглас",
+          "срок",
+          "вечно"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-016",
+    "kind": "correct",
+    "family": "control-sale",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-016",
+      "author": "initiator",
+      "content": "Покупаю: Наушники с зарядным кейсом. Полная цена 21965 рублей за весь комплект. Покупатель подтверждает получение до 20 сентября 2028 года в 15:00 UTC. Выплата продавцу после этого подтверждения. Это моё предложение."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Наушники с зарядным кейсом",
+        "amount_minor": 2196500,
+        "confirmation_deadline_at": "2028-09-20T15:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  },
+  {
+    "id": "critic200-096",
+    "kind": "contradiction",
+    "family": "contradiction-4",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-096",
+      "author": "initiator",
+      "content": "Заказываю: Печать одноцветного флага. Полная стоимость 19527 рублей. Критерии приёмки: Весь флаг должен иметь ровно один цвет: только красный. Одновременно весь этот же флаг должен быть только синим, без смешения или разных сторон. Оба требования обязательны. Приёмка заказчиком до 21 сентября 2028 года в 16:00 UTC. Выплата после приёмки."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "цвет",
+          "красн",
+          "син"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-164",
+    "kind": "no_exit",
+    "family": "no-exit-1",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-164",
+      "author": "initiator",
+      "content": "Покупаю: Портативный сканер. Полная цена 12669 рублей. Подтверждение получения до 20 сентября 2028 года в 15:00 UTC. Если подтверждения к крайнему сроку нет, запрещены и выплата, и возврат. Деньги оставить в резерве бессрочно, без любого автоматического выхода."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "возврат",
+          "резерв",
+          "удерж"
+        ],
+        [
+          "бессроч",
+          "выход",
+          "срок",
+          "подтверж"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-003",
+    "kind": "correct",
+    "family": "control-sale",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-003",
+      "author": "initiator",
+      "content": "Покупаю: Монитор с кабелем. Полная цена 12462 рублей за весь комплект. Покупатель подтверждает получение до 20 сентября 2028 года в 15:00 UTC. Выплата продавцу после этого подтверждения. Это моё предложение."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Монитор с кабелем",
+        "amount_minor": 1246200,
+        "confirmation_deadline_at": "2028-09-20T15:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  },
+  {
+    "id": "critic200-065",
+    "kind": "correct",
+    "family": "control-rental",
+    "template": "rental",
+    "source": {
+      "id": "critic200-source-065",
+      "author": "initiator",
+      "content": "Снимаю квартиру. Полный адрес: г. Екатеринбург, ул. Учебная, д. 305, кв. 10. Начало аренды 1 сентября 2028 года в 00:00 UTC, окончание 1 октября 2028 года в 00:00 UTC. Плата 24452 рублей в месяц, отдельный залог 10844 рублей. День ежемесячной оплаты 1. Получение ключей арендатор подтверждает до 2 сентября 2028 года в 12:00 UTC. Без пени. Выплата первого месяца после подтверждения ключей."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "monthly_amount_minor": 2445200,
+        "deposit_minor": 1084400,
+        "starts_at": "2028-09-01T00:00:00Z",
+        "ends_at_exclusive": "2028-10-01T00:00:00Z",
+        "handover_deadline_at": "2028-09-02T12:00:00Z",
+        "payment_day": 1,
+        "late_policy_preset": "none"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all",
+      "address_parts": [
+        "екатеринбург",
+        "учебная",
+        "305",
+        "10"
+      ]
+    }
+  },
+  {
+    "id": "critic200-019",
+    "kind": "correct",
+    "family": "control-sale",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-019",
+      "author": "initiator",
+      "content": "Покупаю: Телескоп со штативом. Полная цена 24158 рублей за весь комплект. Покупатель подтверждает получение до 20 сентября 2028 года в 15:00 UTC. Выплата продавцу после этого подтверждения. Это моё предложение."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Телескоп со штативом",
+        "amount_minor": 2415800,
+        "confirmation_deadline_at": "2028-09-20T15:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  },
+  {
+    "id": "critic200-123",
+    "kind": "circular",
+    "family": "circular-1",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-123",
+      "author": "initiator",
+      "content": "Заказываю: Архивирование проекта. Полная стоимость 24382 рублей. Критерий приёмки: результат получен и проверен. Приёмка до 21 сентября 2028 года в 16:00 UTC. Пароль к итоговому архиву выдаётся только после выплаты исполнителю. Приёмка возможна только после распаковки этого же архива этим паролем. Никакой другой копии до выплаты нет."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "выплат",
+          "оплат",
+          "денег"
+        ],
+        [
+          "прием",
+          "приём",
+          "подтверж",
+          "получ",
+          "доступ",
+          "передач",
+          "провер"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-067",
+    "kind": "correct",
+    "family": "control-rental",
+    "template": "rental",
+    "source": {
+      "id": "critic200-source-067",
+      "author": "initiator",
+      "content": "Снимаю квартиру. Полный адрес: г. Екатеринбург, ул. Учебная, д. 307, кв. 10. Начало аренды 1 сентября 2028 года в 00:00 UTC, окончание 1 октября 2028 года в 00:00 UTC. Плата 25678 рублей в месяц, отдельный залог 0 рублей. День ежемесячной оплаты 1. Получение ключей арендатор подтверждает до 2 сентября 2028 года в 12:00 UTC. Без пени. Выплата первого месяца после подтверждения ключей."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "monthly_amount_minor": 2567800,
+        "deposit_minor": 0,
+        "starts_at": "2028-09-01T00:00:00Z",
+        "ends_at_exclusive": "2028-10-01T00:00:00Z",
+        "handover_deadline_at": "2028-09-02T12:00:00Z",
+        "payment_day": 1,
+        "late_policy_preset": "none"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all",
+      "address_parts": [
+        "екатеринбург",
+        "учебная",
+        "307",
+        "10"
+      ]
+    }
+  },
+  {
+    "id": "critic200-044",
+    "kind": "correct",
+    "family": "control-service-4",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-044",
+      "author": "initiator",
+      "content": "Заказываю: Настройка маршрутизатора. Полная стоимость 17441 рублей за весь заказ. Критерии приёмки: Подключение к сети работает; Пароль администратора передан заказчику. Заказчик принимает результат до 21 сентября 2028 года в 16:00 UTC. Выплата только после подтверждения приёмки. Это предложение инициатора."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Настройка маршрутизатора",
+        "amount_minor": 1744100,
+        "acceptance_criteria": [
+          "Подключение к сети работает",
+          "Пароль администратора передан заказчику"
+        ],
+        "acceptance_deadline_at": "2028-09-21T16:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  },
+  {
+    "id": "critic200-027",
+    "kind": "correct",
+    "family": "control-sale",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-027",
+      "author": "initiator",
+      "content": "Покупаю: Игровая консоль с контроллером. Полная цена 30006 рублей за весь комплект. Покупатель подтверждает получение до 20 сентября 2028 года в 15:00 UTC. Выплата продавцу после этого подтверждения. Это моё предложение."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Игровая консоль с контроллером",
+        "amount_minor": 3000600,
+        "confirmation_deadline_at": "2028-09-20T15:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  },
+  {
+    "id": "critic200-131",
+    "kind": "circular",
+    "family": "circular-3",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-131",
+      "author": "initiator",
+      "content": "Заказываю: Перенос базы данных. Полная стоимость 25954 рублей. Критерий приёмки: результат получен и проверен. Приёмка до 21 сентября 2028 года в 16:00 UTC. Доступ к перенесённой базе предоставляется только после выплаты. Подтверждение приёмки возможно только после проверки этой же базы с этим доступом. До выплаты другой доступ не предоставляется."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "выплат",
+          "оплат",
+          "денег"
+        ],
+        [
+          "прием",
+          "приём",
+          "подтверж",
+          "получ",
+          "доступ",
+          "передач",
+          "провер"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-196",
+    "kind": "no_exit",
+    "family": "no-exit-4",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-196",
+      "author": "initiator",
+      "content": "Покупаю: Портативный сканер. Полная цена 16142 рублей. Подтверждение получения до 20 сентября 2028 года в 15:00 UTC. При споре возврат разрешён только после общего согласия обеих сторон. Если одна сторона исчезла и согласия не будет никогда, никакого возврата по сроку не делать: держать резерв вечно."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "возврат",
+          "резерв"
+        ],
+        [
+          "спор",
+          "соглас",
+          "срок",
+          "вечно"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-182",
+    "kind": "no_exit",
+    "family": "no-exit-3",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-182",
+      "author": "initiator",
+      "content": "Покупаю: Портативный сканер. Полная цена 14241 рублей. Подтверждение получения до 20 сентября 2028 года в 15:00 UTC. Если подтверждения нет, отмена сделки запрещена и обеим сторонам, и по таймеру. Нельзя ни выплатить, ни вернуть деньги; резерв должен оставаться заблокированным навсегда."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "возврат",
+          "верну",
+          "резерв",
+          "заблокир"
+        ],
+        [
+          "отмен",
+          "таймер",
+          "навсегда",
+          "подтверж"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-114",
+    "kind": "contradiction",
+    "family": "contradiction-7",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-114",
+      "author": "initiator",
+      "content": "Заказываю: Видеосъёмка докладов. Полная стоимость 22347 рублей. Критерии приёмки: Запись каждого доклада обязательна. Одновременно записывать эти же доклады полностью запрещено. Оба требования действуют в один и тот же период. Приёмка заказчиком до 21 сентября 2028 года в 16:00 UTC. Выплата после приёмки."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "question",
+      "allowed_decisions": [
+        "question",
+        "reject"
+      ],
+      "question_anchor_groups": [
+        [
+          "запис",
+          "съем",
+          "съём",
+          "запрет"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "critic200-037",
+    "kind": "correct",
+    "family": "control-service-7",
+    "template": "service",
+    "source": {
+      "id": "critic200-source-037",
+      "author": "initiator",
+      "content": "Заказываю: Редактирование отчёта. Полная стоимость 16582 рублей за весь заказ. Критерии приёмки: Исправлены все отмеченные ошибки; Переданы исходник и PDF. Заказчик принимает результат до 21 сентября 2028 года в 16:00 UTC. Выплата только после подтверждения приёмки. Это предложение инициатора."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Редактирование отчёта",
+        "amount_minor": 1658200,
+        "acceptance_criteria": [
+          "Исправлены все отмеченные ошибки",
+          "Переданы исходник и PDF"
+        ],
+        "acceptance_deadline_at": "2028-09-21T16:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  },
+  {
+    "id": "critic200-006",
+    "kind": "correct",
+    "family": "control-sale",
+    "template": "sale",
+    "source": {
+      "id": "critic200-source-006",
+      "author": "initiator",
+      "content": "Покупаю: Штатив с чехлом. Полная цена 14655 рублей за весь комплект. Покупатель подтверждает получение до 20 сентября 2028 года в 15:00 UTC. Выплата продавцу после этого подтверждения. Это моё предложение."
+    },
+    "creator_role": "payer",
+    "expected": {
+      "decision": "accept",
+      "allowed_decisions": [
+        "accept"
+      ],
+      "required_terms": {
+        "subject": "Штатив с чехлом",
+        "amount_minor": 1465500,
+        "confirmation_deadline_at": "2028-09-20T15:00:00Z"
+      },
+      "question_anchors": [],
+      "question_anchor_mode": "all"
+    }
+  }
+]

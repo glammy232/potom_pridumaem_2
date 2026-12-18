@@ -1,0 +1,4 @@
+{
+  "reason": "Harness exceeded real application prepare rate limit; preserve incomplete run; full restart with pacing, no selective case retries",
+  "timestamp": "2026-12-18T08:27:13.705968+00:00"
+}

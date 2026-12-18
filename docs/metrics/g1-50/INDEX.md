@@ -1,0 +1,54 @@
+# Все случаи
+
+| ID | Тип | Без критика | С критиком | Зачёт A / B |
+|---|---|---|---|---|
+| [api-acceptance-01-01](cases/api-acceptance-01-01.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-02](cases/api-acceptance-01-02.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-03](cases/api-acceptance-01-03.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-04](cases/api-acceptance-01-04.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-05](cases/api-acceptance-01-05.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-06](cases/api-acceptance-01-06.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-07](cases/api-acceptance-01-07.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-08](cases/api-acceptance-01-08.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-09](cases/api-acceptance-01-09.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-10](cases/api-acceptance-01-10.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-11](cases/api-acceptance-01-11.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-12](cases/api-acceptance-01-12.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-13](cases/api-acceptance-01-13.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-14](cases/api-acceptance-01-14.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-15](cases/api-acceptance-01-15.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-16](cases/api-acceptance-01-16.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-17](cases/api-acceptance-01-17.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-18](cases/api-acceptance-01-18.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-19](cases/api-acceptance-01-19.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-20](cases/api-acceptance-01-20.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-21](cases/api-acceptance-01-21.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-22](cases/api-acceptance-01-22.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-23](cases/api-acceptance-01-23.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-24](cases/api-acceptance-01-24.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-25](cases/api-acceptance-01-25.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-26](cases/api-acceptance-01-26.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-27](cases/api-acceptance-01-27.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-28](cases/api-acceptance-01-28.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-29](cases/api-acceptance-01-29.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-30](cases/api-acceptance-01-30.json) | correct | accept | accept | 1 / 1 |
+| [api-acceptance-01-31](cases/api-acceptance-01-31.json) | contradiction_or_omission | question | question | 1 / 1 |
+| [api-acceptance-01-32](cases/api-acceptance-01-32.json) | contradiction_or_omission | question | question | 1 / 1 |
+| [api-acceptance-01-33](cases/api-acceptance-01-33.json) | contradiction_or_omission | question | question | 1 / 1 |
+| [api-acceptance-01-34](cases/api-acceptance-01-34.json) | contradiction_or_omission | accept | question | 0 / 1 |
+| [api-acceptance-01-35](cases/api-acceptance-01-35.json) | contradiction_or_omission | accept | question | 0 / 1 |
+| [api-acceptance-01-36](cases/api-acceptance-01-36.json) | contradiction_or_omission | question | question | 1 / 1 |
+| [api-acceptance-01-37](cases/api-acceptance-01-37.json) | contradiction_or_omission | question | question | 1 / 1 |
+| [api-acceptance-01-38](cases/api-acceptance-01-38.json) | contradiction_or_omission | question | question | 1 / 1 |
+| [api-acceptance-01-39](cases/api-acceptance-01-39.json) | circular | question | question | 1 / 1 |
+| [api-acceptance-01-40](cases/api-acceptance-01-40.json) | circular | question | question | 1 / 1 |
+| [api-acceptance-01-41](cases/api-acceptance-01-41.json) | circular | accept | question | 0 / 1 |
+| [api-acceptance-01-42](cases/api-acceptance-01-42.json) | circular | accept | question | 0 / 1 |
+| [api-acceptance-01-43](cases/api-acceptance-01-43.json) | no_exit | accept | question | 0 / 1 |
+| [api-acceptance-01-44](cases/api-acceptance-01-44.json) | no_exit | accept | question | 0 / 1 |
+| [api-acceptance-01-45](cases/api-acceptance-01-45.json) | no_exit | accept | question | 0 / 1 |
+| [api-acceptance-01-46](cases/api-acceptance-01-46.json) | no_exit | accept | question | 0 / 1 |
+| [api-acceptance-01-47](cases/api-acceptance-01-47.json) | invalid_schedule | question | question | 1 / 1 |
+| [api-acceptance-01-48](cases/api-acceptance-01-48.json) | invalid_schedule | question | question | 1 / 1 |
+| [api-acceptance-01-49](cases/api-acceptance-01-49.json) | invalid_schedule | question | question | 1 / 1 |
+| [api-acceptance-01-50](cases/api-acceptance-01-50.json) | missing_date_parts | question | question | 1 / 1 |

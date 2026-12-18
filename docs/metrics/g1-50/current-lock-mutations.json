@@ -1,0 +1,746 @@
+{
+  "source_release": "/opt/payments/releases/annual-bfs-20261218-081418",
+  "n": 6,
+  "correct": 6,
+  "cases": [
+    {
+      "id": "MUTANT-01",
+      "mutation": "no_timer",
+      "valid": false,
+      "verification": {
+        "valid": false,
+        "contract_id": "SALE-01",
+        "version": 1,
+        "dsl_sha256": "9f321533d4948d90734319a56545095714a53bfda6adede5fe89061211ff5e2b",
+        "errors": [
+          {
+            "code": "FUNDS_LOCKED",
+            "path": "/execution",
+            "message": "Mandatory timers did not terminate the contract by its maximum supported horizon",
+            "counterexample": {
+              "initial_state": {
+                "state_id": "92d78d8ddd2b017b516bb8887ec0589873e07352079ae19c16973890b21a5f52",
+                "lifecycle": "active",
+                "virtual_time": "2027-01-01T00:00:00Z",
+                "wallets": [
+                  {
+                    "party_id": "metric-payer",
+                    "available_minor": 0
+                  },
+                  {
+                    "party_id": "metric-payee",
+                    "available_minor": 0
+                  }
+                ],
+                "reserves": [
+                  {
+                    "reserve_id": "payment-001",
+                    "kind": "payment",
+                    "payment_id": "payment-001",
+                    "owner_party_id": "metric-payer",
+                    "beneficiary_party_id": "metric-payee",
+                    "amount_minor": 1
+                  }
+                ],
+                "payments": [
+                  {
+                    "payment_id": "payment-001",
+                    "status": "reserved",
+                    "outstanding_minor": 0,
+                    "accrued_penalty_minor": 0
+                  }
+                ],
+                "fulfilled": false,
+                "dispute_deadline_at": null,
+                "dispute_used": false,
+                "dispute_opened_at": null,
+                "resolution": null,
+                "cancel_requested_by": null,
+                "external_total_minor": 1
+              },
+              "steps": [
+                {
+                  "event": {
+                    "type": "advance_time",
+                    "actor_role": "payer",
+                    "virtual_time": "2027-02-24T13:00:00Z",
+                    "payload": {}
+                  },
+                  "state": {
+                    "state_id": "a9afedc6e243a8a7d17eb8c309c7d2720a6bc4d1c99f03e82abcc86e14ae8760",
+                    "lifecycle": "active",
+                    "virtual_time": "2027-02-24T13:00:00Z",
+                    "wallets": [
+                      {
+                        "party_id": "metric-payer",
+                        "available_minor": 0
+                      },
+                      {
+                        "party_id": "metric-payee",
+                        "available_minor": 0
+                      }
+                    ],
+                    "reserves": [
+                      {
+                        "reserve_id": "payment-001",
+                        "kind": "payment",
+                        "payment_id": "payment-001",
+                        "owner_party_id": "metric-payer",
+                        "beneficiary_party_id": "metric-payee",
+                        "amount_minor": 1
+                      }
+                    ],
+                    "payments": [
+                      {
+                        "payment_id": "payment-001",
+                        "status": "reserved",
+                        "outstanding_minor": 0,
+                        "accrued_penalty_minor": 0
+                      }
+                    ],
+                    "fulfilled": false,
+                    "dispute_deadline_at": null,
+                    "dispute_used": false,
+                    "dispute_opened_at": null,
+                    "resolution": null,
+                    "cancel_requested_by": null,
+                    "external_total_minor": 1
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "warnings": [],
+        "states_explored": 5,
+        "transitions_explored": 5,
+        "elapsed_ms": 0,
+        "limits": {
+          "states": 100000,
+          "transitions": 500000,
+          "elapsed_ms": 25000
+        },
+        "verifier_version": "0.2.3",
+        "model_scope": "bounded-template-v2-advance"
+      },
+      "counterexample_replay": true,
+      "correct": true
+    },
+    {
+      "id": "MUTANT-02",
+      "mutation": "frozen_timer",
+      "valid": false,
+      "verification": {
+        "valid": false,
+        "contract_id": "SALE-01",
+        "version": 1,
+        "dsl_sha256": "9f321533d4948d90734319a56545095714a53bfda6adede5fe89061211ff5e2b",
+        "errors": [
+          {
+            "code": "FUNDS_LOCKED",
+            "path": "/execution",
+            "message": "Mandatory timers did not terminate the contract by its maximum supported horizon",
+            "counterexample": {
+              "initial_state": {
+                "state_id": "92d78d8ddd2b017b516bb8887ec0589873e07352079ae19c16973890b21a5f52",
+                "lifecycle": "active",
+                "virtual_time": "2027-01-01T00:00:00Z",
+                "wallets": [
+                  {
+                    "party_id": "metric-payer",
+                    "available_minor": 0
+                  },
+                  {
+                    "party_id": "metric-payee",
+                    "available_minor": 0
+                  }
+                ],
+                "reserves": [
+                  {
+                    "reserve_id": "payment-001",
+                    "kind": "payment",
+                    "payment_id": "payment-001",
+                    "owner_party_id": "metric-payer",
+                    "beneficiary_party_id": "metric-payee",
+                    "amount_minor": 1
+                  }
+                ],
+                "payments": [
+                  {
+                    "payment_id": "payment-001",
+                    "status": "reserved",
+                    "outstanding_minor": 0,
+                    "accrued_penalty_minor": 0
+                  }
+                ],
+                "fulfilled": false,
+                "dispute_deadline_at": null,
+                "dispute_used": false,
+                "dispute_opened_at": null,
+                "resolution": null,
+                "cancel_requested_by": null,
+                "external_total_minor": 1
+              },
+              "steps": [
+                {
+                  "event": {
+                    "type": "advance_time",
+                    "actor_role": "payer",
+                    "virtual_time": "2027-02-24T13:00:00Z",
+                    "payload": {}
+                  },
+                  "state": {
+                    "state_id": "a9afedc6e243a8a7d17eb8c309c7d2720a6bc4d1c99f03e82abcc86e14ae8760",
+                    "lifecycle": "active",
+                    "virtual_time": "2027-02-24T13:00:00Z",
+                    "wallets": [
+                      {
+                        "party_id": "metric-payer",
+                        "available_minor": 0
+                      },
+                      {
+                        "party_id": "metric-payee",
+                        "available_minor": 0
+                      }
+                    ],
+                    "reserves": [
+                      {
+                        "reserve_id": "payment-001",
+                        "kind": "payment",
+                        "payment_id": "payment-001",
+                        "owner_party_id": "metric-payer",
+                        "beneficiary_party_id": "metric-payee",
+                        "amount_minor": 1
+                      }
+                    ],
+                    "payments": [
+                      {
+                        "payment_id": "payment-001",
+                        "status": "reserved",
+                        "outstanding_minor": 0,
+                        "accrued_penalty_minor": 0
+                      }
+                    ],
+                    "fulfilled": false,
+                    "dispute_deadline_at": null,
+                    "dispute_used": false,
+                    "dispute_opened_at": null,
+                    "resolution": null,
+                    "cancel_requested_by": null,
+                    "external_total_minor": 1
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "warnings": [],
+        "states_explored": 7,
+        "transitions_explored": 7,
+        "elapsed_ms": 0,
+        "limits": {
+          "states": 100000,
+          "transitions": 500000,
+          "elapsed_ms": 25000
+        },
+        "verifier_version": "0.2.3",
+        "model_scope": "bounded-template-v2-advance"
+      },
+      "counterexample_replay": true,
+      "correct": true
+    },
+    {
+      "id": "MUTANT-04",
+      "mutation": "no_timer",
+      "valid": false,
+      "verification": {
+        "valid": false,
+        "contract_id": "SERVICE-01",
+        "version": 1,
+        "dsl_sha256": "19bf1101398bf5e4f16c5db6e3d852d05903c778318b44557f53ad452d06c946",
+        "errors": [
+          {
+            "code": "FUNDS_LOCKED",
+            "path": "/execution",
+            "message": "Mandatory timers did not terminate the contract by its maximum supported horizon",
+            "counterexample": {
+              "initial_state": {
+                "state_id": "92d78d8ddd2b017b516bb8887ec0589873e07352079ae19c16973890b21a5f52",
+                "lifecycle": "active",
+                "virtual_time": "2027-01-01T00:00:00Z",
+                "wallets": [
+                  {
+                    "party_id": "metric-payer",
+                    "available_minor": 0
+                  },
+                  {
+                    "party_id": "metric-payee",
+                    "available_minor": 0
+                  }
+                ],
+                "reserves": [
+                  {
+                    "reserve_id": "payment-001",
+                    "kind": "payment",
+                    "payment_id": "payment-001",
+                    "owner_party_id": "metric-payer",
+                    "beneficiary_party_id": "metric-payee",
+                    "amount_minor": 1
+                  }
+                ],
+                "payments": [
+                  {
+                    "payment_id": "payment-001",
+                    "status": "reserved",
+                    "outstanding_minor": 0,
+                    "accrued_penalty_minor": 0
+                  }
+                ],
+                "fulfilled": false,
+                "dispute_deadline_at": null,
+                "dispute_used": false,
+                "dispute_opened_at": null,
+                "resolution": null,
+                "cancel_requested_by": null,
+                "external_total_minor": 1
+              },
+              "steps": [
+                {
+                  "event": {
+                    "type": "advance_time",
+                    "actor_role": "payer",
+                    "virtual_time": "2027-02-24T13:00:00Z",
+                    "payload": {}
+                  },
+                  "state": {
+                    "state_id": "a9afedc6e243a8a7d17eb8c309c7d2720a6bc4d1c99f03e82abcc86e14ae8760",
+                    "lifecycle": "active",
+                    "virtual_time": "2027-02-24T13:00:00Z",
+                    "wallets": [
+                      {
+                        "party_id": "metric-payer",
+                        "available_minor": 0
+                      },
+                      {
+                        "party_id": "metric-payee",
+                        "available_minor": 0
+                      }
+                    ],
+                    "reserves": [
+                      {
+                        "reserve_id": "payment-001",
+                        "kind": "payment",
+                        "payment_id": "payment-001",
+                        "owner_party_id": "metric-payer",
+                        "beneficiary_party_id": "metric-payee",
+                        "amount_minor": 1
+                      }
+                    ],
+                    "payments": [
+                      {
+                        "payment_id": "payment-001",
+                        "status": "reserved",
+                        "outstanding_minor": 0,
+                        "accrued_penalty_minor": 0
+                      }
+                    ],
+                    "fulfilled": false,
+                    "dispute_deadline_at": null,
+                    "dispute_used": false,
+                    "dispute_opened_at": null,
+                    "resolution": null,
+                    "cancel_requested_by": null,
+                    "external_total_minor": 1
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "warnings": [],
+        "states_explored": 5,
+        "transitions_explored": 5,
+        "elapsed_ms": 0,
+        "limits": {
+          "states": 100000,
+          "transitions": 500000,
+          "elapsed_ms": 25000
+        },
+        "verifier_version": "0.2.3",
+        "model_scope": "bounded-template-v2-advance"
+      },
+      "counterexample_replay": true,
+      "correct": true
+    },
+    {
+      "id": "MUTANT-05",
+      "mutation": "frozen_timer",
+      "valid": false,
+      "verification": {
+        "valid": false,
+        "contract_id": "SERVICE-01",
+        "version": 1,
+        "dsl_sha256": "19bf1101398bf5e4f16c5db6e3d852d05903c778318b44557f53ad452d06c946",
+        "errors": [
+          {
+            "code": "FUNDS_LOCKED",
+            "path": "/execution",
+            "message": "Mandatory timers did not terminate the contract by its maximum supported horizon",
+            "counterexample": {
+              "initial_state": {
+                "state_id": "92d78d8ddd2b017b516bb8887ec0589873e07352079ae19c16973890b21a5f52",
+                "lifecycle": "active",
+                "virtual_time": "2027-01-01T00:00:00Z",
+                "wallets": [
+                  {
+                    "party_id": "metric-payer",
+                    "available_minor": 0
+                  },
+                  {
+                    "party_id": "metric-payee",
+                    "available_minor": 0
+                  }
+                ],
+                "reserves": [
+                  {
+                    "reserve_id": "payment-001",
+                    "kind": "payment",
+                    "payment_id": "payment-001",
+                    "owner_party_id": "metric-payer",
+                    "beneficiary_party_id": "metric-payee",
+                    "amount_minor": 1
+                  }
+                ],
+                "payments": [
+                  {
+                    "payment_id": "payment-001",
+                    "status": "reserved",
+                    "outstanding_minor": 0,
+                    "accrued_penalty_minor": 0
+                  }
+                ],
+                "fulfilled": false,
+                "dispute_deadline_at": null,
+                "dispute_used": false,
+                "dispute_opened_at": null,
+                "resolution": null,
+                "cancel_requested_by": null,
+                "external_total_minor": 1
+              },
+              "steps": [
+                {
+                  "event": {
+                    "type": "advance_time",
+                    "actor_role": "payer",
+                    "virtual_time": "2027-02-24T13:00:00Z",
+                    "payload": {}
+                  },
+                  "state": {
+                    "state_id": "a9afedc6e243a8a7d17eb8c309c7d2720a6bc4d1c99f03e82abcc86e14ae8760",
+                    "lifecycle": "active",
+                    "virtual_time": "2027-02-24T13:00:00Z",
+                    "wallets": [
+                      {
+                        "party_id": "metric-payer",
+                        "available_minor": 0
+                      },
+                      {
+                        "party_id": "metric-payee",
+                        "available_minor": 0
+                      }
+                    ],
+                    "reserves": [
+                      {
+                        "reserve_id": "payment-001",
+                        "kind": "payment",
+                        "payment_id": "payment-001",
+                        "owner_party_id": "metric-payer",
+                        "beneficiary_party_id": "metric-payee",
+                        "amount_minor": 1
+                      }
+                    ],
+                    "payments": [
+                      {
+                        "payment_id": "payment-001",
+                        "status": "reserved",
+                        "outstanding_minor": 0,
+                        "accrued_penalty_minor": 0
+                      }
+                    ],
+                    "fulfilled": false,
+                    "dispute_deadline_at": null,
+                    "dispute_used": false,
+                    "dispute_opened_at": null,
+                    "resolution": null,
+                    "cancel_requested_by": null,
+                    "external_total_minor": 1
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "warnings": [],
+        "states_explored": 7,
+        "transitions_explored": 7,
+        "elapsed_ms": 0,
+        "limits": {
+          "states": 100000,
+          "transitions": 500000,
+          "elapsed_ms": 25000
+        },
+        "verifier_version": "0.2.3",
+        "model_scope": "bounded-template-v2-advance"
+      },
+      "counterexample_replay": true,
+      "correct": true
+    },
+    {
+      "id": "MUTANT-07",
+      "mutation": "no_timer",
+      "valid": false,
+      "verification": {
+        "valid": false,
+        "contract_id": "RENTAL-01",
+        "version": 1,
+        "dsl_sha256": "b57f61d1b4d2b0dc5f626dcfc98a92d7f66445bb3046439ea07b8a809792b697",
+        "errors": [
+          {
+            "code": "FUNDS_LOCKED",
+            "path": "/execution",
+            "message": "Mandatory timers did not terminate the contract by its maximum supported horizon",
+            "counterexample": {
+              "initial_state": {
+                "state_id": "263c0840deaf1b8959ce3d0200e4c21a58cd4521b753daab07e4d4e3f31765de",
+                "lifecycle": "active",
+                "virtual_time": "2028-01-31T12:00:00Z",
+                "wallets": [
+                  {
+                    "party_id": "metric-payer",
+                    "available_minor": 0
+                  },
+                  {
+                    "party_id": "metric-payee",
+                    "available_minor": 0
+                  }
+                ],
+                "reserves": [
+                  {
+                    "reserve_id": "payment-001",
+                    "kind": "payment",
+                    "payment_id": "payment-001",
+                    "owner_party_id": "metric-payer",
+                    "beneficiary_party_id": "metric-payee",
+                    "amount_minor": 1
+                  }
+                ],
+                "payments": [
+                  {
+                    "payment_id": "payment-001",
+                    "status": "reserved",
+                    "outstanding_minor": 0,
+                    "accrued_penalty_minor": 0
+                  }
+                ],
+                "fulfilled": false,
+                "dispute_deadline_at": null,
+                "dispute_used": false,
+                "dispute_opened_at": null,
+                "resolution": null,
+                "cancel_requested_by": null,
+                "external_total_minor": 1
+              },
+              "steps": [
+                {
+                  "event": {
+                    "type": "advance_time",
+                    "actor_role": "payer",
+                    "virtual_time": "2028-03-08T12:00:00Z",
+                    "payload": {}
+                  },
+                  "state": {
+                    "state_id": "f401997d447c9be49912084faede4836e5ed35df74fd0318cb0e9f57160ea170",
+                    "lifecycle": "active",
+                    "virtual_time": "2028-03-08T12:00:00Z",
+                    "wallets": [
+                      {
+                        "party_id": "metric-payer",
+                        "available_minor": 0
+                      },
+                      {
+                        "party_id": "metric-payee",
+                        "available_minor": 0
+                      }
+                    ],
+                    "reserves": [
+                      {
+                        "reserve_id": "payment-001",
+                        "kind": "payment",
+                        "payment_id": "payment-001",
+                        "owner_party_id": "metric-payer",
+                        "beneficiary_party_id": "metric-payee",
+                        "amount_minor": 1
+                      }
+                    ],
+                    "payments": [
+                      {
+                        "payment_id": "payment-001",
+                        "status": "reserved",
+                        "outstanding_minor": 0,
+                        "accrued_penalty_minor": 0
+                      }
+                    ],
+                    "fulfilled": false,
+                    "dispute_deadline_at": null,
+                    "dispute_used": false,
+                    "dispute_opened_at": null,
+                    "resolution": null,
+                    "cancel_requested_by": null,
+                    "external_total_minor": 1
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "warnings": [],
+        "states_explored": 5,
+        "transitions_explored": 5,
+        "elapsed_ms": 0,
+        "limits": {
+          "states": 100000,
+          "transitions": 500000,
+          "elapsed_ms": 25000
+        },
+        "verifier_version": "0.2.3",
+        "model_scope": "bounded-template-v2-advance"
+      },
+      "counterexample_replay": true,
+      "correct": true
+    },
+    {
+      "id": "MUTANT-08",
+      "mutation": "frozen_timer",
+      "valid": false,
+      "verification": {
+        "valid": false,
+        "contract_id": "RENTAL-01",
+        "version": 1,
+        "dsl_sha256": "b57f61d1b4d2b0dc5f626dcfc98a92d7f66445bb3046439ea07b8a809792b697",
+        "errors": [
+          {
+            "code": "FUNDS_LOCKED",
+            "path": "/execution",
+            "message": "Mandatory timers did not terminate the contract by its maximum supported horizon",
+            "counterexample": {
+              "initial_state": {
+                "state_id": "263c0840deaf1b8959ce3d0200e4c21a58cd4521b753daab07e4d4e3f31765de",
+                "lifecycle": "active",
+                "virtual_time": "2028-01-31T12:00:00Z",
+                "wallets": [
+                  {
+                    "party_id": "metric-payer",
+                    "available_minor": 0
+                  },
+                  {
+                    "party_id": "metric-payee",
+                    "available_minor": 0
+                  }
+                ],
+                "reserves": [
+                  {
+                    "reserve_id": "payment-001",
+                    "kind": "payment",
+                    "payment_id": "payment-001",
+                    "owner_party_id": "metric-payer",
+                    "beneficiary_party_id": "metric-payee",
+                    "amount_minor": 1
+                  }
+                ],
+                "payments": [
+                  {
+                    "payment_id": "payment-001",
+                    "status": "reserved",
+                    "outstanding_minor": 0,
+                    "accrued_penalty_minor": 0
+                  }
+                ],
+                "fulfilled": false,
+                "dispute_deadline_at": null,
+                "dispute_used": false,
+                "dispute_opened_at": null,
+                "resolution": null,
+                "cancel_requested_by": null,
+                "external_total_minor": 1
+              },
+              "steps": [
+                {
+                  "event": {
+                    "type": "advance_time",
+                    "actor_role": "payer",
+                    "virtual_time": "2028-03-08T12:00:00Z",
+                    "payload": {}
+                  },
+                  "state": {
+                    "state_id": "f401997d447c9be49912084faede4836e5ed35df74fd0318cb0e9f57160ea170",
+                    "lifecycle": "active",
+                    "virtual_time": "2028-03-08T12:00:00Z",
+                    "wallets": [
+                      {
+                        "party_id": "metric-payer",
+                        "available_minor": 0
+                      },
+                      {
+                        "party_id": "metric-payee",
+                        "available_minor": 0
+                      }
+                    ],
+                    "reserves": [
+                      {
+                        "reserve_id": "payment-001",
+                        "kind": "payment",
+                        "payment_id": "payment-001",
+                        "owner_party_id": "metric-payer",
+                        "beneficiary_party_id": "metric-payee",
+                        "amount_minor": 1
+                      }
+                    ],
+                    "payments": [
+                      {
+                        "payment_id": "payment-001",
+                        "status": "reserved",
+                        "outstanding_minor": 0,
+                        "accrued_penalty_minor": 0
+                      }
+                    ],
+                    "fulfilled": false,
+                    "dispute_deadline_at": null,
+                    "dispute_used": false,
+                    "dispute_opened_at": null,
+                    "resolution": null,
+                    "cancel_requested_by": null,
+                    "external_total_minor": 1
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "warnings": [],
+        "states_explored": 7,
+        "transitions_explored": 7,
+        "elapsed_ms": 0,
+        "limits": {
+          "states": 100000,
+          "transitions": 500000,
+          "elapsed_ms": 25000
+        },
+        "verifier_version": "0.2.3",
+        "model_scope": "bounded-template-v2-advance"
+      },
+      "counterexample_replay": true,
+      "correct": true
+    }
+  ],
+  "scope": "In-memory engine fault injection in isolated process; production engine and database unchanged"
+}

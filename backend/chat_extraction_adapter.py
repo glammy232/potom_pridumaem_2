@@ -7,14 +7,15 @@ from shared.models.extraction import ExtractionRequest
 from ai_adapter.retrieval import VERSION
 from ai_adapter import ChatContractExtractor
 from ai_adapter.extraction import InvalidExtractionResponse, validate_extraction
-from .local_chat_facts import recover_facts,reconcile_price
+from .local_chat_facts import recover_facts,reconcile_price,guard_money_candidates
 
 class BackendChatExtractor:
     def __init__(self, transport):
         # Draft scenarios stay unpublished; no production review override.
         self.extractor = ChatContractExtractor(transport)
         prompt = Path(__file__).parents[1] / 'ai_adapter/prompts/extraction.system.md'
-        self.metadata = dict(model_version=os.getenv('GIGACHAT_INTERVIEW_MODEL') or os.getenv('GIGACHAT_MODEL', 'unknown'),
+        transport_model=getattr(transport,'model',None)
+        self.metadata = dict(model_version=transport_model if isinstance(transport_model,str) else os.getenv('GIGACHAT_INTERVIEW_MODEL') or os.getenv('GIGACHAT_MODEL', 'unknown'),
             prompt_version=sha256(prompt.read_bytes()).hexdigest(), corpus_version=VERSION,
             schema_version='chat-contract-extraction.v1', scenarios='published_only', recovery_policy='explicit-facts-v1')
 
@@ -61,6 +62,10 @@ class BackendChatExtractor:
                 fields[key]=fields[key].model_copy(update={'value':None,'status':'missing','evidence':[],'alternatives':[]})
             key=sorted(blocked)[0]
             result=result.model_copy(update={'fields':fields,'next_question':NextQuestion(field=key,text='Уточните отдельный действительный срок: до какой даты и времени нужно подтвердить выполнение?')})
+            scenario,_=self.extractor._reference(request)
+            validate_extraction(request,result,scenario=scenario)
+        result,money_blocked=guard_money_candidates(request,result)
+        if money_blocked:
             scenario,_=self.extractor._reference(request)
             validate_extraction(request,result,scenario=scenario)
         return {**result.model_dump(mode='json'),'extraction_method':method}

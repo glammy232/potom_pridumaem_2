@@ -1,0 +1,15 @@
+{
+  "n": 50,
+  "baseline": 25,
+  "critic": 49,
+  "accuracy": 0.98,
+  "relative_improvement": 0.96,
+  "saved": 24,
+  "harmed": 0,
+  "errors": 0,
+  "source_release": "/opt/payments/releases/annual-bfs-20261218-081418",
+  "scope": "Separate200-case semantic challenge through actual API handlers;80 clean+120 traps; not G1 sample or production prevalence",
+  "semantic_audit": "pending",
+  "numeric_targets_met": true,
+  "finished_at": "2026-12-18T11:34:04.765642+00:00"
+}
