@@ -218,6 +218,10 @@ def apply_turn(value,payload,*,require_money_evidence=False,include_question=Fal
             begin,end,handover=(datetime.fromisoformat(terms[k]) for k in ('starts_at','ends_at_exclusive','handover_deadline_at'))
             if not begin<handover<end:
                 conflicts=[c for c in conflicts if c['path']!='/terms/handover_deadline_at']
+                if ('handover_deadline_at' not in turn.terms
+                        and any(terms.get(k) != previous.get(k) for k in ('starts_at', 'ends_at_exclusive'))):
+                    # Only invalidate an inherited deadline after a valid period change.
+                    terms.pop('handover_deadline_at')
                 forced='Прежний срок передачи ключей вне периода аренды. До какой даты и времени подтвердить получение ключей?'
                 active_field='handover_deadline_at'
                 conflicts.append(dict(path='/terms/handover_deadline_at',message=forced))
