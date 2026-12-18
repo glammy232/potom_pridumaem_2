@@ -80,6 +80,10 @@ class AiInterviewResult(Model):
         ready = not absent and not conflicts
         if len(set(self.missing_fields)) != len(self.missing_fields) or set(absent) != set(self.missing_fields) or self.ready_for_generation != ready:
             raise ValueError('readiness/missing_fields/conflicting_fields contradict terms')
+        if self.template=='rental':
+            from shared.rental_rules import period_problem, PATHS
+            if period_problem(self.terms) and not PATHS.issubset(conflicts):
+                raise ValueError('A reversed rental period must flag both endpoints')
         if ready:
             validate_terms(self.template, self.terms)
         return self

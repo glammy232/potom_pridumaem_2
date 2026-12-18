@@ -1,9 +1,11 @@
-"""Apply an agent-interpreted patch without parsing the user's natural language."""
+"""Merge interview patches and validate cross-field dependencies."""
+from shared.rental_rules import period_problem, period_state, period_selection
 from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
+from shared.chat_money import guard_message
 from shared.models.ai import missing,validate_terms,ConflictingField
 from shared.models.contracts import TERMS, add_months
 
@@ -49,6 +51,16 @@ def apply_turn(value,payload,*,require_money_evidence=False,include_question=Fal
             value[key]=nested
     from shared.source_date_guards import invalid_calendar_date, denies_confirmation_deadline
     source=payload.get('user_message','')
+    pending=(payload.get('interview_context') or {}).get('active_question') or {}
+    followup=None
+    money_blocked=[]
+    if payload['draft']['template']=='rental':
+        from .rental_rates import rate_turn
+        rate=rate_turn(source,pending)
+        if rate:
+            amount,prompt,followup=rate
+            value=dict(template='rental',terms={'monthly_amount_minor':amount} if amount else {},
+                       assistant_message=prompt or 'Условие сохранено.')
     invalid_date=invalid_calendar_date(source)
     denied_deadline=payload['draft']['template']=='sale' and denies_confirmation_deadline(source)
     blocked=set()
@@ -58,12 +70,21 @@ def apply_turn(value,payload,*,require_money_evidence=False,include_question=Fal
         question=value.get('question_field')
         if question and (question.endswith('_at') or question=='ends_at_exclusive'):blocked.add(question)
     if invalid_date and not blocked:
-        blocked.add({'sale':'confirmation_deadline_at','service':'acceptance_deadline_at','rental':'starts_at'}[payload['draft']['template']])
+        # A provider may omit its target after rejecting an impossible date.
+        # Use the server-owned question before falling back to the template.
+        date_fields={k for k in TERMS[payload['draft']['template']].model_fields
+                     if k.endswith('_at') or k=='ends_at_exclusive'}
+        target=pending.get('field')
+        blocked.add(target if target in date_fields else
+                    {'sale':'confirmation_deadline_at','service':'acceptance_deadline_at','rental':'starts_at'}[payload['draft']['template']])
     if denied_deadline:blocked.add('confirmation_deadline_at')
     for key in blocked:
         value['terms'].pop(key,None)
         value.get('local_dates',{}).pop(key,None)
     if blocked:
+        if 'ends_at_exclusive' in blocked:
+            value['clear_duration']=True
+            value.pop('rental_duration_months',None)
         value['cleared_fields']=list(set(value.get('cleared_fields',[]))|blocked)
         value['conflicting_fields']=[c for c in value.get('conflicting_fields',[]) if (c.get('path') if isinstance(c,dict) else c.path) not in {'/terms/'+k for k in blocked}]
         key=sorted(blocked)[0]
@@ -91,6 +112,11 @@ def apply_turn(value,payload,*,require_money_evidence=False,include_question=Fal
             quote=turn.money_evidence.get(key,'').strip()
             if not quote or quote not in payload.get('user_message',''):
                 raise ValueError(f'{key}: a new amount needs money_evidence quoting the latest user_message. Preserve the previous amount when only another condition was supplied; never convert draft kopecks into rubles again.')
+        if require_money_evidence and int(rubles*100)!=payload['draft']['terms'].get(key):
+            from shared.money_evidence import unsupported_amount
+            if unsupported_amount(int(rubles*100),quote,source=source):
+                money_blocked.append(key)
+                continue
         normalized[key]=int(rubles*100)
     date_fields={name for name in TERMS[template].model_fields if name.endswith('_at') or name=='ends_at_exclusive'}
     for key,local in turn.local_dates.items():
@@ -135,7 +161,18 @@ def apply_turn(value,payload,*,require_money_evidence=False,include_question=Fal
     if clears-known or clears&set(turn.terms):raise ValueError('Clear only known fields without a simultaneous replacement')
     previous=payload['draft']['terms']
     terms={**{k:v for k,v in previous.items() if k not in clears},**turn.terms}
-    conflicts=[item.model_dump() for item in turn.conflicting_fields]
+    active_key=((payload.get('interview_context') or {}).get('active_question') or {}).get('field')
+    protect_start=(template=='rental' and active_key=='ends_at_exclusive' and previous.get('starts_at')
+                   and 'starts_at' not in turn.terms)
+    if template=='rental' and period_problem(previous):
+        # A model's clear operation is not an explicit correction of either endpoint.
+        for key in ('starts_at','ends_at_exclusive','handover_deadline_at'):
+            if key in previous and key not in turn.terms:
+                terms[key]=previous[key]
+    if protect_start:
+        terms['starts_at']=previous['starts_at']
+    conflicts=[item.model_dump() for item in turn.conflicting_fields
+               if not (protect_start and item.path=='/terms/starts_at')]
     if any(item['path'] not in {'/terms/'+name for name in known} for item in conflicts):
         raise ValueError('Clarify only a known condition of the selected template')
     paths={item.get('path') for item in conflicts}
@@ -160,7 +197,11 @@ def apply_turn(value,payload,*,require_money_evidence=False,include_question=Fal
     if template=='rental':
         zone=ZoneInfo((payload.get('execution_context') or {}).get('timezone','UTC'))
         start=datetime.fromisoformat(terms['starts_at']).astimezone(zone) if terms.get('starts_at') else None
-        if duration is not None:
+        if 'ends_at_exclusive' in turn.terms and turn.rental_duration_months is None:
+            duration=None
+        if period_problem(previous) and 'starts_at' in turn.terms and turn.rental_duration_months is None:
+            duration=None
+        if duration is not None and (not period_problem(terms) or turn.rental_duration_months is not None or ('starts_at' in turn.terms and not period_problem(previous))):
             if not 1<=duration<=12:raise ValueError('This template supports 1–12 full calendar months; ask for a supported duration')
             if start:
                 end=add_months(start,duration).astimezone(ZoneInfo('UTC')).isoformat().replace('+00:00','Z')
@@ -169,13 +210,21 @@ def apply_turn(value,payload,*,require_money_evidence=False,include_question=Fal
                     conflicts.append(dict(path='/terms/ends_at_exclusive',message='Дата окончания и длительность расходятся. Уточните, что сохраняем.'))
                 else:terms['ends_at_exclusive']=end
             else:terms.pop('ends_at_exclusive',None)
-        if all(terms.get(k) for k in ('starts_at','ends_at_exclusive','handover_deadline_at')):
+        selection=period_selection(source) if period_problem(previous) else None
+        conflicts, active_field, forced = period_state(terms, conflicts, selection)
+        if not forced:
+            conflicts=[c for c in conflicts if not (c['path']=='/terms/handover_deadline_at' and c['message'].startswith('Прежний срок передачи ключей вне периода'))]
+        if not forced and all(terms.get(k) for k in ('starts_at','ends_at_exclusive','handover_deadline_at')):
             begin,end,handover=(datetime.fromisoformat(terms[k]) for k in ('starts_at','ends_at_exclusive','handover_deadline_at'))
             if not begin<handover<end:
-                terms.pop('handover_deadline_at')
                 conflicts=[c for c in conflicts if c['path']!='/terms/handover_deadline_at']
-                forced='Новый период не включает прежний срок передачи. До какой даты и времени нужно подтвердить передачу объекта?'
+                if ('handover_deadline_at' not in turn.terms
+                        and any(terms.get(k) != previous.get(k) for k in ('starts_at', 'ends_at_exclusive'))):
+                    # Only invalidate an inherited deadline after a valid period change.
+                    terms.pop('handover_deadline_at')
+                forced='Прежний срок передачи ключей вне периода аренды. До какой даты и времени подтвердить получение ключей?'
                 active_field='handover_deadline_at'
+                conflicts.append(dict(path='/terms/handover_deadline_at',message=forced))
     if template in ('sale','service') and turn.amount_kind in ('unit_rate','unknown'):
         if 'amount_minor' not in clears and previous.get('amount_minor') and not any(c.get('path')=='/terms/amount_minor' for c in conflicts):
             terms['amount_minor']=previous['amount_minor']
@@ -188,19 +237,36 @@ def apply_turn(value,payload,*,require_money_evidence=False,include_question=Fal
     # The agent need not duplicate that signal in a second metadata list.
     changed=set(turn.terms)|clears
     if turn.deposit_months is not None:changed.add('deposit_minor')
-    if duration and terms.get('starts_at'):changed.add('ends_at_exclusive')
-    if turn.explanation_topic is None and turn.response_kind!='explain' and turn.question_field in previous and turn.question_field not in changed and not any(c.get('path')=='/terms/'+turn.question_field for c in conflicts):
+    if duration and terms.get('starts_at'):
+        changed.add('ends_at_exclusive')
+        if turn.rental_duration_months and not forced and 'ends_at_exclusive' not in turn.terms:
+            conflicts=[c for c in conflicts if c['path']!='/terms/ends_at_exclusive']
+    if not forced and not (protect_start and turn.question_field=='starts_at') and turn.explanation_topic is None and turn.response_kind!='explain' and turn.question_field in previous and turn.question_field not in changed and not any(c.get('path')=='/terms/'+turn.question_field for c in conflicts):
         conflicts.append(dict(path='/terms/'+turn.question_field,message='Агент запросил уточнение прежнего значения; оно сохранено до согласования.'))
+    if money_blocked and not forced:
+        from shared.money_evidence import QUESTION, ambiguous_addon
+        forced=QUESTION if ambiguous_addon(source) else "Какую сумму в рублях вы хотите зафиксировать?"
+        active_field=money_blocked[0]
+    if followup and not forced:
+        forced=prompt
+        active_field=followup['field']
+        money_blocked.append('monthly_amount_minor')
+    else:
+        followup=None
+    for key in money_blocked:
+        path='/terms/'+key
+        conflicts=[c for c in conflicts if c['path']!=path]
+        conflicts.append(dict(path=path,message=forced))
     paths={c.get('path') for c in conflicts}
     absent=[p for p in missing(template,terms) if p not in paths]
     ready=not absent and not conflicts
     message=turn.assistant_message
-    if blocked:
+    if blocked and not forced:
         forced=message
         active_field=sorted(blocked)[0]
     if template=='rental' and not address and ready and turn.question_field!='property_address':
         message='Укажите полный адрес объекта: населённый пункт, улицу, дом и квартиру, если она есть.'
-    if turn.explanation_topic=='handover':
+    if not forced and turn.explanation_topic=='handover':
         if template!='rental':raise ValueError('Handover explanation applies to rental only')
         message='Подтверждение делает арендатор — тот, кто снимает квартиру. Когда он получил ключи и может заселяться, он нажимает «Ключи получены, можно заселяться». После этого оплата первого месяца поступит арендодателю. Пока ключи не получены, нажимать кнопку нельзя. Если подтверждение не поступит до согласованного срока, резерв вернётся арендатору. Это одно подтверждение при начале аренды, не ежемесячная процедура.'
         if not terms.get('handover_deadline_at'):message+=' До какой даты и времени арендатор должен получить ключи и подтвердить заселение?'
@@ -219,6 +285,11 @@ def apply_turn(value,payload,*,require_money_evidence=False,include_question=Fal
             priority=['subject','property_address','starts_at','ends_at_exclusive',*TERMS[template].model_fields] if template=='rental' else ['subject','amount_minor',*TERMS[template].model_fields]
             key=conflicts[0]['path'].removeprefix('/terms/') if conflicts else next(key for key in priority if key in needs)
             message=question_for(key,template,speaker)
+            # Keep one relevant natural clarification instead of forcing a script.
+            if (template=='rental' and key==turn.question_field and key=='subject'
+                    and not conflicts and turn.assistant_message.count('?')==1
+                    and turn.assistant_message.endswith('?') and len(turn.assistant_message)<180):
+                message=turn.assistant_message
             active_field=key
             if key=='late_policy_preset' and speaker:
                 from .interview_context import late_policy_question
@@ -228,7 +299,7 @@ def apply_turn(value,payload,*,require_money_evidence=False,include_question=Fal
             active_field=turn.question_field
     elif ready and not forced and turn.explanation_topic is None and turn.response_kind=='collect':
         message='Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.'
-    result=dict(property_address=address,template=template,terms=terms,conflicting_fields=conflicts,missing_fields=absent,ready_for_generation=ready,assistant_message=forced or message,rental_duration_months=duration)
+    result=dict(property_address=address,template=template,terms=terms,conflicting_fields=conflicts,missing_fields=absent,ready_for_generation=ready,assistant_message=guard_message(forced or message,terms),rental_duration_months=duration)
     if include_question:
-        result['_active_question']={'field':active_field,'choices':active_choices,'local_date':None} if active_field else None
+        result['_active_question']=followup or ({'field':active_field,'choices':active_choices,'local_date':None} if active_field else None)
     return result

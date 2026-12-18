@@ -692,7 +692,15 @@ class MarketplaceStorage:
             existing = db.execute(sa.select(sessions).where(sessions.c.owner_id == actor_id,
                 sessions.c.conversation_id == conversation_id, sessions.c.status == "active").with_for_update()).mappings().one_or_none()
             if existing is not None:
-                return dict(existing)
+                linked_id = (existing["draft"] or {}).get("deal_id")
+                linked_deal = self.store.get(db, "deal:" + linked_id) if linked_id else None
+                if linked_id and (not linked_deal or linked_deal.get("deleted_at")):
+                    # Retain the old snapshot for audit, but release the unique active
+                    # session slot. The conversation lock serializes a fresh creation.
+                    db.execute(sessions.update().where(sessions.c.id == existing["id"]).values(
+                        status="abandoned", revision=existing["revision"] + 1, updated_at=now))
+                else:
+                    return dict(existing)
             session_id = str(uuid4())
             result = dict(id=session_id, owner_id=actor_id, conversation_id=conversation_id,
                 source_max_seq=source_max_seq, source_hash=digest, source_snapshot=source_snapshot,
