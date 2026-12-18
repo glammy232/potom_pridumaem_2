@@ -1,9 +1,41 @@
 """Validated human changes; the model never approves these values."""
 from datetime import datetime,timedelta
 from zoneinfo import ZoneInfo
-from shared.models.contracts import Model,TERMS
+from shared.models.contracts import Model,TERMS,add_months
 from shared.models.ai import validate_terms,missing
-from pydantic import Field
+from pydantic import Field,ValidationError
+
+
+def edit_error_message(error):
+    """Never expose a validation dump, input values or documentation URLs."""
+    if isinstance(error,ValidationError):
+        return 'Не удалось сохранить условия. Проверьте суммы, даты и обязательные поля.'
+    if isinstance(error,KeyError):
+        return 'Не удалось сохранить условия. Проверьте выбранный часовой пояс и заполненные поля.'
+    message=str(error)
+    if 'INVALID_SCHEDULE' in message:
+        if 'full rental months' in message:
+            return 'Срок аренды должен составлять целое число месяцев от даты начала. Уточните дату окончания или срок аренды.'
+        if '1–12 months' in message:
+            return 'Срок аренды должен составлять от 1 до 12 месяцев. Проверьте даты и годы начала и окончания.'
+        if 'handover must precede' in message:
+            return 'Срок подтверждения получения ключей должен быть раньше следующего ежемесячного платежа или окончания аренды. Уточните срок передачи ключей.'
+        if 'initial time must precede' in message:
+            return 'Срок подтверждения уже наступил по времени эмулятора. Укажите более позднюю дату в интервью.'
+        return 'Сроки договора несовместимы. Проверьте начало, передачу ключей и окончание аренды.'
+    return message
+
+
+def check_rental_order(terms,zone):
+    def date(key):return datetime.fromisoformat(terms[key]) if terms.get(key) else None
+    def display(value):return value.astimezone(zone).strftime('%d.%m.%Y %H:%M')+' ('+str(zone)+')'
+    start,handover,end=(date(k) for k in ('starts_at','handover_deadline_at','ends_at_exclusive'))
+    if start and end and end<=start:
+        raise ValueError(f'Окончание аренды ({display(end)}) должно быть позже начала ({display(start)}). Уточните дату начала или окончания.')
+    if start and handover and handover<=start:
+        raise ValueError(f'Срок подтверждения получения ключей ({display(handover)}) должен быть позже начала аренды ({display(start)}). Уточните срок передачи ключей.')
+    if end and handover and handover>=end:
+        raise ValueError(f'Срок подтверждения получения ключей ({display(handover)}) должен быть раньше окончания аренды ({display(end)}). Уточните срок передачи ключей или окончание аренды.')
 
 class EditTermsRequest(Model):
     expected_version:int=Field(ge=1)
@@ -43,15 +75,22 @@ def edited_values(d,body,clock):
             terms['ends_at_exclusive']=local_timestamp(day.isoformat(),zone)
         else:terms.pop('ends_at_exclusive',None)
     validate_terms(d['template'],terms,partial=True)
+    if d['template']=='rental':check_rental_order(terms,zone)
     if not missing(d['template'],terms):
         from types import SimpleNamespace
         from shared.models.contracts import materialize,ExecutionContext
         validated=TERMS[d['template']].model_validate(terms)
-        materialize(SimpleNamespace(template=d['template'],terms=validated),ExecutionContext(initial_time=terms.get('starts_at',clock),timezone=body.timezone))
-    if d['template']=='rental':
-        keys=['starts_at','handover_deadline_at','ends_at_exclusive']
-        present=[datetime.fromisoformat(terms[k]) for k in keys if k in terms]
-        if any(a>=b for a,b in zip(present,present[1:])):raise ValueError('Начало должно быть раньше передачи, а передача — раньше окончания аренды')
+        try:
+            materialize(SimpleNamespace(template=d['template'],terms=validated),ExecutionContext(initial_time=terms.get('starts_at',clock),timezone=body.timezone))
+        except ValueError as exc:
+            if d['template']=='rental' and 'full rental months' in str(exc):
+                begin=datetime.fromisoformat(terms['starts_at']).astimezone(zone)
+                end=datetime.fromisoformat(terms['ends_at_exclusive']).astimezone(zone)
+                count=(end.year-begin.year)*12+end.month-begin.month
+                if 1<=count<=12:
+                    expected=add_months(begin,count).strftime('%d.%m.%Y %H:%M')
+                    raise ValueError(f'Срок аренды должен составлять целое число месяцев от даты начала. Для срока {count} мес. окончание — {expected} ({zone}). Уточните окончание или срок аренды.') from None
+            raise
     from .interview import time_conflicts
     issues=time_conflicts(d['template'],terms,clock)
     if issues:raise ValueError(issues[0]['message'])

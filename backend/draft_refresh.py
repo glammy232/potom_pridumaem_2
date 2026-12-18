@@ -174,7 +174,7 @@ class DraftRefresh:
             changes.append(dict(field=field, previous_value=d['terms'].get(field), candidate_value=candidate.value,
                 candidate_status=candidate.status, evidence=[e.model_dump(mode='json') for e in candidate.evidence],
                 current_origin=origin, alternatives=candidate.alternatives, requires_confirmation=True,
-                selectable=candidate.status == 'agreed' and not result.unsupported_conditions))
+                selectable=candidate.status == 'agreed'))
         return changes
 
     @staticmethod
@@ -290,6 +290,22 @@ class DraftRefresh:
             # Context-dependent UI/prompt state must not survive changed terms.
             for key_to_clear in ('active_question_version', 'active_question_message_count', 'interview_recovery'):
                 d.pop(key_to_clear, None)
+            from shared.interview_questions import question_for
+            unresolved=[c['path'].removeprefix('/terms/') for c in remaining]+[path.removeprefix('/terms/') for path in d['missing_fields']]
+            next_field=next(iter(unresolved),None)
+            question=question_for(next_field,d['template'],d['creator_role']) if next_field else None
+            d['active_question']=dict(field=next_field,choices=None,local_date=None) if next_field else None
+            # The previous assistant question may refer to a field just filled by refresh.
+            # Keep the new visible question and the context for the next answer in sync.
+            message='Выбранные изменения из переписки применены.'
+            if question:message+=' '+question
+            elif d['ready_for_generation']:message+=' Проверьте условия перед подготовкой договора.'
+            elif row['result']['unsupported_conditions']:
+                from .interview import unsupported_question
+                message+=' '+unsupported_question(row['result']['unsupported_conditions'])
+            d.setdefault('messages',[]).append(dict(role='assistant',content=message))
+            d['active_question_version']=d['version']
+            d['active_question_message_count']=len(d['messages'])
             self.service.save(db, d, terms_origin='chat_extraction')
         db.execute(self.previews.update().where(self.previews.c.id == row['id']).values(status='applied'))
         state = self.state(db, d)
