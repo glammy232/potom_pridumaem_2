@@ -73,3 +73,15 @@ test('recipient sees a compact sign-and-start action and immediate funding conse
  assert.ok(html.includes('Сразу на виртуальный счёт сделки из вашего кошелька'));
  assert.ok(!html.includes('Подпись не списывает')&&!html.includes('эскроу'));
 });
+
+test('deadline tile shows exact local time before signature',async()=>{
+ const deal=await rental();deal.template='sale';deal.approvals=[];deal.server!.timezone='Asia/Yekaterinburg';deal.contract!.fulfillment.deadline_at='2026-12-20T15:00:00Z';
+ const html=renderToStaticMarkup(createElement(ContractDocument,{deal}));
+ assert.match(html,/Принять результат до<\/small><strong>[^<]*20:00[^<]*Asia\/Yekaterinburg/);
+});
+test('rental editor keeps nonmidnight exclusive end in datetime input',async()=>{
+ const {ReviewTermsEditor}=await import('../components/ReviewTermsEditor');
+ const deal=await rental();deal.server!.timezone='UTC';deal.server!.terms={ends_at_exclusive:'2027-01-21T07:00:00Z'};
+ const html=renderToStaticMarkup(createElement(ReviewTermsEditor,{deal,onSave:async()=>true,onDirty:()=>{}}));
+ assert.match(html,/type="datetime-local"[^>]*value="2027-01-21T07:00:00"/);
+});

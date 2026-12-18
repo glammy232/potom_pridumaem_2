@@ -17,7 +17,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Session
 
 
-def define_marketplace_tables(metadata: sa.MetaData) -> dict[str, sa.Table]:
+def define_marketplace_tables(metadata: sa.MetaData, *, unique_deal: bool = False) -> dict[str, sa.Table]:
     """Define revision 0005 tables on the application's shared metadata."""
     json_type = sa.JSON().with_variant(JSONB(), "postgresql")
     def col(name: str, kind: sa.types.TypeEngine = sa.String(), *args: Any, **kw: Any) -> sa.Column:
@@ -130,7 +130,10 @@ def define_marketplace_tables(metadata: sa.MetaData) -> dict[str, sa.Table]:
         col("deal_id", sa.String(), sa.ForeignKey("deals.id", ondelete="RESTRICT"), primary_key=True),
         col("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
     )
-    sa.Index("ix_conversation_deals_deal", conversation_deals.c.deal_id)
+    if unique_deal:
+        sa.Index("uq_conversation_deals_deal", conversation_deals.c.deal_id, unique=True)
+    else:  # Historical migration 0005.
+        sa.Index("ix_conversation_deals_deal", conversation_deals.c.deal_id)
 
     assistant_sessions = sa.Table(
         "assistant_sessions", metadata,
@@ -222,7 +225,7 @@ def bind_metadata(metadata: sa.MetaData) -> dict[str, sa.Table]:
     """Register these tables on the app's Alembic metadata once."""
     global TABLES
     if TABLES is None:
-        TABLES = define_marketplace_tables(metadata)
+        TABLES = define_marketplace_tables(metadata, unique_deal=True)
     return TABLES
 
 
@@ -569,21 +572,20 @@ class MarketplaceStorage:
     def open_deal_conversation(self, actor_id: str, deal_id: str) -> dict[str, Any]:
         deals = self.t["deals"]
         with self.store.transaction() as db:
-            deal = db.execute(sa.select(deals.c.creator_id, deals.c.recipient_id).where(deals.c.id == deal_id).with_for_update()).one_or_none()
+            deal = db.execute(sa.select(deals.c.creator_id, deals.c.recipient_id, deals.c.sent_at).where(deals.c.id == deal_id).with_for_update()).one_or_none()
             if deal is None or actor_id not in (deal.creator_id, deal.recipient_id) or not deal.recipient_id:
                 raise StorageError("DEAL_NOT_FOUND")
-            existing_link = db.execute(sa.select(self.t["conversations"]).join(self.t["conversation_deals"],
-                self.t["conversation_deals"].c.conversation_id == self.t["conversations"].c.id).where(
-                self.t["conversation_deals"].c.deal_id == deal_id,
-                sa.or_(self.t["conversations"].c.low_user_id == actor_id, self.t["conversations"].c.high_user_id == actor_id)
-            )).mappings().first()
-            if existing_link is not None:
-                return dict(existing_link)
+            if actor_id != deal.creator_id and deal.sent_at is None:
+                raise StorageError("DEAL_NOT_FOUND")
+            conv, links = self.t["conversations"], self.t["conversation_deals"]
+            existing = db.execute(sa.select(conv).join(links, links.c.conversation_id == conv.c.id)
+                                  .where(links.c.deal_id == deal_id)).mappings().one_or_none()
+            if existing is not None:
+                if {existing["low_user_id"], existing["high_user_id"]} != {deal.creator_id, deal.recipient_id}:
+                    raise StorageError("DEAL_NOT_FOUND")
+                return dict(existing)
             conversation = self._find_or_create_conversation(db, None, deal.creator_id, deal.recipient_id)
-            link = self.t["conversation_deals"]
-            exists = db.execute(sa.select(link.c.deal_id).where(link.c.conversation_id == conversation["id"], link.c.deal_id == deal_id)).scalar_one_or_none()
-            if exists is None:
-                db.execute(link.insert().values(conversation_id=conversation["id"], deal_id=deal_id, created_at=_now()))
+            db.execute(links.insert().values(conversation_id=conversation["id"], deal_id=deal_id, created_at=_now()))
             return conversation
 
     def send_message(self, actor_id: str, conversation_id: str, client_message_id: str,
@@ -690,15 +692,7 @@ class MarketplaceStorage:
             existing = db.execute(sa.select(sessions).where(sessions.c.owner_id == actor_id,
                 sessions.c.conversation_id == conversation_id, sessions.c.status == "active").with_for_update()).mappings().one_or_none()
             if existing is not None:
-                linked_id = (existing["draft"] or {}).get("deal_id")
-                linked_deal = self.store.get(db, "deal:" + linked_id) if linked_id else None
-                if linked_id and (not linked_deal or linked_deal.get("deleted_at")):
-                    # Retain the old snapshot for audit, but release the unique active
-                    # session slot. The conversation lock serializes a fresh creation.
-                    db.execute(sessions.update().where(sessions.c.id == existing["id"]).values(
-                        status="abandoned", revision=existing["revision"] + 1, updated_at=now))
-                else:
-                    return dict(existing)
+                return dict(existing)
             session_id = str(uuid4())
             result = dict(id=session_id, owner_id=actor_id, conversation_id=conversation_id,
                 source_max_seq=source_max_seq, source_hash=digest, source_snapshot=source_snapshot,
@@ -845,20 +839,19 @@ class MarketplaceStorage:
         if not 1 <= limit <= 100:
             raise StorageError("INVALID_PAGE_SIZE")
         conv, members = self.t["conversations"], self.t["conversation_members"]
-        query = sa.select(conv, members.c.last_read_seq).join(members, members.c.conversation_id == conv.c.id).where(members.c.user_id == actor_id)
+        messages = self.t["conversation_messages"]
+        unread = sa.select(sa.func.count()).select_from(messages).where(
+            messages.c.conversation_id == conv.c.id, messages.c.seq > members.c.last_read_seq,
+            sa.or_(messages.c.sender_id != actor_id, messages.c.sender_id.is_(None))
+        ).correlate(conv, members).scalar_subquery()
+        query = sa.select(conv, members.c.last_read_seq, unread.label("unread_count")).join(
+            members, members.c.conversation_id == conv.c.id).where(members.c.user_id == actor_id)
         if before is not None:
             stamp, identifier = before
             query = query.where(sa.or_(conv.c.last_activity < stamp, sa.and_(conv.c.last_activity == stamp, conv.c.id < identifier)))
         with Session(self.store.engine) as db:
             rows = db.execute(query.order_by(conv.c.last_activity.desc(), conv.c.id.desc()).limit(limit)).mappings().all()
-            result = []
-            messages = self.t["conversation_messages"]
-            for row in rows:
-                unread = db.scalar(sa.select(sa.func.count()).select_from(messages).where(
-                    messages.c.conversation_id == row["id"], messages.c.seq > row["last_read_seq"],
-                    sa.or_(messages.c.sender_id != actor_id, messages.c.sender_id.is_(None))))
-                result.append(dict(row, unread=bool(unread), unread_count=unread))
-            return result
+            return [dict(row, unread=bool(row["unread_count"])) for row in rows]
 
     def mark_assistant_sessions_stale(self, db: Session, conversation_id: str, new_seq: int) -> int:
         """Mark snapshots stale in the same transaction that inserts a new chat message."""
@@ -926,5 +919,8 @@ class MarketplaceStorage:
             if deal["recipient_id"] and deal["recipient_id"] not in (conv["low_user_id"], conv["high_user_id"]):
                 raise StorageError("DEAL_NOT_FOUND")
             links = self.t["conversation_deals"]
-            if not db.scalar(sa.select(links.c.deal_id).where(links.c.conversation_id == conversation_id, links.c.deal_id == deal_id)):
+            existing = db.scalar(sa.select(links.c.conversation_id).where(links.c.deal_id == deal_id))
+            if existing is None:
                 db.execute(links.insert().values(conversation_id=conversation_id, deal_id=deal_id, created_at=_now()))
+            elif existing != conversation_id:
+                raise StorageError("DEAL_CONVERSATION_CONFLICT")

@@ -1,0 +1,356 @@
+@import './assets/payscrow-refresh/fonts.css';
+
+/* Visual layer only: no reordering, layout tracks, or route changes. */
+:root {
+  --ps-type:'Golos Text',Inter,system-ui,sans-serif;
+  --ps-display:Manrope,'Golos Text',Inter,system-ui,sans-serif;
+  --ps-focus:#168944;
+  --ps-radius:24px;
+  --ps-control:15px;
+  --ps-ease:cubic-bezier(.2,.8,.25,1);
+  font-family:var(--ps-type);
+  accent-color:var(--theme-accent);
+  color-scheme:light;
+}
+:root:not([data-theme="dark"]) {
+  --theme-page:#f1f3f4;
+  --theme-surface:#fff;
+  --theme-soft:#edf0f1;
+  --theme-positive-bg:#e4f2e8;
+  --theme-line:#d7dedb;
+  --theme-ink:#161d1b;
+  --theme-muted:#53605b;
+  --theme-accent:#146738;
+  --green:#156b3d;
+  --button-fill:#156b3d;
+  --button-hover:#105631;
+  --button-ink:#fff;
+  --header-glass:#f1f3f4f4;
+  --hero-glow:#d7ecdf;
+  --ps-shadow:0 12px 30px #1829250d;
+  --ps-inset:0 0 0 1px #172e230d;
+}
+:root[data-theme="dark"] {
+  --theme-page:#111417;
+  --theme-surface:#1b2024;
+  --theme-soft:#242b30;
+  --theme-positive-bg:#20392e;
+  --theme-line:#37434a;
+  --theme-ink:#f2f5f4;
+  --theme-muted:#b1bfbb;
+  --theme-accent:#79dda2;
+  --green:#79dda2;
+  --button-fill:#79dda2;
+  --button-hover:#a0e9bc;
+  --button-ink:#11271b;
+  --header-glass:#1b2024f2;
+  --hero-glow:#1c3e32;
+  --ps-focus:#9ce8b9;
+  --ps-shadow:0 14px 32px #00000028;
+  --ps-inset:0 0 0 1px #ffffff12;
+  color-scheme:dark;
+}
+:root, :root[data-theme="dark"], :root:not([data-theme="dark"]) { --panel-radius:var(--ps-radius); }
+body, .mp-live { color:var(--theme-ink); font-family:var(--ps-type); }
+body { background-color:var(--theme-page); }
+:is(h1,h2,h3,.brand,.mp-card-title,.mp-card-price,.mp-detail-price,.balance-value) {
+  font-family:var(--ps-display);
+  letter-spacing:-.028em;
+}
+:is(h1,h2,.mp-card-price,.mp-detail-price,.balance-value) { font-weight:750; }
+:is(time,.amount,.price,.balance-value,.operation-amount,.mp-card-price,.mp-detail-price,.mp-message-meta,.execution-money strong) { font-variant-numeric:tabular-nums; }
+::selection { background:var(--theme-positive-bg); color:var(--theme-ink); }
+:is(button,a,input,textarea,select,summary):focus-visible {
+  outline:2px solid var(--ps-focus);
+  outline-offset:3px;
+}
+:is(input,textarea)::placeholder { color:var(--theme-muted); opacity:1; }
+input,textarea { caret-color:var(--theme-accent); }
+:is(.panel,.how-card,.finance-disclosure,.execution-next,.dialog,.mp-thread-shell,.mp-chat-list,.mp-inbox) {
+  border-radius:var(--ps-radius);
+}
+:is(.panel,.mp-thread-shell,.mp-chat-list,.auth-content .profile-panel) {
+  box-shadow:var(--ps-inset);
+}
+:is(.dialog,.profile-menu,.notifications-panel,.auth-content .profile-panel) { box-shadow:var(--ps-shadow); }
+:is(.button,.profile-button,.mp-search,.mp-select,.mp-chat-row,.mp-peer-composer,.interview-composer) {
+  border-radius:var(--ps-control);
+}
+:is(.button.primary,.mp-live .button.primary) { box-shadow:none; }
+:is(.button.primary,.mp-live .button.primary):not(:disabled) {
+  background:var(--button-fill); color:var(--button-ink);
+}
+:is(.button.primary,.mp-live .button.primary):hover:not(:disabled) {
+  background:var(--button-hover); color:var(--button-ink);
+}
+:is(.button.secondary,.mp-live .button.secondary):hover:not(:disabled) {
+  background:var(--theme-soft); color:var(--theme-ink);
+}
+:is(.mp-message,.interview-message,.message) { border-radius:19px; }
+:is(.mp-message-meta,.execution-timeline time) { color:var(--theme-muted); }
+:is(.badge,.mp-status,.mp-category) { font-weight:550; }
+:is(.badge.green,.mp-status.published) { background:var(--theme-positive-bg); color:var(--theme-accent); }
+:is(.mp-chat-row[aria-current="true"],.mp-chat-row.selected,.mp-chat-row.active) {
+  background:var(--theme-positive-bg); box-shadow:0 0 0 1px color-mix(in srgb,var(--theme-accent) 32%,transparent);
+}
+.auth-shell {
+  background:radial-gradient(ellipse at 50% 1%,var(--hero-glow),transparent 60%),var(--theme-page);
+}
+.auth-logo { filter:drop-shadow(0 10px 16px #0f713d30); }
+.execution-result {
+  background:var(--theme-surface);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--theme-accent) 28%,transparent);
+}
+.execution-result h2 { color:var(--theme-accent); }
+.execution-escrow .section-title > strong { color:var(--theme-accent); font-variant-numeric:tabular-nums; }
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-reduced-motion="true"]) :is(.button,.profile-button,.mp-chat-row,.live-primary-nav button,.mp-tabs button,.mp-source-button) {
+    transition:background-color 170ms var(--ps-ease),border-color 170ms var(--ps-ease),color 170ms var(--ps-ease),box-shadow 180ms var(--ps-ease),transform 140ms var(--ps-ease);
+  }
+  :root:not([data-reduced-motion="true"]) :is(.button,.profile-button):active:not(:disabled) { transform:scale(.975); }
+  :root:not([data-reduced-motion="true"]) .auth-logo {
+    animation:ps-mark-enter 520ms var(--ps-ease) both;
+  }
+  :root:not([data-reduced-motion="true"]) .execution-result {
+    animation:ps-result-enter 360ms var(--ps-ease) both;
+  }
+  :root:not([data-reduced-motion="true"]) .execution-result h2 {
+    animation:ps-settle-ink 670ms var(--ps-ease) both;
+  }
+  :root:not([data-reduced-motion="true"]) .execution-operation > span {
+    animation:ps-ledger-stamp 440ms var(--ps-ease) both;
+  }
+}
+@keyframes ps-mark-enter {
+  from { transform:perspective(420px) rotateY(-27deg) rotateX(10deg) scale(.92); opacity:.58; }
+  to { transform:perspective(420px) rotateY(0deg) rotateX(0deg) scale(1); opacity:1; }
+}
+@keyframes ps-result-enter {
+  from { transform:translateY(7px); opacity:.6; }
+  to { transform:translateY(0); opacity:1; }
+}
+@keyframes ps-settle-ink {
+  from { color:var(--theme-ink); }
+  to { color:var(--theme-accent); }
+}
+@keyframes ps-ledger-stamp {
+  from { transform:perspective(360px) rotateY(-28deg) scale(.91); opacity:.62; }
+  to { transform:perspective(360px) rotateY(0deg) scale(1); opacity:1; }
+}
+
+/* Center the first message line on the buttons and grow for longer drafts. */
+.mp-peer-composer textarea,
+.chat-content .mp-live.mp-alternative .mp-peer-composer textarea {
+  box-sizing: border-box;
+  block-size: 44px;
+  min-block-size: 44px;
+  max-block-size: 124px;
+  line-height: 20px;
+  padding-block: 12px;
+}
+@supports (field-sizing: content) {
+  .mp-peer-composer textarea,
+  .chat-content .mp-live.mp-alternative .mp-peer-composer textarea {
+    field-sizing: content;
+    block-size: auto;
+  }
+}
+
+/* The photo, labels and adjacent cards keep their spacing on hover. */
+.mp-alternative .mp-listing-card .mp-card-body {
+  padding: 12px 4px 4px;
+  gap: 5px;
+}
+.mp-alternative .mp-listing-card .mp-card-body > .alt-heart {
+  right: 0;
+  top: 6px;
+}
+
+/* Finance history: visually attach the time-zone note to its heading. */
+.finance-history > .finance-history-heading {
+  margin-block-end: 8px;
+}
+.finance-history > .finance-history-heading + p.muted {
+  margin: 0 0 14px;
+  padding: 0;
+  text-align: start;
+  font-size: .875rem;
+  line-height: 1.45;
+}
+
+/* The entire listing button already opens the listing and has an accessible name. */
+.mp-deal-listing > .mp-deal-listing-link > span > small {
+  display: none;
+}
+
+/* Matched header controls and a stable, anchored notification list. */
+.app-header .header-menus {
+  --ps-header-control-size: 52px;
+}
+.app-header .header-menus :is(.notification-bell, .profile-button) {
+  box-sizing: border-box;
+  block-size: var(--ps-header-control-size);
+  min-block-size: var(--ps-header-control-size);
+}
+.app-header .header-menus .notification-bell {
+  inline-size: var(--ps-header-control-size);
+  min-inline-size: var(--ps-header-control-size);
+}
+@media (max-width: 760px) {
+  .app-header .header-menus { --ps-header-control-size: 40px; }
+}
+.notifications-dropdown.notification-center {
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  inline-size: min(360px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 8px;
+  max-block-size: min(65dvh, 480px);
+  overscroll-behavior: contain;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform-origin: top right;
+}
+.notification-center[data-state="closed"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.notification-center .notifications-title {
+  margin: 0;
+  padding: 8px 8px 10px;
+}
+.notification-center .notification-list { gap: 0; }
+.notification-center .notification-item {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 11px 8px;
+  text-align: start;
+}
+.notification-center .notification-item + .notification-item {
+  border-block-start: 1px solid var(--theme-line);
+}
+.notification-center .notification-item.unread {
+  background: color-mix(in srgb, var(--theme-accent) 6%, var(--theme-surface));
+}
+.notification-center .notification-item:is(:hover, :focus-visible) {
+  background: var(--theme-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced-motion="true"]) .notifications-dropdown.notification-center {
+    transition: opacity 170ms ease-out, transform 240ms cubic-bezier(.16, 1, .32, 1), visibility 0s linear;
+    transform: translateY(0);
+  }
+  :root:not([data-reduced-motion="true"]) .notifications-dropdown.notification-center[data-state="closed"] {
+    transform: translateY(-7px);
+    transition-delay: 0s, 0s, 240ms;
+  }
+}
+
+/* Selected dialogs use the site's neutral surface, not a bright edge. */
+.chat-content .mp-alternative .mp-chat-row.selected,
+.mp-live.mp-alternative .mp-chat-row.selected,
+.mp-chat-row[aria-current="true"] {
+  background: color-mix(in srgb, var(--theme-soft) 90%, var(--theme-ink));
+  box-shadow: none;
+}
+
+/* Match the 8px side inset above and below the scrolling chat rows. */
+.chat-content .mp-alternative .mp-chat-list {
+  padding-block: 8px;
+  scroll-padding-block: 8px;
+}
+
+/* Match the tabs' leading edge to the page heading and workspace. */
+.live-home-tabs {
+  gap: 8px 24px;
+  flex-wrap: wrap;
+}
+.live-home-tabs > button,
+.live-home-tabs > button[aria-current="page"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  line-height: 1.25;
+}
+.live-home-tabs > button:hover { color: var(--theme-ink); }
+.live-home-tabs > button[aria-current="page"] {
+  color: var(--theme-accent);
+}
+
+.live-deals-header { display:flex; justify-content:flex-end; margin-bottom:24px; }
+.live-deals-header > .button { min-height:44px; padding:0 16px; }
+@media (max-width:540px) { .live-deals-header { justify-content:flex-start; } }
+
+/* Finance headings and values start on the same column inset. */
+.finance-history-body :is(th, td):nth-child(n+2) {
+  padding-inline-start: clamp(12px, 2vw, 18px);
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+.finance-history-body td:nth-child(n+2) { white-space: nowrap; }
+
+.live-primary-nav .nav-contracts { white-space:nowrap; }
+@media (min-width:701px) and (max-width:1100px) {
+  .header-inner .live-primary-nav { gap:2px; margin-inline-start:0; }
+  .header-inner .live-primary-nav > button { padding-inline:8px; }
+}
+.workflow-top > .stepper:only-child { margin-inline:auto; }
+.prompt-aside .prompt-clock { margin:8px 0 0; line-height:1.55; }
+@media (max-width:850px) {
+  .prompt-layout > .prompt-aside:has(.prompt-clock) { display:block; min-width:0; }
+}
+
+/* One shared control layout for both contract views. */
+.deals-workspace > .deals-list-toolbar {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,228px));
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.deals-workspace .deals-list-toolbar > :is(.deal-sort,.deal-status-filter) {
+  display:block;
+  min-width:0;
+  margin:0;
+}
+.deals-workspace .deals-list-toolbar :is(.deal-sort,.deal-status-filter) > select {
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  height:52px;
+  min-height:52px;
+  border:0;
+  border-radius:14px;
+  padding:0 48px 0 16px;
+  background-color:var(--theme-surface);
+  color:var(--theme-ink);
+  font-family:inherit;
+  font-size:16px;
+  font-weight:400;
+  line-height:1.4;
+}
+
+.deals-workspace .deals-desktop > table { table-layout:fixed; }
+.deals-workspace .deals-desktop th:nth-child(1) { width:27%; }
+.deals-workspace .deals-desktop th:nth-child(2) { width:20%; }
+.deals-workspace .deals-desktop th:nth-child(3) { width:20%; }
+.deals-workspace .deals-desktop th:last-child { width:56px; }
+.deals-workspace .deals-desktop .deal-cell,
+.deals-workspace .deals-desktop .deal-cell > div { min-width:0; }
+.deals-workspace .deals-desktop .deal-cell > .deal-icon { flex-shrink:0; }
+.deals-workspace .deals-desktop .deal-cell .badge { white-space:normal; }
+.deals-workspace .deals-desktop :is(.table-link,td.muted) { overflow-wrap:anywhere; }
+.deals-workspace .deals-table .empty-inline > p { min-block-size:1.65em; }
+@media (max-width:560px) {
+  .deals-workspace .deals-table .empty-inline > p { min-block-size:3.3em; }
+}
+@media (max-width:420px) {
+  .deals-workspace > .deals-list-toolbar { grid-template-columns:minmax(0,1fr); }
+}
