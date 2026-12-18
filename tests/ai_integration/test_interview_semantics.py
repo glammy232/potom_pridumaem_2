@@ -327,3 +327,18 @@ def test_cancelled_old_deadline_never_erases_other_conditions_or_calls_model():
     assert not result.ready_for_generation
     assert result.assistant_message.count('?')==1
     assert result._active_question['field']=='confirmation_deadline_at'
+
+
+def test_invalid_period_keeps_handover_until_period_is_resolved():
+    previous = dict(starts_at='2027-01-01T00:00:00Z', ends_at_exclusive='2027-07-01T00:00:00Z',
+                    handover_deadline_at='2027-01-03T00:00:00Z')
+    result = apply_turn(turn(dict(ends_at_exclusive='2026-12-01T00:00:00Z')), payload(previous))
+    assert result['terms']['handover_deadline_at'] == previous['handover_deadline_at']
+    assert result['conflicting_fields'] and not result['ready_for_generation']
+
+
+def test_valid_period_change_keeps_compatible_handover():
+    previous = dict(starts_at='2027-01-01T00:00:00Z', ends_at_exclusive='2027-07-01T00:00:00Z',
+                    handover_deadline_at='2027-01-03T00:00:00Z')
+    result = apply_turn(turn(dict(starts_at='2027-01-02T00:00:00Z')), payload(previous))
+    assert result['terms']['handover_deadline_at'] == previous['handover_deadline_at']
