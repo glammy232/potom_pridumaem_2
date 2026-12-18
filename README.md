@@ -49,24 +49,41 @@ python3 docs/metrics/check_results.py
 
 ## Архитектура
 
+Сценарий с главной при включённой ранней сверке:
+
 ```mermaid
-flowchart LR
-    A[Описание / переписка] --> B[Интервью и черновик]
-    B --> C[Смысловая и формальная проверки]
-    C --> D[Подписи сторон]
-    D --> E[Резервирование → выплата / возврат]
-    C -- Уточнение --> B
+flowchart TD
+    U[Исходный запрос и ответы] --> I[AI-интервьюер: собирает условия]
+    I --> D[Черновик условий]
+    D --> F[Шаблонный снимок DSL + формальная проверка]
+    F -- Допустим --> K[Ранний AI-критик: сверяет смысл]
+    U -. Исходные реплики .-> K
+    F -- Ошибка сроков / правил --> I
+    K -- Один уточняющий вопрос --> I
+    K -- passed --> S[Сводка и подтверждение сумм]
+    S --> C[AI-композер: формирует DSL]
+    C --> V[Backend: соответствие условиям + BFS]
+    V -- multi_agent --> L[Поздний AI-критик: DSL + отчёт]
+    L -- Нужно уточнение --> I
+    L -- Технический repair в пределах бюджета --> C
+    V -- baseline: valid --> A[Версия, подписи двух сторон]
+    L -- valid, без блокирующих замечаний --> A
+    A --> E[Движок: резервирование, выплата или возврат]
 ```
 
-| Технология | Роль в PayScrow |
+Ранний критик сравнивает исходный запрос и черновик, поздний — DSL и отчёт проверки. Ошибка модели или формальной проверки не разрешает выпуск. Для объявления условия извлекаются из разрешённой публичной переписки; ранняя сверка с главной не подменяет этот путь.
+
+### Используемые технологии
+
+| Технология | Назначение |
 |---|---|
-| React, TypeScript, Vite | Интерфейс сделки, чаты и объявления — `frontend/` |
-| Python, FastAPI | API и оркестрация сделки — `backend/` |
-| DeepSeek, RAG | Сбор условий, генерация DSL и смысловой критик — `ai_adapter/`, `backend/home_review.py` |
-| Pydantic, JSON Schema | Общие DTO и проверка структуры договора — `shared/` |
-| BFS, детерминированный движок | Проверка состояний и исполнение финансовых правил — `backend/domain/` |
-| PostgreSQL, SQLAlchemy, Alembic | Хранение и миграции; SQLite для локального запуска |
-| pytest, Node.js test runner, GitHub Actions | Автотесты и CI на SQLite/PostgreSQL; доказательства — `docs/metrics/` |
+| <img src="docs/assets/tech/react.svg" width="32" alt="React"> <img src="docs/assets/tech/typescript.svg" width="32" alt="TypeScript"> <img src="docs/assets/tech/vite.svg" width="32" alt="Vite"> | **React, TypeScript, Vite** — интерфейс сделки, чаты и объявления. |
+| <img src="docs/assets/tech/python.svg" width="32" alt="Python"> <img src="docs/assets/tech/fastapi.svg" width="32" alt="FastAPI"> | **Python, FastAPI** — API и оркестрация сделки. |
+| AI / RAG | **DeepSeek, RAG** — интервьюер, композер, критик и контекст ролей. |
+| DTO / DSL | **Pydantic, JSON Schema** — структура условий и договора. |
+| BFS | **Верификатор и движок** — исследование состояний и исполнение финансовых правил. |
+| <img src="docs/assets/tech/postgresql.svg" width="32" alt="PostgreSQL"> | **PostgreSQL, SQLAlchemy, Alembic** — хранение и миграции; SQLite для локального запуска. |
+| <img src="docs/assets/tech/githubactions.svg" width="32" alt="GitHub Actions"> | **pytest, Node.js test runner, GitHub Actions** — тесты и CI на SQLite/PostgreSQL. |
 
 AI собирает условия и проверяет смысл; backend проверяет права, сроки, версии, подписи и соответствие DSL условиям. BFS исследует ограниченную модель состояний; превышение бюджета не считается успехом. Движение денег выполняет программный движок, атомарно и идемпотентно. Поздние режимы `baseline` / `multi_agent` существуют отдельно от ранней сверки; `baseline` сам по себе её не отключает.
 
@@ -105,7 +122,7 @@ npm ci
 npm run dev
 ```
 
-Интерфейс: http://127.0.0.1:5173 · API: http://127.0.0.1:8000/docs.
+После локального запуска: интерфейс — http://127.0.0.1:5173, документация API — http://127.0.0.1:8000/docs.
 
 По умолчанию включён офлайн `fixture`: принимает структурированный JSON, не распознаёт свободную речь ([примеры](shared/examples/v0.2)). Для живого интервью замените/добавьте в `.env` и перезапустите backend:
 
@@ -113,6 +130,7 @@ npm run dev
 AI_PROVIDER=deepseek
 DEEPSEEK_API_KEY=<ваш ключ>
 DEEPSEEK_MODEL=deepseek-flash
+HOME_PROPOSAL_REVIEW=1
 ```
 
 Ключ не коммитить. Фактический провайдер в `/health` — `ai_runtime_provider`; `ai_provider=gigachat` оставлен для совместимости интерфейса.
