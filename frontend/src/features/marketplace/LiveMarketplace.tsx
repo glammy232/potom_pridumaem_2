@@ -14,8 +14,24 @@ export default function LiveMarketplace({route,navigate}:{route:string;navigate:
   const current=useRef<MarketplaceState|null>(null);
   const saving=useRef(false);
   const active=useRef(true);
-  const load=async()=>{const value=await request('/marketplace/state');if(active.current){current.current=value;setState(value);}};
-  useEffect(()=>{active.current=true;void load().catch(e=>setError(e.message));const timer=setInterval(()=>{if(!saving.current)void load().catch(e=>setError(e.message));},4000);return()=>{active.current=false;clearInterval(timer);};},[]);
+  const [loadError,setLoadError]=useState('');
+  const flight=useRef<{controller:AbortController;promise:Promise<void>}|null>(null);
+  const load=():Promise<void>=>{
+    if(flight.current)return flight.current.promise;
+    const task={controller:new AbortController(),promise:Promise.resolve()};
+    let timedOut=false;
+    const timeout=setTimeout(()=>{timedOut=true;task.controller.abort();},15000);
+    task.promise=(async()=>{try{
+      const value=await request('/marketplace/state',undefined,task.controller.signal);
+      if(active.current&&!task.controller.signal.aborted){current.current=value;setState(value);setLoadError('');}
+    }catch(e){
+      if(!active.current||task.controller.signal.aborted&&!timedOut)return;
+      const message=timedOut?'Не удалось загрузить объявления и чаты. Повторите загрузку.':(e as Error).message;
+      setLoadError(message);throw Error(message);
+    }finally{clearTimeout(timeout);if(flight.current===task)flight.current=null;}})();
+    flight.current=task;return task.promise;
+  };
+  useEffect(()=>{active.current=true;void load().catch(()=>{});const timer=setInterval(()=>{if(!saving.current)void load().catch(()=>{});},4000);return()=>{active.current=false;flight.current?.controller.abort();flight.current=null;clearInterval(timer);};},[]);
   const run=async<T,>(fn:()=>Promise<T>,message='Сохраняем изменения…'):Promise<T>=>{if(saving.current)throw Error('Дождитесь сохранения');saving.current=true;setBusyMessage(message);setBusy(true);setError('');try{return await fn();}catch(e){setError((e as Error).message);throw e;}finally{saving.current=false;setBusy(false);}};
   const saveListing=async(listing:Listing)=>run(async()=>{
     const existing=current.current?.listings.find(x=>x.id===listing.id);
@@ -34,9 +50,9 @@ export default function LiveMarketplace({route,navigate}:{route:string;navigate:
       if(c.unread===0&&old.unread>0){const seq=(old as typeof old&{lastSeq:number}).lastSeq;void request(`/conversations/${c.id}/read`,{seq}).then(load).catch(e=>setError(e.message));return;}
     }
   };
-  if(!state)return <div className="loading-state">{error?<><p>{error}</p><Button onClick={()=>void load().catch(e=>setError(e.message))}>Повторить</Button></>:'Загружаем объявления…'}</div>;
+  if(!state)return <div className="loading-state">{error||loadError?<><p>{error||loadError}</p><Button onClick={()=>void load().catch(()=>{})}>Повторить</Button></>:'Загружаем объявления…'}</div>;
   return <div className="mp-alternative mp-live">
-    {error&&<Notice tone="danger">{error}</Notice>}
+    {(error||loadError)&&<Notice tone="danger">{error||loadError}</Notice>}
     {busy&&<div className="mp-live-progress" role="status">{busyMessage}</div>}
     <Marketplace state={state} route={route} navigate={navigate} onChange={update} onCreateDraft={()=>{}}
       live={{saveListing,deleteListing:async id=>run(async()=>{await request(`/listings/${id}/delete`,{});await load();}),hideConversation:async (id,scope="self")=>run(async()=>{await request(`/conversations/${id}/hide`,{scope});await load();navigate('/chats');}),contact:async listing=>run(async()=>{const c=await request(`/listings/${listing.id}/conversation`,{});await load();return c.id;}),

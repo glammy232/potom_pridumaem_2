@@ -58,7 +58,7 @@ class VerificationIssue(Model):
 class AnalysisLimits(Model):
     states: StrictInt = Field(default=100_000, ge=1)
     transitions: StrictInt = Field(default=500_000, ge=1)
-    elapsed_ms: StrictInt = Field(default=10000, ge=1)
+    elapsed_ms: StrictInt = Field(default=25000, ge=1)
 
 class VerificationResult(Model):
     valid: bool
@@ -71,7 +71,7 @@ class VerificationResult(Model):
     transitions_explored: int = 0
     elapsed_ms: int = 0
     limits: AnalysisLimits = Field(default_factory=AnalysisLimits)
-    verifier_version: str = '0.2.2'
+    verifier_version: str = '0.2.3'
     model_scope: str = 'bounded-template-v2-advance'
 
     @model_validator(mode='after')

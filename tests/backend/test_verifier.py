@@ -60,3 +60,16 @@ def test_bfs_detects_advance_money_creation_with_replay(make_contract,monkeypatc
     result=verify_contract(c)
     assert not result.valid and result.errors[0].code=='MONEY_NOT_CONSERVED'
     assert replay_counterexample(c,result.errors[0].counterexample)
+
+
+def test_annual_rental_completes_with_default_budget():
+    import json
+    from pathlib import Path
+    from shared.models import build_snapshot,Party,ExecutionContext
+    c=json.loads((Path(__file__).parent/'fixtures/annual-rental.json').read_text())
+    snapshot=build_snapshot(template=c['template'],terms=c['terms'],contract_id=c['id'],session_id='annual-regression',version=1,parties=[Party(party_id=r,wallet_id='w:'+r,login=r,role=r) for r in ('payer','payee')],context=ExecutionContext(initial_time=c['initial_time'],timezone=c['timezone']),property_address=c.get('property_address'))
+    result=verify_contract(snapshot)
+    assert result.valid,result.model_dump()
+    assert result.limits==AnalysisLimits()
+    assert result.states_explored<=result.limits.states
+    assert result.transitions_explored<=result.limits.transitions
