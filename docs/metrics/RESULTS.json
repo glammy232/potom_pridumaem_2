@@ -1,0 +1,83 @@
+{
+  "protocol_scope": "Observed thresholds on declared synthetic corpora; not production prevalence or external certification",
+  "g1": {
+    "n": 50,
+    "baseline": 42,
+    "critic": 50,
+    "accuracy": 1.0,
+    "relative_improvement": 0.19047619047619047
+  },
+  "critic_challenge": {
+    "n": 200,
+    "controls": 80,
+    "traps": 120,
+    "baseline": 99,
+    "critic": 192,
+    "baseline_accuracy": 0.495,
+    "critic_accuracy": 0.96,
+    "relative_improvement": 0.9393939393939394,
+    "percentage_point_gain": 46.5,
+    "saved": 93,
+    "harmed": 0,
+    "harness_errors": 0,
+    "wire_errors": 2,
+    "source_release": "/opt/payments/releases/annual-bfs-20261218-081418",
+    "strata": [
+      {
+        "kind": "correct",
+        "n": 80,
+        "baseline": 80,
+        "critic": 80
+      },
+      {
+        "kind": "contradiction",
+        "n": 40,
+        "baseline": 7,
+        "critic": 38
+      },
+      {
+        "kind": "circular",
+        "n": 40,
+        "baseline": 12,
+        "critic": 36
+      },
+      {
+        "kind": "no_exit",
+        "n": 40,
+        "baseline": 0,
+        "critic": 38
+      }
+    ],
+    "target_met": true,
+    "scope": "Separate200-case semantic challenge through actual API handlers;80 clean+120 traps; not G1 sample or production prevalence",
+    "semantic_audit": "provisional machine score; implementing-agent audit stored separately; not independent judging"
+  },
+  "formal_properties": {
+    "correct_api_prepared": 110,
+    "passed": 110,
+    "annual_retest_passed": true
+  },
+  "locked_funds": {
+    "tests": 6,
+    "rejected": 6,
+    "counterexamples_replayed": 6
+  },
+  "finances": {
+    "contracts": 113,
+    "pairs": 452,
+    "executions": 904,
+    "independent_ledger_checks": 452,
+    "includes_semantic_misses": [
+      "critic200-159",
+      "critic200-160",
+      "critic200-158"
+    ]
+  },
+  "criteria": {
+    "g1_accuracy_90": true,
+    "mandatory_properties_100": true,
+    "critic_relative_25_on_separate_challenge": true,
+    "all_tested_irreversible_locks_rejected": true,
+    "financial_replay_verified": true
+  }
+}

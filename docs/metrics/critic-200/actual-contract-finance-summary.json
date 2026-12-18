@@ -1,0 +1,16 @@
+{
+  "source_release": "/opt/payments/releases/annual-bfs-20261218-081418",
+  "actual_accepted_contracts": 83,
+  "expected_clean_contracts": 80,
+  "semantic_traps_accepted": [
+    "critic200-159",
+    "critic200-160",
+    "critic200-158"
+  ],
+  "replay_pairs": 332,
+  "executions": 664,
+  "independent_ledger_checks": 332,
+  "all_financial_checks_passed": true,
+  "production_database_writes": false,
+  "scope": "Every B-arm actually prepared contract, including semantic misses; pure production emulator engine and independent ledger reconciliation, not production signing/transfers"
+}

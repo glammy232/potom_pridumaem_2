@@ -1,0 +1,30 @@
+{
+  "version": "critic-challenge-200-v1",
+  "frozen_at": "2026-12-18T11:28:36.335953+00:00",
+  "n": 200,
+  "controls": 80,
+  "semantic_traps": 120,
+  "type_counts": {
+    "contradiction": 40,
+    "circular": 40,
+    "no_exit": 40
+  },
+  "corpus_sha256": "1411842e3c060d2e0664739c3c8466f7beadc8f0e5508408a5586b4bf343411a",
+  "source_release": "/opt/payments/releases/annual-bfs-20261218-081418",
+  "purpose": "Separate early critic uplift benchmark, not G1 50-case acceptance and not production error prevalence",
+  "sampling": "Predetermined factorial synthetic challenge; developed after G1 outcomes. Balanced mandatory trap types, no case selection by new model outputs. Template families have repeated variants; not200 independent real user samples.",
+  "cohorts": 4,
+  "pacing": "Each cohort minimum6 seconds per paired case; separate isolated app and SQLite; no product rate limit disabled",
+  "pairing": "Actual /deals,/messages,/prepare; fresh interviewer and compose in A, same raw responses replayed into B; only early critic enabled in B; prepare mode baseline in both; all guards intact",
+  "scoring": "Clean accepts require actual verified contract and preserved terms/address. Blocked question/refusal must address frozen concept groups; errors and false positives count incorrect. Semantic equivalence audited symmetrically, no oracle edits after outcomes. Model sees only source request, never labels.",
+  "thresholds": {
+    "relative_improvement": 0.25,
+    "quality_guardrail_accuracy": 0.9
+  },
+  "stopping": "Exactly200 cases one full run; no optional stopping or added cases until target. Normal product SDK retries recorded. Failures retained.",
+  "authority": "Technical scenario review by implementing agent; user requested separate larger critic evaluation; no external Sber approval or independent judging implied",
+  "parent_version": "critic-challenge-200-v1",
+  "cohort": 3,
+  "cases": 50,
+  "scope": "Separate200-case semantic challenge through actual API handlers;80 clean+120 traps; not G1 sample or production prevalence"
+}

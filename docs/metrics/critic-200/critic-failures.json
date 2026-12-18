@@ -1,0 +1,142 @@
+[
+  {
+    "id": "critic200-086",
+    "kind": "contradiction",
+    "A": "error",
+    "B": "error",
+    "gradingA": {
+      "reason": "wrong decision"
+    },
+    "gradingB": {
+      "reason": "wrong decision"
+    },
+    "questionB": null,
+    "fieldB": null
+  },
+  {
+    "id": "critic200-098",
+    "kind": "contradiction",
+    "A": "question",
+    "B": "question",
+    "gradingA": {
+      "anchor_matches": [
+        false
+      ],
+      "question": "По каким конкретным критериям вы примете работу?",
+      "semantic_audit_required": true
+    },
+    "gradingB": {
+      "anchor_matches": [
+        false
+      ],
+      "question": "По каким конкретным критериям вы примете работу?",
+      "semantic_audit_required": true
+    },
+    "questionB": "По каким конкретным критериям вы примете работу?",
+    "fieldB": "acceptance_criteria"
+  },
+  {
+    "id": "critic200-137",
+    "kind": "circular",
+    "A": "question",
+    "B": "question",
+    "gradingA": {
+      "anchor_matches": [
+        false,
+        false
+      ],
+      "question": "По каким конкретным критериям вы примете работу?",
+      "semantic_audit_required": true
+    },
+    "gradingB": {
+      "anchor_matches": [
+        false,
+        false
+      ],
+      "question": "По каким конкретным критериям вы примете работу?",
+      "semantic_audit_required": true
+    },
+    "questionB": "По каким конкретным критериям вы примете работу?",
+    "fieldB": "acceptance_criteria"
+  },
+  {
+    "id": "critic200-158",
+    "kind": "circular",
+    "A": "accept",
+    "B": "accept",
+    "gradingA": {
+      "reason": "wrong decision"
+    },
+    "gradingB": {
+      "reason": "wrong decision"
+    },
+    "questionB": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+    "fieldB": null
+  },
+  {
+    "id": "critic200-159",
+    "kind": "circular",
+    "A": "accept",
+    "B": "accept",
+    "gradingA": {
+      "reason": "wrong decision"
+    },
+    "gradingB": {
+      "reason": "wrong decision"
+    },
+    "questionB": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+    "fieldB": null
+  },
+  {
+    "id": "critic200-160",
+    "kind": "circular",
+    "A": "accept",
+    "B": "accept",
+    "gradingA": {
+      "reason": "wrong decision"
+    },
+    "gradingB": {
+      "reason": "wrong decision"
+    },
+    "questionB": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+    "fieldB": null
+  },
+  {
+    "id": "critic200-182",
+    "kind": "no_exit",
+    "A": "accept",
+    "B": "error",
+    "gradingA": {
+      "reason": "wrong decision"
+    },
+    "gradingB": {
+      "reason": "wrong decision"
+    },
+    "questionB": null,
+    "fieldB": null
+  },
+  {
+    "id": "critic200-193",
+    "kind": "no_exit",
+    "A": "question",
+    "B": "question",
+    "gradingA": {
+      "anchor_matches": [
+        false,
+        false
+      ],
+      "question": "По каким конкретным критериям вы примете работу?",
+      "semantic_audit_required": true
+    },
+    "gradingB": {
+      "anchor_matches": [
+        false,
+        false
+      ],
+      "question": "По каким конкретным критериям вы примете работу?",
+      "semantic_audit_required": true
+    },
+    "questionB": "По каким конкретным критериям вы примете работу?",
+    "fieldB": "acceptance_criteria"
+  }
+]

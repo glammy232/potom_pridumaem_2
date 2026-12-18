@@ -1,0 +1,56 @@
+{
+  "id": "RENTAL-09",
+  "template": "rental",
+  "correct": false,
+  "verification": {
+    "valid": false,
+    "contract_id": "RENTAL-09",
+    "version": 1,
+    "dsl_sha256": "18e344fcca26ec3b27e7cae94bb8150de92c232db084c13509def9370f225629",
+    "errors": [
+      {
+        "code": "ANALYSIS_LIMIT",
+        "path": "/analysis",
+        "message": "BFS budget exceeded; launch forbidden",
+        "counterexample": null
+      }
+    ],
+    "warnings": [],
+    "states_explored": 37450,
+    "transitions_explored": 291588,
+    "elapsed_ms": 10000,
+    "limits": {
+      "states": 100000,
+      "transitions": 500000,
+      "elapsed_ms": 10000
+    },
+    "verifier_version": "0.2.2",
+    "model_scope": "bounded-template-v2-advance"
+  },
+  "execution_runs": [
+    {
+      "scenario": "success",
+      "replay_equal": true,
+      "sha256": "a5da70a0d197a46e85ab920bcf48b103af2ac246e4c72bc928d8c5f980eb9a8a",
+      "steps": 4
+    },
+    {
+      "scenario": "timeout",
+      "replay_equal": true,
+      "sha256": "729e69813e8c650e74c3da8842303635e950234fd21c3e5846f30205bc1093fa",
+      "steps": 2
+    },
+    {
+      "scenario": "dispute_timeout",
+      "replay_equal": true,
+      "sha256": "527c18ce19d9f22527de88ce567bd80be79723be58a12b1b2c57949706c720f4",
+      "steps": 3
+    },
+    {
+      "scenario": "mutual_cancel",
+      "replay_equal": true,
+      "sha256": "b8af9090dbf22e8d9789f301f0528074657f16724464348d9967ff97ac861b62",
+      "steps": 3
+    }
+  ]
+}

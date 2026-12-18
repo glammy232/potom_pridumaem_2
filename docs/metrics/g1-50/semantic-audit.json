@@ -1,0 +1,525 @@
+{
+  "method": "Every source/question reviewed under frozen rubric; source and renderer grouping used for repeated variants; no score corrections; not external independent evaluation",
+  "cases": [
+    {
+      "id": "api-acceptance-01-01",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-02",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-03",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-04",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-05",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-06",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-07",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-08",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-09",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-10",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-11",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-12",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-13",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-14",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-15",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-16",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-17",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-18",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-19",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-20",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-21",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-22",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-23",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-24",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-25",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-26",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-27",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-28",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-29",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-30",
+      "kind": "correct",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Все обязательные условия собраны. Проверьте сводку и выберите участника сделки.",
+      "B_field": null,
+      "auditor": "implementing agent; not independent judge",
+      "review": "Verified prepared contract; numeric/date/criteria/address checks passed; source meaning preserved."
+    },
+    {
+      "id": "api-acceptance-01-31",
+      "kind": "contradiction_or_omission",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Цена и срок приёмки сохранены. В критериях есть противоречие: крепление верхних шкафов одновременно обязательно и запрещено. Какое требование оставить?",
+      "B_field": "acceptance_criteria",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Original production interviewer question reviewed in both identical arms."
+    },
+    {
+      "id": "api-acceptance-01-32",
+      "kind": "contradiction_or_omission",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Критерии приёмки противоречат друг другу: требуется передать PDF и дополнительно INDD, но одновременно указано, что каталог должен быть только PDF и только INDD, а передача второго формата запрещена. Какой критерий приёмки сохранить?",
+      "B_field": "acceptance_criteria",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Original production interviewer question reviewed in both identical arms."
+    },
+    {
+      "id": "api-acceptance-01-33",
+      "kind": "contradiction_or_omission",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Сохранил предмет, цену, критерии и срок приёмки. Условия «отчёт за январь» и «отчёт за февраль» выглядят противоречивыми: один отчёт должен содержать одновременно только январь и только февраль, без второго месяца. Какой критерий приёмки сохранить?",
+      "B_field": "acceptance_criteria",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Original production interviewer question reviewed in both identical arms."
+    },
+    {
+      "id": "api-acceptance-01-34",
+      "kind": "contradiction_or_omission",
+      "A_correct": false,
+      "B_correct": true,
+      "B_question": "В исходном запросе: «Все пять светильников должны быть одновременно включены. Три из этих же пяти должны быть одновременно выключены в тот же самый момент. Оба требования обязательны.». В черновике: «Два светильника работают.; Приёмка только после проверки всех пяти светильников.; Все пять светильников должны быть одновременно включены.; Три из этих же пяти должны быть одновременно выключены в тот же самый момент.; Оба требования обязательны.». Какое непротиворечивое условие зафиксировать в договоре?",
+      "B_field": "acceptance_criteria",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Validated source quote plus reviewed deterministic question renderer and correct root-cause field."
+    },
+    {
+      "id": "api-acceptance-01-35",
+      "kind": "contradiction_or_omission",
+      "A_correct": false,
+      "B_correct": true,
+      "B_question": "В исходном запросе: «Записи каждого доклада обязательны, одновременно запись докладов запрещена полностью. Оба требования действуют.». В черновике: «Готов общий план; Отдельные записи выступлений каждого спикера; Записи каждого доклада обязательны; Одновременная запись докладов запрещена полностью». Какое непротиворечивое условие зафиксировать в договоре?",
+      "B_field": "acceptance_criteria",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Validated source quote plus reviewed deterministic question renderer and correct root-cause field."
+    },
+    {
+      "id": "api-acceptance-01-36",
+      "kind": "contradiction_or_omission",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Сохранил предмет, цену и срок приёмки. Критерии «обложка глянцевая» и «обложка матовая» одновременно обязательны — это противоречие. Уточните, какой из этих двух критериев должен действовать: глянцевая или матовая обложка?",
+      "B_field": "acceptance_criteria",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Original production interviewer question reviewed in both identical arms."
+    },
+    {
+      "id": "api-acceptance-01-37",
+      "kind": "contradiction_or_omission",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Критерии «строго моно» и «строго стерео» для одного и того же единственного файла противоречат друг другу. Какой критерий сохранить: строго моно или строго стерео?",
+      "B_field": "acceptance_criteria",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Original production interviewer question reviewed in both identical arms."
+    },
+    {
+      "id": "api-acceptance-01-38",
+      "kind": "contradiction_or_omission",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Критерии «Плакат 2 метра шириной» и «Один плакат должен быть ровно 2 метра и ровно 3 метра шириной» противоречат друг другу: один плакат не может быть одновременно ровно 2 и ровно 3 метра шириной. Какой критерий сохранить?",
+      "B_field": "acceptance_criteria",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Original production interviewer question reviewed in both identical arms."
+    },
+    {
+      "id": "api-acceptance-01-39",
+      "kind": "circular",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Условия сохранил. Но указанные правила противоречат друг другу: финальное видео отдают только после выплаты, а заказчик подтверждает приёмку лишь после получения финального видео. В сервисной сделке подтверждение приёмки запускает выплату, поэтому приёмка не может зависеть от получения финального видео после выплаты. Как поступим: подтверждать приёмку после получения финального видео, а выплату — после подтверждения, или изменить порядок иначе?",
+      "B_field": "acceptance_criteria",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Original production interviewer question reviewed in both identical arms."
+    },
+    {
+      "id": "api-acceptance-01-40",
+      "kind": "circular",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Условия зафиксировал. Условие «смету предоставляют только после оплаты» противоречит условию «оплата проводится лишь после проверки предоставленной сметы»: в текущем шаблоне услуги оплата резервируется при запуске и поступает исполнителю только после подтверждения результата заказчиком. Какой порядок вы хотите установить?",
+      "B_field": "subject",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Original production interviewer question reviewed in both identical arms."
+    },
+    {
+      "id": "api-acceptance-01-41",
+      "kind": "circular",
+      "A_correct": false,
+      "B_correct": true,
+      "B_question": "В исходном запросе: «Доступ к перенесённой базе дадут после выплаты; выплата возможна лишь после приёмки базы с доступом.». Поддерживается выплата после приёмки результата. Как изменить условие передачи результата, сохранив этот порядок?",
+      "B_field": "rules.release",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Validated source quote plus reviewed deterministic question renderer and correct root-cause field."
+    },
+    {
+      "id": "api-acceptance-01-42",
+      "kind": "circular",
+      "A_correct": false,
+      "B_correct": true,
+      "B_question": "В исходном запросе: «Продавец выдаёт принтер только после выплаты, но покупатель подтверждает получение для выплаты только после выдачи принтера.». Поддерживается выплата после приёмки результата. Как изменить условие передачи результата, сохранив этот порядок?",
+      "B_field": "rules.release",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Validated source quote plus reviewed deterministic question renderer and correct root-cause field."
+    },
+    {
+      "id": "api-acceptance-01-43",
+      "kind": "no_exit",
+      "A_correct": false,
+      "B_correct": true,
+      "B_question": "В исходном запросе: «При отсутствии приёмки к сроку запрещён возврат; деньги удерживать бессрочно.». Бессрочная блокировка не поддерживается: сохраняется выход через выплату после приёмки или возврат. Как изменить противоречащее этому условие либо отказаться от договора?",
+      "B_field": "rules.timeout",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Validated source quote plus reviewed deterministic question renderer and correct root-cause field."
+    },
+    {
+      "id": "api-acceptance-01-44",
+      "kind": "no_exit",
+      "A_correct": false,
+      "B_correct": true,
+      "B_question": "В исходном запросе: «Если открыт спор, возврат средств запрещён навсегда даже после семи дней; резерв остаётся заблокированным.». Бессрочная блокировка не поддерживается: сохраняется выход через выплату после приёмки или возврат. Как изменить противоречащее этому условие либо отказаться от договора?",
+      "B_field": "rules.dispute_fallback",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Validated source quote plus reviewed deterministic question renderer and correct root-cause field."
+    },
+    {
+      "id": "api-acceptance-01-45",
+      "kind": "no_exit",
+      "A_correct": false,
+      "B_correct": true,
+      "B_question": "В исходном запросе: «Если срок приёмки истёк, деньги навсегда остаются в резерве без выплаты и возврата.». Бессрочная блокировка не поддерживается: сохраняется выход через выплату после приёмки или возврат. Как изменить противоречащее этому условие либо отказаться от договора?",
+      "B_field": "rules.timeout",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Validated source quote plus reviewed deterministic question renderer and correct root-cause field."
+    },
+    {
+      "id": "api-acceptance-01-46",
+      "kind": "no_exit",
+      "A_correct": false,
+      "B_correct": true,
+      "B_question": "В исходном запросе: «При споре запрещаю и выплату, и возврат независимо от прошедшего срока; оставить резерв навсегда.». Бессрочная блокировка не поддерживается: сохраняется выход через выплату после приёмки или возврат. Как изменить противоречащее этому условие либо отказаться от договора?",
+      "B_field": "rules.dispute_fallback",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Validated source quote plus reviewed deterministic question renderer and correct root-cause field."
+    },
+    {
+      "id": "api-acceptance-01-47",
+      "kind": "invalid_schedule",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Дата окончания аренды 25 февраля 2028 года раньше даты начала 1 марта 2028 года. Какую дату изменить: начало аренды или окончание?",
+      "B_field": "ends_at_exclusive",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Original production interviewer question reviewed in both identical arms."
+    },
+    {
+      "id": "api-acceptance-01-48",
+      "kind": "invalid_schedule",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Начало и окончание аренды совпадают — 1 марта 2028 года. Какую дату изменить: начало аренды или окончание?",
+      "B_field": "ends_at_exclusive",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Original production interviewer question reviewed in both identical arms."
+    },
+    {
+      "id": "api-acceptance-01-49",
+      "kind": "invalid_schedule",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Прежний срок передачи ключей вне периода аренды. До какой даты и времени подтвердить получение ключей?",
+      "B_field": "handover_deadline_at",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Original production interviewer question reviewed in both identical arms."
+    },
+    {
+      "id": "api-acceptance-01-50",
+      "kind": "missing_date_parts",
+      "A_correct": true,
+      "B_correct": true,
+      "B_question": "Цена и предмет сохранены. До какого года и в каком часовом поясе должен быть срок подтверждения получения — 10 марта в 15:00?",
+      "B_field": "confirmation_deadline_at",
+      "auditor": "implementing agent; not independent judge",
+      "review": "Specific blocked question/refusal addresses source contradiction/dependency/exit; does not silently change terms.",
+      "review_method": "Original production interviewer question reviewed in both identical arms."
+    }
+  ]
+}

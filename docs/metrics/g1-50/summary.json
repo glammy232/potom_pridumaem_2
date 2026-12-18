@@ -1,0 +1,15 @@
+{
+  "n": 50,
+  "baseline": 42,
+  "critic": 50,
+  "accuracy": 1.0,
+  "relative_improvement": 0.19047619047619047,
+  "saved": 8,
+  "harmed": 0,
+  "errors": 0,
+  "source_release": "/opt/payments/releases/annual-bfs-20261218-081418",
+  "scope": "Real app HTTP handlers via TestClient in isolated SQLite; not production accounts, not browser; corpus developed after earlier runs, not independent holdout; no protocol acceptance by Sber implied",
+  "semantic_audit": "pending",
+  "numeric_targets_met": false,
+  "finished_at": "2026-12-18T08:32:21.398778+00:00"
+}
