@@ -1,0 +1,45 @@
+{
+  "n": 200,
+  "controls": 80,
+  "traps": 120,
+  "baseline": 99,
+  "critic": 192,
+  "baseline_accuracy": 0.495,
+  "critic_accuracy": 0.96,
+  "relative_improvement": 0.9393939393939394,
+  "percentage_point_gain": 46.5,
+  "saved": 93,
+  "harmed": 0,
+  "harness_errors": 0,
+  "wire_errors": 2,
+  "source_release": "/opt/payments/releases/annual-bfs-20261218-081418",
+  "strata": [
+    {
+      "kind": "correct",
+      "n": 80,
+      "baseline": 80,
+      "critic": 80
+    },
+    {
+      "kind": "contradiction",
+      "n": 40,
+      "baseline": 7,
+      "critic": 38
+    },
+    {
+      "kind": "circular",
+      "n": 40,
+      "baseline": 12,
+      "critic": 36
+    },
+    {
+      "kind": "no_exit",
+      "n": 40,
+      "baseline": 0,
+      "critic": 38
+    }
+  ],
+  "target_met": true,
+  "scope": "Separate200-case semantic challenge through actual API handlers;80 clean+120 traps; not G1 sample or production prevalence",
+  "semantic_audit": "provisional machine score; implementing-agent audit stored separately; not independent judging"
+}

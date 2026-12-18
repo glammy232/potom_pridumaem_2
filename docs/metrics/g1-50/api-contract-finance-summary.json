@@ -1,0 +1,10 @@
+{
+  "actual_prepared_contracts": 30,
+  "scenarios_per_contract": 4,
+  "replay_pairs": 120,
+  "executions": 240,
+  "independent_ledger_checks": 120,
+  "all_passed": true,
+  "production_database_writes": false,
+  "scope": "Actual API-prepared contracts, executed by same pure emulator engine and independently reconciled; no production signing or transfers"
+}

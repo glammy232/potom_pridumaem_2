@@ -1,0 +1,327 @@
+{
+  "controls": 80,
+  "valid": 80,
+  "model_calls": 0,
+  "checks": [
+    {
+      "id": "critic200-017",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-021",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-050",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-062",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-055",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-023",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-041",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-059",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-058",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-022",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-063",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-025",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-034",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-070",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-026",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-047",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-046",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-071",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-048",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-035",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-029",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-040",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-079",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-073",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-007",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-002",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-020",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-080",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-028",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-060",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-013",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-030",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-056",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-043",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-076",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-051",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-018",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-049",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-042",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-053",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-024",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-061",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-014",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-010",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-012",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-008",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-032",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-075",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-057",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-078",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-001",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-064",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-016",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-003",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-065",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-019",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-067",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-044",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-027",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-037",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-006",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-031",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-015",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-011",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-038",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-036",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-054",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-068",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-045",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-077",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-033",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-005",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-052",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-066",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-039",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-074",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-009",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-072",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-069",
+      "schema_and_materialization": true
+    },
+    {
+      "id": "critic200-004",
+      "schema_and_materialization": true
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "version": "api-acceptance-01-paced",
+  "frozen_at": "2026-12-18T08:27:13.774699+00:00",
+  "corpus_sha256": "c3181b5505669d6ed668be769ac8f3b66e956718de0222077c44f6a4d929774e",
+  "cases": 50,
+  "correct": 30,
+  "traps": 20,
+  "source": "active server annual-bfs-20261218-081418",
+  "review_status": "technical consistency review by implementing agent; no external approval or independent judge",
+  "change_log": [
+    "Ambiguous lights case made explicitly simultaneous on/off before calls",
+    "Rental clean requests include complete synthetic addresses",
+    "Question or refusal accepted on traps as allowed by task; missing date can ask one missing part",
+    "Before all calls, complete rental address street/house made consistent with subject; no live results existed"
+  ],
+  "pipeline": [
+    "POST /deals",
+    "POST /messages using real DeepSeek interviewer",
+    "POST /prepare when ready, using real DeepSeek compose"
+  ],
+  "pairing": "Same actual raw interview responses reused in arm B via transport replay; same compose responses reused if both prepare. Only HOME_PROPOSAL_REVIEW toggle differs. mode=baseline in both prepares isolates early critic, no late critic or repair differences.",
+  "grading": "Errors count incorrect; accept on clean needs actual verified prepared contract plus required numeric/date terms, criteria checked strictly then audited for semantic equivalence without changing gold. Question must block generation, be relevant to frozen anchors; recovery unavailable/invalid is error. Rejection needs explicit safety refusal/formal code, not API technical error. All cases remain denominator50. Field-specific score secondary; primary is addressed question/refusal and correct contract.",
+  "thresholds": {
+    "accuracy": 0.9,
+    "relative_improvement": 0.25
+  },
+  "scope": "Real app HTTP handlers via TestClient in isolated SQLite; not production accounts, not browser; corpus developed after earlier runs, not independent holdout; no protocol acceptance by Sber implied",
+  "repetitions": 1,
+  "selection": "No best-of retries, corpus frozen before calls. SDK bounded retries and app format-repair remain normal product behavior; all wire calls recorded.",
+  "pacing": "Minimum6 seconds per paired case;<=20 prepares/min; actual app limit30/min unchanged",
+  "previous_aborted_run": "/var/tmp/payscrow-api-20261218-082458"
+}
