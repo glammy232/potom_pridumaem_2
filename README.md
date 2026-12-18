@@ -204,7 +204,7 @@ docs/               Документация и границы реализац�
 | Кирилл Шалыгин | Backend, frontend и интеграция |
 | Дмитрий Баутов | AI-агенты, промпты, RAG и AI-стык |
 | Кирилл Каримов | DevOps, окружение и CI |
-| Егор Капылов | База данных, миграции и целостность |
+| Егор Копылов | База данных, миграции и целостность |
 | Артём Михеев | Тесты, эталоны, метрики и эксперимент |
 
 **Документация:** [разработка и проверки](docs/development.md) · [верификатор](docs/verifier-model.md) · [БД](docs/db-handoff.md) · [авансы аренды](docs/escrow-and-advances.md) · [OpenAPI](shared/openapi.json) · [правила вклада](CONTRIBUTING.md) · [задачи команды](https://github.com/glammy232/potom_pridumaem_2/issues)
