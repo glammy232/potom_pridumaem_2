@@ -148,9 +148,19 @@ def register_marketplace(app, store, service, session_user, data):
             if hidden:
                 messages=[m for m in messages if m['seq']>hidden.get('cleared_through_seq',0)]
             linked=max(visible,key=lambda d:d['updated_at']) if visible else None
+            sent_by_deal = {
+                deal['deal_id']: deal['creator_id']
+                for deal in deals if deal and deal.get('creator_id') in (user_id, peer)
+            }
+            def sent_contract_sender(message):
+                payload = message['payload'] or {}
+                if message['kind'] != 'system' or payload.get('event_type') != 'deal.sent':
+                    return {}
+                creator = sent_by_deal.get((payload.get('data') or {}).get('deal_id'))
+                return {'contractSenderId': creator} if creator else {}
             conversations.append(dict(id=c['id'],listingId=c['listing_id'],peerId=peer,peerName=peer_name,
                 title=(listing['title'] if listing else None) or (linked['title'] if linked else 'Переписка'),unread=c.get('unread_count',int(c['unread'])),lastSeq=c['last_seq'],
-                messages=[dict(id=m['id'],senderId=m['sender_id'],kind='contract' if m['kind']=='system' else 'text',text=m['text'] or (m['payload'] or {}).get('data',{}).get('text','Событие договора'),createdAt=m['created_at'].isoformat(),attachments=[dict(id=a['id'],name=a['name'],src=f"/api/v1/conversations/{c['id']}/messages/{m['id']}/images/{a['id']}") for a in (m['payload'] or {}).get('attachments',[])],readByPeer=m['sender_id']==user_id and m['seq']<=peer_read_seq) for m in messages],
+                messages=[dict(id=m['id'],senderId=m['sender_id'],kind='contract' if m['kind']=='system' else 'text',text=m['text'] or (m['payload'] or {}).get('data',{}).get('text','Событие договора'),createdAt=m['created_at'].isoformat(),attachments=[dict(id=a['id'],name=a['name'],src=f"/api/v1/conversations/{c['id']}/messages/{m['id']}/images/{a['id']}") for a in (m['payload'] or {}).get('attachments',[])],readByPeer=m['sender_id']==user_id and m['seq']<=peer_read_seq,**sent_contract_sender(m)) for m in messages],
                 assistantMessages=[],contract=dict(id=linked['deal_id'],title=linked['title'],status=linked['status']) if linked else None))
         return data(request,dict(schemaVersion=2,user=user_view,listings=[listing_view(r,user_id) for r in rows.values()],conversations=conversations))
 

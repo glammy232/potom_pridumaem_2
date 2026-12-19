@@ -32,6 +32,7 @@ export interface Listing {
 export interface PeerMessage {
   id: string;
   senderId: string | null;
+  contractSenderId?: string;
   kind: "text" | "contract";
   text: string;
   createdAt: string;
