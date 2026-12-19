@@ -362,3 +362,23 @@ def test_unchanged_candidates_are_not_presented_as_changes(status):
     from backend.draft_refresh_models import ExtractionResult
     result=ExtractionResult.model_validate(dict(schema_version='chat-contract-extraction.v1',source_hash='a'*64,template='sale',scenario_id='sale.used-electronics',scenario_version=1,fields={'subject':dict(value='Телефон',status=status,evidence=[],alternatives=[])}))
     assert DraftRefresh.changes(None, {'terms':{'subject':'Телефон'}},result)==[]
+
+
+def test_sent_contract_card_has_same_author_for_both_viewers(scenario):
+    from backend.marketplace_api import record_contract_event
+
+    s = scenario
+    store = s['app'].state.store
+    with store.transaction() as db:
+        deal = store.get(db, 'deal:' + s['did'])
+        deal = {**deal, 'recipient_id': s['sid']}
+        record_contract_event(db, store, deal)
+
+    for client in (s['buyer'], s['seller']):
+        state = client.get('/api/v1/marketplace/state').json()['data']
+        conversation = next(c for c in state['conversations'] if c['id'] == s['cid'])
+        card, = (m for m in conversation['messages'] if m['kind'] == 'contract')
+        assert card['contractSenderId'] == s['bid']
+        assert card['senderId'] is None
+        assert not card['readByPeer']
+        assert all('contractSenderId' not in m for m in conversation['messages'] if m['kind'] == 'text')

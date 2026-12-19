@@ -1104,6 +1104,12 @@
   border-radius: 16px;
   padding: 18px;
 }
+.mp-contract-event.mp-contract-event--outgoing {
+  align-self: flex-end;
+}
+.mp-contract-event.mp-contract-event--incoming {
+  align-self: flex-start;
+}
 .mp-contract-event > div {
   display: grid;
   justify-items: start;
