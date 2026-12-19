@@ -1426,7 +1426,12 @@ function ConversationPanel({
         )}
         {conversation.messages.map((message) =>
           message.kind === "contract" ? (
-            <div className="mp-contract-event" key={message.id}>
+            <div
+              className={message.contractSenderId
+                ? `mp-contract-event ${message.contractSenderId === state.user.id ? "mp-contract-event--outgoing" : "mp-contract-event--incoming"}`
+                : "mp-contract-event"}
+              key={message.id}
+            >
               <FileText size={22} />
               <div>
                 <strong>{chatPreview(message.text)}</strong>
@@ -1493,7 +1498,6 @@ function ConversationPanel({
         />
         <Button type="submit" aria-label="Отправить сообщение" disabled={!reply.trim()}>
           <Send size={18} />
-          <span className="mp-send-label">Отправить</span>
         </Button>
       </form>
       {messageError && (
